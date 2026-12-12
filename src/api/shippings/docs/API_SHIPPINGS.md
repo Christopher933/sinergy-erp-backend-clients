@@ -4,6 +4,10 @@ Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → c
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
+## 2026-12-12 — «Ya va en ruta» dice sucursal y fecha
+
+Al iniciar ruta, si el chofer o la unidad ya están en otro viaje En Ruta, el mensaje incluye la sucursal de origen y el día (p. ej. `NOV526-JUE-1 · sucursal ROSARITO, Nov 5 26`). La revisión es de toda la organización, pero el calendario solo muestra la sucursal del usuario; por eso no se veía.
+
 ## 2026-12-09 — Folio al cambiar la fecha del viaje planeado
 
 - `setPlannedDate`: si el viaje (Creado) cambia de día, toma el siguiente folio del día nuevo (`DIC826-MAR-1` → `DIC926-MIE-1`), salvo que tenga carta porte timbrada.

@@ -716,9 +716,14 @@ export class InventoryTransferService {
         // Sin iniciar la ruta no hay entrega: recibir aquí dejaba el viaje sin poder cancelarse ni cerrarse.
         if (link.shipping.status !== 'En Ruta') {
           const trip = link.shipping.folio ? ` ${link.shipping.folio}` : '';
-          throw new BadRequestException(
-            `El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`,
-          );
+          // code + shipping_id: el front ofrece «Iniciar viaje y recibir».
+          throw new BadRequestException({
+            statusCode: 400,
+            code: 'TRIP_NOT_STARTED',
+            message: `El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`,
+            shipping_id: link.shipping.id,
+            shipping_folio: link.shipping.folio ?? null,
+          });
         }
       }
 

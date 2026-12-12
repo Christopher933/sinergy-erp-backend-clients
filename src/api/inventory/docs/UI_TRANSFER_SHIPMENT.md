@@ -1,5 +1,9 @@
 # UI — Transferencia con envío y recepción
 
+## 2026-12-12 — Iniciar el viaje desde Recibir
+
+Si el viaje sigue en «Creado», el error trae `code: TRIP_NOT_STARTED`, `shipping_id` y `shipping_folio`. El diálogo de recepción pregunta «¿Iniciar el viaje X ahora y recibir?»; al confirmar pone el viaje En Ruta (`PATCH /shippings/:id/status`) y recibe. Si no se puede iniciar (p. ej. chofer en otro viaje) muestra ese motivo.
+
 ## 2026-12-12 — Recibir solo con el viaje en ruta; cancelar no se atora
 
 - Recibir una transferencia con envío exige que el viaje esté «En Ruta». Antes se podía recibir con el viaje en «Creado» y luego el viaje no se podía cancelar.

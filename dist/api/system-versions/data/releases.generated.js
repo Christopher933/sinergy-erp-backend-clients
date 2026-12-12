@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.271:0.0.271-1796288283417",
-        "version": "0.0.271",
-        "buildId": "0.0.271-1796288283417",
-        "channel": "frontend",
-        "title": "Versión 0.0.271",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El historial de versiones muestra una sola entrada por actualización: ya no se intercalan versiones del servidor sin cambios.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-12-03T08:58:03.417Z"
-    },
-    {
-        "releaseKey": "backend:0.0.242:0.0.242-backend-1796288313163",
-        "version": "0.0.242",
-        "buildId": "0.0.242-backend-1796288313163",
-        "channel": "backend",
-        "title": "Versión 0.0.242",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en versiones"
-            }
-        ],
-        "releasedAt": "2026-12-03T08:58:33.163Z"
-    },
-    {
         "releaseKey": "frontend:0.0.272:0.0.272-1796321459974",
         "version": "0.0.272",
         "buildId": "0.0.272-1796321459974",
@@ -3633,6 +3603,46 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-12T22:08:40.908Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.375:0.0.375-1797113696059",
+        "version": "0.0.375",
+        "buildId": "0.0.375-1797113696059",
+        "channel": "frontend",
+        "title": "Versión 0.0.375",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Recibir transferencia: si el viaje no ha iniciado, pregunta «¿Iniciar el viaje ahora y recibir?» y lo hace en un paso",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            },
+            {
+                "scope": "backend",
+                "message": "Iniciar ruta: el aviso de chofer o unidad ya en ruta dice la sucursal y la fecha del otro viaje",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-12T22:14:56.059Z"
+    },
+    {
+        "releaseKey": "backend:0.0.341:0.0.341-backend-1797113732911",
+        "version": "0.0.341",
+        "buildId": "0.0.341-backend-1797113732911",
+        "channel": "backend",
+        "title": "Versión 0.0.341",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-12T22:15:32.911Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

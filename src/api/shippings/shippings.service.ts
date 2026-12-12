@@ -2066,14 +2066,25 @@ ${note}` : note },
       .andWhere(exceptShippingId ? 'shipping.id != :exceptShippingId' : '1=1', { exceptShippingId })
       .getOne();
     if (!busy) return;
+    // El viaje que estorba puede ser de otra sucursal (no sale en tu calendario): se dice cuál y de qué día.
+    const branch = busy.origin_billing_branch_id
+      ? await manager.findOne(BillingBranch, { where: { id: busy.origin_billing_branch_id } })
+      : null;
+    const day = busy.shipping_date
+      ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'America/Tijuana' })
+          .format(new Date(busy.shipping_date))
+          .replace(',', '')
+      : '';
+    const where = [branch?.code ? `sucursal ${branch.code}` : '', day].filter(Boolean).join(', ');
+    const trip = `${busy.folio ?? 'otro viaje'}${where ? ` · ${where}` : ''}`;
     if (busy.truck_id === truck.id) {
       const label = [truck.name, truck.placa].filter(Boolean).join(' · ');
       throw new ConflictException(
-        `La unidad ${label} ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`,
+        `La unidad ${label} ya va en ruta (${trip}). Ciérralo para iniciar este.`,
       );
     }
     throw new ConflictException(
-      `El chofer ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`,
+      `El chofer ya va en ruta (${trip}). Ciérralo para iniciar este.`,
     );
   }
 

@@ -546,7 +546,13 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
                 }
                 if (link.shipping.status !== 'En Ruta') {
                     const trip = link.shipping.folio ? ` ${link.shipping.folio}` : '';
-                    throw new common_1.BadRequestException(`El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`);
+                    throw new common_1.BadRequestException({
+                        statusCode: 400,
+                        code: 'TRIP_NOT_STARTED',
+                        message: `El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`,
+                        shipping_id: link.shipping.id,
+                        shipping_folio: link.shipping.folio ?? null,
+                    });
                 }
             }
             const lines = transfer.lines ?? [];

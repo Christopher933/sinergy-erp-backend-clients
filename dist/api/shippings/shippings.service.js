@@ -1495,11 +1495,21 @@ ${note}` : note });
             .getOne();
         if (!busy)
             return;
+        const branch = busy.origin_billing_branch_id
+            ? await manager.findOne(billing_branch_entity_1.BillingBranch, { where: { id: busy.origin_billing_branch_id } })
+            : null;
+        const day = busy.shipping_date
+            ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'America/Tijuana' })
+                .format(new Date(busy.shipping_date))
+                .replace(',', '')
+            : '';
+        const where = [branch?.code ? `sucursal ${branch.code}` : '', day].filter(Boolean).join(', ');
+        const trip = `${busy.folio ?? 'otro viaje'}${where ? ` · ${where}` : ''}`;
         if (busy.truck_id === truck.id) {
             const label = [truck.name, truck.placa].filter(Boolean).join(' · ');
-            throw new common_1.ConflictException(`La unidad ${label} ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`);
+            throw new common_1.ConflictException(`La unidad ${label} ya va en ruta (${trip}). Ciérralo para iniciar este.`);
         }
-        throw new common_1.ConflictException(`El chofer ya va en ruta (${busy.folio ?? 'otro viaje'}). Ciérralo para iniciar este.`);
+        throw new common_1.ConflictException(`El chofer ya va en ruta (${trip}). Ciérralo para iniciar este.`);
     }
     async getActiveTruck(id, tenantId) {
         const truck = await this.truckRepo.findOne({

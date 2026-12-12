@@ -6074,6 +6074,26 @@
       "version": "0.0.340",
       "shippedAt": "2026-12-12T14:09:05-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261212-141448",
+      "at": "2026-12-12T14:14:48-08:00",
+      "scope": "both",
+      "message": "Recibir transferencia: si el viaje no ha iniciado, pregunta «¿Iniciar el viaje ahora y recibir?» y lo hace en un paso",
+      "status": "shipped",
+      "version": "0.0.341",
+      "shippedAt": "2026-12-12T14:15:56-08:00",
+      "module": "inventory"
+    },
+    {
+      "id": "20261212-141448-2",
+      "at": "2026-12-12T14:14:48-08:00",
+      "scope": "backend",
+      "message": "Iniciar ruta: el aviso de chofer o unidad ya en ruta dice la sucursal y la fecha del otro viaje",
+      "status": "shipped",
+      "version": "0.0.341",
+      "shippedAt": "2026-12-12T14:15:56-08:00",
+      "module": "logistics"
     }
   ]
 }
