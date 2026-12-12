@@ -6104,6 +6104,16 @@
       "version": "0.0.342",
       "shippedAt": "2026-12-12T14:23:28-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261212-143653",
+      "at": "2026-12-12T14:36:53-08:00",
+      "scope": "both",
+      "message": "Auditorías: desde un lote se audita solo ese lote; la diferencia neta solo cuenta lotes contados; botón para quitar los lotes sin contar",
+      "status": "shipped",
+      "version": "0.0.343",
+      "shippedAt": "2026-12-12T14:38:11-08:00",
+      "module": "inventory"
     }
   ]
 }

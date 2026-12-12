@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.343 · 12 dic
+
+- Inventario · Auditorías: desde un lote se audita solo ese lote; la diferencia neta solo cuenta lotes contados; botón para quitar los lotes sin contar
+
 #### Versión 0.0.342 · 12 dic
 
 - Logística · Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal

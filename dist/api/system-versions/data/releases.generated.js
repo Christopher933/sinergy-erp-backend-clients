@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.273:0.0.273-1796321747987",
-        "version": "0.0.273",
-        "buildId": "0.0.273-1796321747987",
-        "channel": "frontend",
-        "title": "Versión 0.0.273",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "En iPhone con la app instalada ya no se corta lo de abajo: el paginador y las últimas tarjetas quedan arriba de la barra de inicio.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-03T18:15:47.987Z"
-    },
-    {
-        "releaseKey": "backend:0.0.244:0.0.244-backend-1796321783268",
-        "version": "0.0.244",
-        "buildId": "0.0.244-backend-1796321783268",
-        "channel": "backend",
-        "title": "Versión 0.0.244",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T18:16:23.268Z"
-    },
-    {
         "releaseKey": "frontend:0.0.274:0.0.274-1796326518305",
         "version": "0.0.274",
         "buildId": "0.0.274-1796326518305",
@@ -3643,6 +3613,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-12T22:23:05.607Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.377:0.0.377-1797115020994",
+        "version": "0.0.377",
+        "buildId": "0.0.377-1797115020994",
+        "channel": "frontend",
+        "title": "Versión 0.0.377",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Auditorías: desde un lote se audita solo ese lote; la diferencia neta solo cuenta lotes contados; botón para quitar los lotes sin contar",
+                "module": "inventory",
+                "moduleLabel": "Inventario"
+            }
+        ],
+        "releasedAt": "2026-12-12T22:37:00.994Z"
+    },
+    {
+        "releaseKey": "backend:0.0.343:0.0.343-backend-1797115064570",
+        "version": "0.0.343",
+        "buildId": "0.0.343-backend-1797115064570",
+        "channel": "backend",
+        "title": "Versión 0.0.343",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            }
+        ],
+        "releasedAt": "2026-12-12T22:37:44.570Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

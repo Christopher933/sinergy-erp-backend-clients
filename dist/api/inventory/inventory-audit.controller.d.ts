@@ -17,6 +17,7 @@ export declare class InventoryAuditController {
     create(dto: CreateInventoryAuditDto, req: any): Promise<InventoryAuditResponseDto>;
     updateLines(id: string, dto: UpdateInventoryAuditLinesDto, req: any): Promise<InventoryAuditResponseDto>;
     addLine(id: string, dto: AddInventoryAuditLineDto, req: any): Promise<InventoryAuditResponseDto>;
+    removePendingLines(id: string, req: any): Promise<InventoryAuditResponseDto>;
     submit(id: string, req: any): Promise<InventoryAuditResponseDto>;
     authorize(id: string, dto: AuthorizeInventoryAuditDto, req: any): Promise<InventoryAuditResponseDto>;
     reject(id: string, dto: RejectInventoryAuditDto, req: any): Promise<InventoryAuditResponseDto>;

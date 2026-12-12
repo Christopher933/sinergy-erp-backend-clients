@@ -16,6 +16,7 @@ const class_validator_1 = require("class-validator");
 class CreateInventoryAuditDto {
     warehouse_id;
     product_id;
+    inventory_batch_id;
     include_empty_lots;
     notes;
 }
@@ -33,6 +34,14 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateInventoryAuditDto.prototype, "product_id", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Auditar solo este lote (desde el detalle del lote). Toma su producto.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CreateInventoryAuditDto.prototype, "inventory_batch_id", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'Incluir lotes con existencia 0. Default false.',

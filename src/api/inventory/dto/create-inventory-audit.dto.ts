@@ -21,6 +21,13 @@ export class CreateInventoryAuditDto {
   product_id?: string;
 
   @ApiPropertyOptional({
+    description: 'Auditar solo este lote (desde el detalle del lote). Toma su producto.',
+  })
+  @IsOptional()
+  @IsUUID()
+  inventory_batch_id?: string;
+
+  @ApiPropertyOptional({
     description: 'Incluir lotes con existencia 0. Default false.',
     default: false,
   })

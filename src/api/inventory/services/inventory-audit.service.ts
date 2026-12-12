@@ -104,6 +104,19 @@ export class InventoryAuditService {
   ): Promise<InventoryAuditResponseDto> {
     await this.requireWarehouse(tenantId, dto.warehouse_id);
 
+    // Desde un lote: la auditoría nace solo con ese lote (no con todos los del producto).
+    let singleBatch: InventoryBatch | null = null;
+    if (dto.inventory_batch_id) {
+      singleBatch = await this.batchRepo.findOne({
+        where: { id: dto.inventory_batch_id, tenant_id: tenantId },
+      });
+      if (!singleBatch) throw new NotFoundException('Lote no encontrado');
+      if (singleBatch.warehouse_id !== dto.warehouse_id) {
+        throw new BadRequestException('El lote no pertenece al almacén seleccionado');
+      }
+      dto.product_id = singleBatch.product_id;
+    }
+
     const open = await this.findOpenAudit(tenantId, dto.warehouse_id, dto.product_id);
     if (open) {
       throw new BadRequestException(
@@ -114,12 +127,9 @@ export class InventoryAuditService {
     }
 
     const includeEmpty = dto.include_empty_lots === true;
-    const batches = await this.loadSnapshotBatches(
-      tenantId,
-      dto.warehouse_id,
-      dto.product_id,
-      includeEmpty,
-    );
+    const batches = singleBatch
+      ? [singleBatch]
+      : await this.loadSnapshotBatches(tenantId, dto.warehouse_id, dto.product_id, includeEmpty);
 
     if (batches.length === 0) {
       throw new BadRequestException(
@@ -226,6 +236,22 @@ export class InventoryAuditService {
       await this.lineRepo.save(line);
     }
 
+    return this.findById(audit.id, tenantId);
+  }
+
+  /** Borrador: quita los lotes que no se contaron (no se ajustan). Deja al menos uno. */
+  async removePendingLines(id: string, tenantId: string): Promise<InventoryAuditResponseDto> {
+    const audit = await this.requireAudit(id, tenantId);
+    this.assertStatus(audit, [InventoryAuditStatus.DRAFT], 'quitar lotes');
+    const lines = await this.lineRepo.find({ where: { inventory_audit_id: audit.id } });
+    const pending = lines.filter((line) => line.counted_quantity === null);
+    if (!pending.length) {
+      throw new BadRequestException('No hay lotes sin contar');
+    }
+    if (pending.length === lines.length) {
+      throw new BadRequestException('Cuenta al menos un lote antes de quitar los demás');
+    }
+    await this.lineRepo.delete(pending.map((line) => line.id));
     return this.findById(audit.id, tenantId);
   }
 

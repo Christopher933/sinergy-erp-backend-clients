@@ -51,6 +51,9 @@ let InventoryAuditController = class InventoryAuditController {
     addLine(id, dto, req) {
         return this.auditService.addLine(id, dto, req.user.tenant_id);
     }
+    removePendingLines(id, req) {
+        return this.auditService.removePendingLines(id, req.user.tenant_id);
+    }
     submit(id, req) {
         return this.auditService.submit(id, req.user.tenant_id, req.user.id);
     }
@@ -150,6 +153,21 @@ __decorate([
     __metadata("design:paramtypes", [String, add_inventory_audit_line_dto_1.AddInventoryAuditLineDto, Object]),
     __metadata("design:returntype", Promise)
 ], InventoryAuditController.prototype, "addLine", null);
+__decorate([
+    (0, common_1.Delete)(':id/lines/pending'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Inventory', action: 'Count' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Quitar lotes sin contar',
+        description: 'Solo en borrador. Esos lotes no se ajustan; deja al menos un lote contado.',
+    }),
+    (0, swagger_1.ApiParam)({ name: 'id', type: String }),
+    (0, swagger_1.ApiResponse)({ status: 200, type: inventory_audit_response_dto_1.InventoryAuditResponseDto }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], InventoryAuditController.prototype, "removePendingLines", null);
 __decorate([
     (0, common_1.Post)(':id/submit'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),

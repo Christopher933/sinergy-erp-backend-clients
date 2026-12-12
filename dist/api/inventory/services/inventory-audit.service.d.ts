@@ -28,6 +28,7 @@ export declare class InventoryAuditService {
     getContext(tenantId: string, warehouseId: string, productId?: string): Promise<InventoryAuditContextResponseDto>;
     create(dto: CreateInventoryAuditDto, tenantId: string, userId: string): Promise<InventoryAuditResponseDto>;
     updateLines(id: string, dto: UpdateInventoryAuditLinesDto, tenantId: string, userId: string): Promise<InventoryAuditResponseDto>;
+    removePendingLines(id: string, tenantId: string): Promise<InventoryAuditResponseDto>;
     addLine(id: string, dto: AddInventoryAuditLineDto, tenantId: string): Promise<InventoryAuditResponseDto>;
     submit(id: string, tenantId: string, userId: string): Promise<InventoryAuditResponseDto>;
     authorize(id: string, dto: AuthorizeInventoryAuditDto, tenantId: string, userId: string): Promise<InventoryAuditResponseDto>;

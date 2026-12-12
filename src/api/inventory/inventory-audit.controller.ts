@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Patch,
+  Delete,
   Post,
   Query,
   Req,
@@ -132,6 +133,18 @@ export class InventoryAuditController {
     @Req() req: any,
   ): Promise<InventoryAuditResponseDto> {
     return this.auditService.addLine(id, dto, req.user.tenant_id);
+  }
+
+  @Delete(':id/lines/pending')
+  @RequirePermissions({ entityType: 'Inventory', action: 'Count' })
+  @ApiOperation({
+    summary: 'Quitar lotes sin contar',
+    description: 'Solo en borrador. Esos lotes no se ajustan; deja al menos un lote contado.',
+  })
+  @ApiParam({ name: 'id', type: String })
+  @ApiResponse({ status: 200, type: InventoryAuditResponseDto })
+  removePendingLines(@Param('id') id: string, @Req() req: any): Promise<InventoryAuditResponseDto> {
+    return this.auditService.removePendingLines(id, req.user.tenant_id);
   }
 
   @Post(':id/submit')
