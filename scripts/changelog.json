@@ -6114,6 +6114,16 @@
       "version": "0.0.343",
       "shippedAt": "2026-12-12T14:38:11-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261212-143833",
+      "at": "2026-12-12T14:38:33-08:00",
+      "scope": "frontend",
+      "message": "Calendario de viajes: lista del día en columnas (unidad con sucursal y folio, chofer y destino, estatus) con borde de color",
+      "status": "shipped",
+      "version": "0.0.344",
+      "shippedAt": "2026-12-12T14:39:43-08:00",
+      "module": "logistics"
     }
   ]
 }

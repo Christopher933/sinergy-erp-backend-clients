@@ -1,47 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.274:0.0.274-1796326518305",
-    "version": "0.0.274",
-    "buildId": "0.0.274-1796326518305",
-    "channel": "frontend",
-    "title": "Versión 0.0.274",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Productos por medida: en el producto se habilitan sus medidas (pestaña Medidas) y en el punto de venta se elige la medida y piezas; se cobra precio por unidad × medida y el carrito agrupa las medidas del producto.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-03T19:35:18.305Z"
-  },
-  {
-    "releaseKey": "backend:0.0.245:0.0.245-backend-1796326557187",
-    "version": "0.0.245",
-    "buildId": "0.0.245-backend-1796326557187",
-    "channel": "backend",
-    "title": "Versión 0.0.245",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-03T19:35:57.187Z"
-  },
-  {
     "releaseKey": "frontend:0.0.275:0.0.275-1796330553158",
     "version": "0.0.275",
     "buildId": "0.0.275-1796330553158",
@@ -3640,5 +3598,35 @@
       }
     ],
     "releasedAt": "2026-12-12T22:37:44.570Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.378:0.0.378-1797115119175",
+    "version": "0.0.378",
+    "buildId": "0.0.378-1797115119175",
+    "channel": "frontend",
+    "title": "Versión 0.0.378",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Calendario de viajes: lista del día en columnas (unidad con sucursal y folio, chofer y destino, estatus) con borde de color",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:38:39.175Z"
+  },
+  {
+    "releaseKey": "backend:0.0.344:0.0.344-backend-1797115159079",
+    "version": "0.0.344",
+    "buildId": "0.0.344-backend-1797115159079",
+    "channel": "backend",
+    "title": "Versión 0.0.344",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-12T22:39:19.079Z"
   }
 ]
