@@ -9,34 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.270:0.0.270-1796278922507",
-    "version": "0.0.270",
-    "buildId": "0.0.270-1796278922507",
-    "channel": "frontend",
-    "title": "Versión 0.0.270",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en versiones"
-      }
-    ],
-    "releasedAt": "2026-12-03T06:22:02.507Z"
-  },
-  {
-    "releaseKey": "backend:0.0.241:0.0.241-backend-1796278953325",
-    "version": "0.0.241",
-    "buildId": "0.0.241-backend-1796278953325",
-    "channel": "backend",
-    "title": "Versión 0.0.241",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-03T06:22:33.325Z"
-  },
-  {
     "releaseKey": "frontend:0.0.271:0.0.271-1796288283417",
     "version": "0.0.271",
     "buildId": "0.0.271-1796288283417",
@@ -3637,5 +3609,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-12T02:30:27.512Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.374:0.0.374-1797113279558",
+    "version": "0.0.374",
+    "buildId": "0.0.374-1797113279558",
+    "channel": "frontend",
+    "title": "Versión 0.0.374",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Transferencias: solo se reciben con el viaje en ruta; cancelar un viaje ya no se atora si alguna transferencia ya se recibió",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:07:59.558Z"
+  },
+  {
+    "releaseKey": "backend:0.0.340:0.0.340-backend-1797113320908",
+    "version": "0.0.340",
+    "buildId": "0.0.340-backend-1797113320908",
+    "channel": "backend",
+    "title": "Versión 0.0.340",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:08:40.908Z"
   }
 ];

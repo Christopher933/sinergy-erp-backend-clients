@@ -493,9 +493,8 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
             const transfer = link.inventory_transfer;
             if (!transfer)
                 continue;
-            if (inventory_transfer_status_enum_1.RECEIVED_TRANSFER_STATUSES.includes(transfer.status)) {
-                throw new common_1.BadRequestException(`No se puede cancelar el envío: ${transfer.folio} ya fue recibida`);
-            }
+            if (inventory_transfer_status_enum_1.RECEIVED_TRANSFER_STATUSES.includes(transfer.status))
+                continue;
             if (transfer.status === inventory_transfer_status_enum_1.InventoryTransferStatus.IN_TRANSIT) {
                 transfer.status = inventory_transfer_status_enum_1.InventoryTransferStatus.PENDING;
                 await manager.save(inventory_transfer_entity_1.InventoryTransfer, transfer);
@@ -544,6 +543,10 @@ let InventoryTransferService = InventoryTransferService_1 = class InventoryTrans
                     .getOne();
                 if (!link?.shipping || link.shipping.status === 'Completado') {
                     throw new common_1.BadRequestException('El envío de esta transferencia no está abierto');
+                }
+                if (link.shipping.status !== 'En Ruta') {
+                    const trip = link.shipping.folio ? ` ${link.shipping.folio}` : '';
+                    throw new common_1.BadRequestException(`El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`);
                 }
             }
             const lines = transfer.lines ?? [];

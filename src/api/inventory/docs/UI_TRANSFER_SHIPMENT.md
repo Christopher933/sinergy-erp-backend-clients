@@ -1,5 +1,10 @@
 # UI — Transferencia con envío y recepción
 
+## 2026-12-12 — Recibir solo con el viaje en ruta; cancelar no se atora
+
+- Recibir una transferencia con envío exige que el viaje esté «En Ruta». Antes se podía recibir con el viaje en «Creado» y luego el viaje no se podía cancelar.
+- Cancelar un viaje ya no falla por transferencias recibidas: se quedan recibidas y las demás vuelven a pendiente. Así se liberan los viajes atorados (DIC326-JUE-3, NOV2026-VIE-1).
+
 ## 2026-11-12 — Choferes al crear el envío
 
 El combo de chofer del detalle de transferencia usa `GET /api/tenant/shippings/drivers` (`Shipping:Read`). No usa el listado de usuarios.

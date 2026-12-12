@@ -6064,6 +6064,16 @@
       "version": "0.0.339",
       "shippedAt": "2026-12-11T18:30:53-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261212-140752",
+      "at": "2026-12-12T14:07:52-08:00",
+      "scope": "backend",
+      "message": "Transferencias: solo se reciben con el viaje en ruta; cancelar un viaje ya no se atora si alguna transferencia ya se recibió",
+      "status": "shipped",
+      "version": "0.0.340",
+      "shippedAt": "2026-12-12T14:09:05-08:00",
+      "module": "inventory"
     }
   ]
 }

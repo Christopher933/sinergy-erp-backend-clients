@@ -645,11 +645,9 @@ export class InventoryTransferService {
     for (const link of links) {
       const transfer = link.inventory_transfer;
       if (!transfer) continue;
-      if (RECEIVED_TRANSFER_STATUSES.includes(transfer.status)) {
-        throw new BadRequestException(
-          `No se puede cancelar el envío: ${transfer.folio} ya fue recibida`,
-        );
-      }
+      // Ya recibida (antes de esta regla se podía recibir sin iniciar el viaje): se queda como está
+      // y no frena la cancelación; si no, el viaje queda atorado.
+      if (RECEIVED_TRANSFER_STATUSES.includes(transfer.status)) continue;
       if (transfer.status === InventoryTransferStatus.IN_TRANSIT) {
         transfer.status = InventoryTransferStatus.PENDING;
         await manager.save(InventoryTransfer, transfer);
@@ -714,6 +712,13 @@ export class InventoryTransferService {
           .getOne();
         if (!link?.shipping || link.shipping.status === 'Completado') {
           throw new BadRequestException('El envío de esta transferencia no está abierto');
+        }
+        // Sin iniciar la ruta no hay entrega: recibir aquí dejaba el viaje sin poder cancelarse ni cerrarse.
+        if (link.shipping.status !== 'En Ruta') {
+          const trip = link.shipping.folio ? ` ${link.shipping.folio}` : '';
+          throw new BadRequestException(
+            `El viaje${trip} no ha iniciado. Inicia la ruta para recibir la transferencia.`,
+          );
         }
       }
 
