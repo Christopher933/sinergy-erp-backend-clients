@@ -141,6 +141,11 @@ export class QueryShippingDto {
   @IsUUID()
   involved_billing_branch_id?: string;
 
+  /** Varias sucursales separadas por coma («Todas» de un usuario con varias asignadas). */
+  @IsOptional()
+  @IsString()
+  involved_billing_branch_ids?: string;
+
   @IsOptional()
   @IsUUID()
   origin_warehouse_id?: string;

@@ -4,6 +4,11 @@ Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → c
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.
 
+## 2026-12-12 — Permiso Shipping:ViewAllBranches y varias sucursales
+
+- Migración `1799120000000-add-shipping-view-all-branches-permission`: permiso `Shipping:ViewAllBranches`, dado a roles `is_admin`. `GET /shippings` y `GET /shippings/drivers` no recortan por sucursal con ese permiso o con rol Admin.
+- `GET /shippings?involved_billing_branch_ids=a,b` filtra por varias sucursales (recortadas a las asignadas si no tiene el permiso).
+
 ## 2026-12-12 — «Ya va en ruta» dice sucursal y fecha
 
 Al iniciar ruta, si el chofer o la unidad ya están en otro viaje En Ruta, el mensaje incluye la sucursal de origen y el día (p. ej. `NOV526-JUE-1 · sucursal ROSARITO, Nov 5 26`). La revisión es de toda la organización, pero el calendario solo muestra la sucursal del usuario; por eso no se veía.

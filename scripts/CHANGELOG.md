@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.342 · 12 dic
+
+- Logística · Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal
+
 #### Versión 0.0.341 · 12 dic
 
 - Inventario · Recibir transferencia: si el viaje no ha iniciado, pregunta «¿Iniciar el viaje ahora y recibir?» y lo hace en un paso

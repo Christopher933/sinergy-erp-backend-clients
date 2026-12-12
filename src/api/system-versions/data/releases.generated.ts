@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.272:0.0.272-1796321459974",
-    "version": "0.0.272",
-    "buildId": "0.0.272-1796321459974",
-    "channel": "frontend",
-    "title": "Versión 0.0.272",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En iPhone con la app instalada la barra verde de arriba ya no se desplaza con la página, y el paginador en celular es más simple: dos botones iguales y la página al centro.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-12-03T18:10:59.974Z"
-  },
-  {
-    "releaseKey": "backend:0.0.243:0.0.243-backend-1796321506798",
-    "version": "0.0.243",
-    "buildId": "0.0.243-backend-1796321506798",
-    "channel": "backend",
-    "title": "Versión 0.0.243",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-03T18:11:46.798Z"
-  },
-  {
     "releaseKey": "frontend:0.0.273:0.0.273-1796321747987",
     "version": "0.0.273",
     "buildId": "0.0.273-1796321747987",
@@ -3649,5 +3619,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-12T22:15:32.911Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.376:0.0.376-1797114147053",
+    "version": "0.0.376",
+    "buildId": "0.0.376-1797114147053",
+    "channel": "frontend",
+    "title": "Versión 0.0.376",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:22:27.053Z"
+  },
+  {
+    "releaseKey": "backend:0.0.342:0.0.342-backend-1797114185607",
+    "version": "0.0.342",
+    "buildId": "0.0.342-backend-1797114185607",
+    "channel": "backend",
+    "title": "Versión 0.0.342",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:23:05.607Z"
   }
 ];

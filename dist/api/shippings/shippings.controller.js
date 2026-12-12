@@ -19,6 +19,10 @@ const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const shippings_service_1 = require("./shippings.service");
+const jwt_permission_util_1 = require("../rbac/utils/jwt-permission.util");
+function seesAllBranches(user) {
+    return user?.hasAdminRole === true || (0, jwt_permission_util_1.userHasJwtPermission)(user, 'Shipping', 'ViewAllBranches');
+}
 const carta_porte_service_1 = require("./services/carta-porte.service");
 const carta_porte_pdf_service_1 = require("./services/carta-porte-pdf.service");
 const shipping_dto_1 = require("./dto/shipping.dto");
@@ -41,13 +45,13 @@ let ShippingsController = class ShippingsController {
         return this.service.create(dto, req.user.tenant_id, req.user.id);
     }
     findAll(query, req) {
-        return this.service.findAll(req.user.tenant_id, query, req.user.id, req.user.hasAdminRole === true);
+        return this.service.findAll(req.user.tenant_id, query, req.user.id, seesAllBranches(req.user));
     }
     findAvailableOrders(query, req) {
         return this.service.findAvailableOrders(req.user.tenant_id, query);
     }
     listDrivers(query, req) {
-        return this.service.listDrivers(req.user.tenant_id, req.user.id, query.billing_branch_id, req.user.hasAdminRole === true);
+        return this.service.listDrivers(req.user.tenant_id, req.user.id, query.billing_branch_id, seesAllBranches(req.user));
     }
     findOne(id, req) {
         return this.service.findOne(id, req.user.tenant_id);

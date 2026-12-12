@@ -158,6 +158,7 @@ class QueryShippingDto {
     truck_id;
     billing_branch_id;
     involved_billing_branch_id;
+    involved_billing_branch_ids;
     origin_warehouse_id;
     date_from;
     date_to;
@@ -202,6 +203,11 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], QueryShippingDto.prototype, "involved_billing_branch_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], QueryShippingDto.prototype, "involved_billing_branch_ids", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),

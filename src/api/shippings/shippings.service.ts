@@ -305,14 +305,14 @@ export class ShippingsService {
         billing_branch_id: query.billing_branch_id,
       });
     }
-    if (query?.involved_billing_branch_id) {
-      await this.applyInvolvedBranch(
-        qb,
-        tenantId,
-        userId,
-        query.involved_billing_branch_id,
-        unrestricted,
-      );
+    const involvedIds = query?.involved_billing_branch_id
+      ? [query.involved_billing_branch_id]
+      : String(query?.involved_billing_branch_ids ?? '')
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
+    if (involvedIds.length) {
+      await this.applyInvolvedBranch(qb, tenantId, userId, involvedIds, unrestricted);
     }
     if (query?.origin_warehouse_id) {
       qb.andWhere('shipping.origin_warehouse_id = :origin_warehouse_id', {
@@ -2224,10 +2224,10 @@ ${note}` : note },
     qb: SelectQueryBuilder<Shipping>,
     tenantId: string,
     userId: string | undefined,
-    billingBranchId: string,
+    billingBranchIds: string[],
     unrestricted = false,
   ): Promise<void> {
-    let branchIds = [billingBranchId];
+    let branchIds = [...billingBranchIds];
     if (userId && !unrestricted) {
       const allowed = await callerBranchIds(this.userRepo, tenantId, userId);
       branchIds = narrowBranchIds(allowed, branchIds) ?? [];

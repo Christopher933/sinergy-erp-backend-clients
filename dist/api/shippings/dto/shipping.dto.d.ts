@@ -42,6 +42,7 @@ export declare class QueryShippingDto {
     truck_id?: string;
     billing_branch_id?: string;
     involved_billing_branch_id?: string;
+    involved_billing_branch_ids?: string;
     origin_warehouse_id?: string;
     date_from?: string;
     date_to?: string;

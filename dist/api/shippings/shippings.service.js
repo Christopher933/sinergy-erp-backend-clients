@@ -179,8 +179,14 @@ let ShippingsService = class ShippingsService {
                 billing_branch_id: query.billing_branch_id,
             });
         }
-        if (query?.involved_billing_branch_id) {
-            await this.applyInvolvedBranch(qb, tenantId, userId, query.involved_billing_branch_id, unrestricted);
+        const involvedIds = query?.involved_billing_branch_id
+            ? [query.involved_billing_branch_id]
+            : String(query?.involved_billing_branch_ids ?? '')
+                .split(',')
+                .map((id) => id.trim())
+                .filter(Boolean);
+        if (involvedIds.length) {
+            await this.applyInvolvedBranch(qb, tenantId, userId, involvedIds, unrestricted);
         }
         if (query?.origin_warehouse_id) {
             qb.andWhere('shipping.origin_warehouse_id = :origin_warehouse_id', {
@@ -1620,8 +1626,8 @@ ${note}` : note });
         const day = String(value.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     }
-    async applyInvolvedBranch(qb, tenantId, userId, billingBranchId, unrestricted = false) {
-        let branchIds = [billingBranchId];
+    async applyInvolvedBranch(qb, tenantId, userId, billingBranchIds, unrestricted = false) {
+        let branchIds = [...billingBranchIds];
         if (userId && !unrestricted) {
             const allowed = await (0, user_branch_scope_util_1.callerBranchIds)(this.userRepo, tenantId, userId);
             branchIds = (0, user_branch_scope_util_1.narrowBranchIds)(allowed, branchIds) ?? [];

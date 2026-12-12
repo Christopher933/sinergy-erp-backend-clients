@@ -6094,6 +6094,16 @@
       "version": "0.0.341",
       "shippedAt": "2026-12-12T14:15:56-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261212-142219",
+      "at": "2026-12-12T14:22:19-08:00",
+      "scope": "both",
+      "message": "Viajes: selector de sucursal con «Todas las sucursales» para administradores y usuarios con varias sucursales; cada viaje muestra el código de su sucursal",
+      "status": "shipped",
+      "version": "0.0.342",
+      "shippedAt": "2026-12-12T14:23:28-08:00",
+      "module": "logistics"
     }
   ]
 }

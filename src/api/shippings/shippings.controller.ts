@@ -15,6 +15,12 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { ShippingsService } from './shippings.service';
+import { userHasJwtPermission } from '../rbac/utils/jwt-permission.util';
+
+/** Viajes de todas las sucursales: rol Admin o permiso Shipping:ViewAllBranches (roles administradores). */
+function seesAllBranches(user: any): boolean {
+  return user?.hasAdminRole === true || userHasJwtPermission(user, 'Shipping', 'ViewAllBranches');
+}
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
 import {
@@ -72,7 +78,7 @@ export class ShippingsController {
       req.user.tenant_id,
       query,
       req.user.id,
-      req.user.hasAdminRole === true,
+      seesAllBranches(req.user),
     );
   }
 
@@ -101,7 +107,7 @@ export class ShippingsController {
       req.user.tenant_id,
       req.user.id,
       query.billing_branch_id,
-      req.user.hasAdminRole === true,
+      seesAllBranches(req.user),
     );
   }
 
