@@ -9,60 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.275:0.0.275-1796330553158",
-    "version": "0.0.275",
-    "buildId": "0.0.275-1796330553158",
-    "channel": "frontend",
-    "title": "Versión 0.0.275",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La venta por medida ahora se llama por tamaño: pestaña Tamaños en el producto y \"elige el tamaño\" en el punto de venta.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En caja, el panel de cobro tiene el botón Detalle (ojito) para ver la orden completa sin salir del cobro.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Nuevo viaje: cada transferencia muestra quién la creó y cuándo, cuántos productos y cuáles, y cuánto tiempo lleva esperando; van de la más antigua a la más nueva y se pueden seleccionar todas.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "frontend",
-        "message": "La configuración de Rastreo GPS tiene el diseño nuevo: encabezado, resumen de la cuenta en uso y su última prueba, tabla o tarjetas.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      },
-      {
-        "scope": "backend",
-        "message": "Los anticipos que ya se cobraron (su venta está pagada) ya no aparecen en la lista de Anticipos del punto de venta.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-03T20:42:33.158Z"
-  },
-  {
-    "releaseKey": "backend:0.0.246:0.0.246-backend-1796330594434",
-    "version": "0.0.246",
-    "buildId": "0.0.246-backend-1796330594434",
-    "channel": "backend",
-    "title": "Versión 0.0.246",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-03T20:43:14.434Z"
-  },
-  {
     "releaseKey": "frontend:0.0.276:0.0.276-1796333006669",
     "version": "0.0.276",
     "buildId": "0.0.276-1796333006669",
@@ -3637,5 +3583,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-12T22:39:19.079Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.379:0.0.379-1797115668291",
+    "version": "0.0.379",
+    "buildId": "0.0.379-1797115668291",
+    "channel": "frontend",
+    "title": "Versión 0.0.379",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Auditorías: el inventario se refresca al cerrar una auditoría aplicada; el folio sale en la pestaña del lote; se quita el id interno del almacén en el listado",
+        "module": "inventory",
+        "moduleLabel": "Inventario"
+      }
+    ],
+    "releasedAt": "2026-12-12T22:47:48.291Z"
+  },
+  {
+    "releaseKey": "backend:0.0.345:0.0.345-backend-1797115706446",
+    "version": "0.0.345",
+    "buildId": "0.0.345-backend-1797115706446",
+    "channel": "backend",
+    "title": "Versión 0.0.345",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-12T22:48:26.446Z"
   }
 ];

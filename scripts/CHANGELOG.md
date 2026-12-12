@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.345 · 12 dic
+
+- Inventario · Auditorías: el inventario se refresca al cerrar una auditoría aplicada; el folio sale en la pestaña del lote; se quita el id interno del almacén en el listado
+
 #### Versión 0.0.344 · 12 dic
 
 - Logística · Calendario de viajes: lista del día en columnas (unidad con sucursal y folio, chofer y destino, estatus) con borde de color

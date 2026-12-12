@@ -6124,6 +6124,16 @@
       "version": "0.0.344",
       "shippedAt": "2026-12-12T14:39:43-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261212-144741",
+      "at": "2026-12-12T14:47:41-08:00",
+      "scope": "frontend",
+      "message": "Auditorías: el inventario se refresca al cerrar una auditoría aplicada; el folio sale en la pestaña del lote; se quita el id interno del almacén en el listado",
+      "status": "shipped",
+      "version": "0.0.345",
+      "shippedAt": "2026-12-12T14:48:49-08:00",
+      "module": "inventory"
     }
   ]
 }
