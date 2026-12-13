@@ -6214,6 +6214,26 @@
       "version": "0.0.352",
       "shippedAt": "2026-12-12T17:51:34-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261212-180005",
+      "at": "2026-12-12T18:00:05-08:00",
+      "scope": "frontend",
+      "message": "Caja del día: Total, Anticipo y Pendiente centrados con su encabezado",
+      "status": "shipped",
+      "version": "0.0.353",
+      "shippedAt": "2026-12-12T18:02:00-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261212-180046",
+      "at": "2026-12-12T18:00:46-08:00",
+      "scope": "frontend",
+      "message": "Detalle del corte: ojito para ver el ticket junto al folio",
+      "status": "shipped",
+      "version": "0.0.353",
+      "shippedAt": "2026-12-12T18:02:00-08:00",
+      "module": "pos"
     }
   ]
 }

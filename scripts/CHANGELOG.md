@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.353 · 12 dic
+
+- Contabilidad · Caja del día: Total, Anticipo y Pendiente centrados con su encabezado
+- POS Ventas · Detalle del corte: ojito para ver el ticket junto al folio
+
 #### Versión 0.0.352 · 12 dic
 
 - POS Ventas · Detalle del corte: los pesos llevan MXN igual que los dólares llevan USD

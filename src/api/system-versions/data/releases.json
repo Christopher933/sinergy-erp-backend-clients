@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.283:0.0.283-1796345100432",
-    "version": "0.0.283",
-    "buildId": "0.0.283-1796345100432",
-    "channel": "frontend",
-    "title": "Versión 0.0.283",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Si el anticipo no cuadra con el total de la cotización, el aviso muestra los dos montos.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-04T00:45:00.432Z"
-  },
-  {
-    "releaseKey": "backend:0.0.254:0.0.254-backend-1796345139977",
-    "version": "0.0.254",
-    "buildId": "0.0.254-backend-1796345139977",
-    "channel": "backend",
-    "title": "Versión 0.0.254",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-04T00:45:39.977Z"
-  },
-  {
     "releaseKey": "frontend:0.0.284:0.0.284-1796356942495",
     "version": "0.0.284",
     "buildId": "0.0.284-1796356942495",
@@ -3558,5 +3528,41 @@
       }
     ],
     "releasedAt": "2026-12-13T01:51:09.513Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.387:0.0.387-1797127255935",
+    "version": "0.0.387",
+    "buildId": "0.0.387-1797127255935",
+    "channel": "frontend",
+    "title": "Versión 0.0.387",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja del día: Total, Anticipo y Pendiente centrados con su encabezado",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      },
+      {
+        "scope": "frontend",
+        "message": "Detalle del corte: ojito para ver el ticket junto al folio",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T02:00:55.935Z"
+  },
+  {
+    "releaseKey": "backend:0.0.353:0.0.353-backend-1797127296071",
+    "version": "0.0.353",
+    "buildId": "0.0.353-backend-1797127296071",
+    "channel": "backend",
+    "title": "Versión 0.0.353",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-13T02:01:36.071Z"
   }
 ]
