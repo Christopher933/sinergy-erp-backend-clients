@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.287:0.0.287-1796417591381",
-        "version": "0.0.287",
-        "buildId": "0.0.287-1796417591381",
-        "channel": "frontend",
-        "title": "Versión 0.0.287",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "IPhone con iOS 26 (app instalada): la pantalla ya llega hasta abajo, sin la franja gris",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-04T20:53:11.381Z"
-    },
-    {
-        "releaseKey": "backend:0.0.258:0.0.258-backend-1796417637362",
-        "version": "0.0.258",
-        "buildId": "0.0.258-backend-1796417637362",
-        "channel": "backend",
-        "title": "Versión 0.0.258",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-04T20:53:57.362Z"
-    },
-    {
         "releaseKey": "frontend:0.0.288:0.0.288-1796421478454",
         "version": "0.0.288",
         "buildId": "0.0.288-1796421478454",
@@ -3563,6 +3533,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T23:33:23.621Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.391:0.0.391-1797205146419",
+        "version": "0.0.391",
+        "buildId": "0.0.391-1797205146419",
+        "channel": "frontend",
+        "title": "Versión 0.0.391",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Impresoras: instalador para Mac (QZ Tray + certificado de Pólux) en la ventana de impresoras",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-13T23:39:06.419Z"
+    },
+    {
+        "releaseKey": "backend:0.0.357:0.0.357-backend-1797205185256",
+        "version": "0.0.357",
+        "buildId": "0.0.357-backend-1797205185256",
+        "channel": "backend",
+        "title": "Versión 0.0.357",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T23:39:45.256Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

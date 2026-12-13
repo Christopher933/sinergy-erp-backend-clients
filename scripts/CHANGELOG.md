@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.357 · 13 dic
+
+- POS Ventas · Impresoras: instalador para Mac (QZ Tray + certificado de Pólux) en la ventana de impresoras
+
 #### Versión 0.0.356 · 13 dic
 
 - POS Ventas · POS: el vendedor y cajero con código se olvidan al cerrar sesión o cambiar de organización (error «Vendedor no válido para venta POS»)

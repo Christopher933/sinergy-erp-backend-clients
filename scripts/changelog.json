@@ -6264,6 +6264,16 @@
       "version": "0.0.356",
       "shippedAt": "2026-12-13T15:33:47-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261213-153856",
+      "at": "2026-12-13T15:38:56-08:00",
+      "scope": "frontend",
+      "message": "Impresoras: instalador para Mac (QZ Tray + certificado de Pólux) en la ventana de impresoras",
+      "status": "shipped",
+      "version": "0.0.357",
+      "shippedAt": "2026-12-13T15:40:08-08:00",
+      "module": "pos"
     }
   ]
 }
