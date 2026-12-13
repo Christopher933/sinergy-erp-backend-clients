@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.285:0.0.285-1796413537418",
-        "version": "0.0.285",
-        "buildId": "0.0.285-1796413537418",
-        "channel": "frontend",
-        "title": "Versión 0.0.285",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "IPhone con la app instalada: las vistas y el menú ya llegan hasta abajo, sin la franja gris",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-04T19:45:37.418Z"
-    },
-    {
-        "releaseKey": "backend:0.0.256:0.0.256-backend-1796413624563",
-        "version": "0.0.256",
-        "buildId": "0.0.256-backend-1796413624563",
-        "channel": "backend",
-        "title": "Versión 0.0.256",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-04T19:47:04.563Z"
-    },
-    {
         "releaseKey": "frontend:0.0.286:0.0.286-1796415712603",
         "version": "0.0.286",
         "buildId": "0.0.286-1796415712603",
@@ -3563,6 +3533,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T02:11:41.922Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.389:0.0.389-1797204363007",
+        "version": "0.0.389",
+        "buildId": "0.0.389-1797204363007",
+        "channel": "frontend",
+        "title": "Versión 0.0.389",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Impresoras Star TSP100 (TSP143IIIBI/U/LAN): se detectan solas y el ticket sale como imagen; las demás siguen en ESC/POS",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-13T23:26:03.007Z"
+    },
+    {
+        "releaseKey": "backend:0.0.355:0.0.355-backend-1797204403413",
+        "version": "0.0.355",
+        "buildId": "0.0.355-backend-1797204403413",
+        "channel": "backend",
+        "title": "Versión 0.0.355",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T23:26:43.413Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
