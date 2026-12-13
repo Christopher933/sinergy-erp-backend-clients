@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.276:0.0.276-1796333006669",
-    "version": "0.0.276",
-    "buildId": "0.0.276-1796333006669",
-    "channel": "frontend",
-    "title": "Versión 0.0.276",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En el punto de venta, con un cliente ya elegido aparece Editar para corregir su RFC o datos fiscales sin buscarlo otra vez.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cuentas por cobrar solo muestra clientes con crédito; las ventas de contado pendientes en caja ya no salen ahí.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      },
-      {
-        "scope": "frontend",
-        "message": "Caja y cuentas con diseño nuevo: pestañas arriba, filtros compactos, números más chicos y tabla o tarjetas en todas las secciones.",
-        "module": "accounting",
-        "moduleLabel": "Contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-03T21:23:26.669Z"
-  },
-  {
-    "releaseKey": "backend:0.0.247:0.0.247-backend-1796333043667",
-    "version": "0.0.247",
-    "buildId": "0.0.247-backend-1796333043667",
-    "channel": "backend",
-    "title": "Versión 0.0.247",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en contabilidad"
-      }
-    ],
-    "releasedAt": "2026-12-03T21:24:03.667Z"
-  },
-  {
     "releaseKey": "frontend:0.0.277:0.0.277-1796333625221",
     "version": "0.0.277",
     "buildId": "0.0.277-1796333625221",
@@ -3613,5 +3571,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-12T22:48:26.446Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.380:0.0.380-1797122720415",
+    "version": "0.0.380",
+    "buildId": "0.0.380-1797122720415",
+    "channel": "frontend",
+    "title": "Versión 0.0.380",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cortes: la vista del corte es más clara (cuenta entró − salidas − parciales = debe haber, saldo por movimiento, abonos al final) y los abonos a crédito ya no suman al corte",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T00:45:20.415Z"
+  },
+  {
+    "releaseKey": "backend:0.0.346:0.0.346-backend-1797122756311",
+    "version": "0.0.346",
+    "buildId": "0.0.346-backend-1797122756311",
+    "channel": "backend",
+    "title": "Versión 0.0.346",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T00:45:56.311Z"
   }
 ];

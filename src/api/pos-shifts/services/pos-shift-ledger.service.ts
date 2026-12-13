@@ -151,7 +151,8 @@ export class PosShiftLedgerService {
     const segmentOf = (partialNumber: number | null) =>
       segments.find((segment) => segment.partial_number === partialNumber)!;
 
-    const entries = [...sales, ...abonos, ...advances].sort((a, b) => +new Date(a.at) - +new Date(b.at));
+    // Los abonos a crédito van aparte (no son dinero del corte): no entran a tramos ni movimientos.
+    const entries = [...sales, ...advances].sort((a, b) => +new Date(a.at) - +new Date(b.at));
     for (const entry of entries) {
       const segment = segmentOf(partialFor(entry.at));
       segment.entries.push(entry);

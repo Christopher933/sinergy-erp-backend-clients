@@ -6134,6 +6134,16 @@
       "version": "0.0.345",
       "shippedAt": "2026-12-12T14:48:49-08:00",
       "module": "inventory"
+    },
+    {
+      "id": "20261212-164508",
+      "at": "2026-12-12T16:45:08-08:00",
+      "scope": "both",
+      "message": "Cortes: la vista del corte es más clara (cuenta entró − salidas − parciales = debe haber, saldo por movimiento, abonos al final) y los abonos a crédito ya no suman al corte",
+      "status": "shipped",
+      "version": "0.0.346",
+      "shippedAt": "2026-12-12T16:46:23-08:00",
+      "module": "pos"
     }
   ]
 }

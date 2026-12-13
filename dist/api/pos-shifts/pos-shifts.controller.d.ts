@@ -236,6 +236,11 @@ export declare class PosShiftsController {
                 cash_in_usd: number;
             }[];
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            abonos_totals: {
+                cash_mxn: number;
+                other_mxn: number;
+                total_mxn: number;
+            };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
@@ -400,6 +405,11 @@ export declare class PosShiftsController {
                 cash_in_usd: number;
             }[];
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            abonos_totals: {
+                cash_mxn: number;
+                other_mxn: number;
+                total_mxn: number;
+            };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
@@ -560,6 +570,11 @@ export declare class PosShiftsController {
                 cash_in_usd: number;
             }[];
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            abonos_totals: {
+                cash_mxn: number;
+                other_mxn: number;
+                total_mxn: number;
+            };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
@@ -719,6 +734,11 @@ export declare class PosShiftsController {
                 cash_in_usd: number;
             }[];
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            abonos_totals: {
+                cash_mxn: number;
+                other_mxn: number;
+                total_mxn: number;
+            };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {
@@ -922,6 +942,11 @@ export declare class PosShiftsController {
                 cash_in_usd: number;
             }[];
             abonos: import("./services/pos-shift-ledger.service").PosLedgerEntry[];
+            abonos_totals: {
+                cash_mxn: number;
+                other_mxn: number;
+                total_mxn: number;
+            };
             outflows: import("./services/pos-shift-ledger.service").PosLedgerOutflow[];
             movements: import("./services/pos-shift-ledger.service").PosCashMovement[];
             advance_payments: {

@@ -1,5 +1,9 @@
 # Flujo POS — Guía para UI
 
+**2026-12-12 — Abonos a crédito fuera del corte.**
+- Los abonos se guardan aparte: ya no suman al efectivo cobrado, al esperado ni a tarjeta/transferencia del corte (`getShiftCashTotals`). Tampoco entran a `movements` ni a `segments`.
+- Detalle del corte: `abonos` (lista) y `abonos_totals` `{ cash_mxn, other_mxn, total_mxn }`. Los cortes ya cerrados guardan su esperado anterior.
+
 **2026-12-11 — Cortes: fondo aparte, dólares, salidas de dinero y movimientos.**
 - Fondo de caja: el inicial ($1,000 y USD 100 por defecto al abrir) va aparte. `cash_balance` = efectivo cobrado − parciales − salidas, **sin fondo**, en MXN, USD y total en pesos (USD × tipo de cambio del día, `usd_exchange_rate`).
 - Salida de dinero: `POST tenant/pos/daily-shift/:id/cash-outflows` `{ currency: MXN|USD, amount, reason: expense (Gasto) | voucher (Vale), comment }`. Sin autorización. Tabla `pos_cash_outflows`. Resta del esperado en caja y del saldo; el cierre también la resta.

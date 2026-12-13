@@ -3270,15 +3270,19 @@ export class PosShiftsService {
         card_mxn: string;
         check_mxn: string;
       }>();
+    // Los abonos a crédito se guardan aparte: no suman al efectivo ni a los totales del corte.
     return {
-      cash_mxn: Number(result?.cash_mxn ?? 0) + advances.cash_mxn + Number(abonos?.cash_mxn ?? 0),
+      cash_mxn: Number(result?.cash_mxn ?? 0) + advances.cash_mxn,
       cash_usd: Number(result?.cash_usd ?? 0),
-      transfer_mxn:
-        Number(result?.transfer_mxn ?? 0) + advances.transfer_mxn + Number(abonos?.transfer_mxn ?? 0),
-      card_mxn: Number(result?.card_mxn ?? 0) + advances.card_mxn + Number(abonos?.card_mxn ?? 0),
-      check_mxn: Number(result?.check_mxn ?? 0) + advances.check_mxn + Number(abonos?.check_mxn ?? 0),
+      transfer_mxn: Number(result?.transfer_mxn ?? 0) + advances.transfer_mxn,
+      card_mxn: Number(result?.card_mxn ?? 0) + advances.card_mxn,
+      check_mxn: Number(result?.check_mxn ?? 0) + advances.check_mxn,
       check_usd: Number(result?.check_usd ?? 0),
       credit_mxn: Number(result?.credit_mxn ?? 0),
+      abonos_cash_mxn: roundPosMoney(Number(abonos?.cash_mxn ?? 0)),
+      abonos_other_mxn: roundPosMoney(
+        Number(abonos?.transfer_mxn ?? 0) + Number(abonos?.card_mxn ?? 0) + Number(abonos?.check_mxn ?? 0),
+      ),
     };
   }
 
@@ -3579,6 +3583,12 @@ export class PosShiftsService {
         };
       }),
       abonos: ledger.abonos,
+      /** Abonos a crédito del corte: aparte, no suman al saldo de caja. */
+      abonos_totals: {
+        cash_mxn: cashTotals.abonos_cash_mxn,
+        other_mxn: cashTotals.abonos_other_mxn,
+        total_mxn: roundPosMoney(cashTotals.abonos_cash_mxn + cashTotals.abonos_other_mxn),
+      },
       outflows: ledger.outflows,
       movements: ledger.movements,
       advance_payments: await this.advanceShiftPayments.listActive(shift.id),

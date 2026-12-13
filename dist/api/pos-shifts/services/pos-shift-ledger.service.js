@@ -66,7 +66,7 @@ let PosShiftLedgerService = class PosShiftLedgerService {
             { partial_number: null },
         ].map((segment) => ({ ...segment, entries: [], outflows: [], cash_in_mxn: 0, cash_in_usd: 0 }));
         const segmentOf = (partialNumber) => segments.find((segment) => segment.partial_number === partialNumber);
-        const entries = [...sales, ...abonos, ...advances].sort((a, b) => +new Date(a.at) - +new Date(b.at));
+        const entries = [...sales, ...advances].sort((a, b) => +new Date(a.at) - +new Date(b.at));
         for (const entry of entries) {
             const segment = segmentOf(partialFor(entry.at));
             segment.entries.push(entry);

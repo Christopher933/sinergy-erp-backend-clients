@@ -393,6 +393,11 @@ export declare class AccountingService {
             cash_in_usd: number;
         }[];
         abonos: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerEntry[];
+        abonos_totals: {
+            cash_mxn: number;
+            other_mxn: number;
+            total_mxn: number;
+        };
         outflows: import("../pos-shifts/services/pos-shift-ledger.service").PosLedgerOutflow[];
         movements: import("../pos-shifts/services/pos-shift-ledger.service").PosCashMovement[];
         advance_payments: {
