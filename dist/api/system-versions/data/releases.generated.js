@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.281:0.0.281-1796339714248",
-        "version": "0.0.281",
-        "buildId": "0.0.281-1796339714248",
-        "channel": "frontend",
-        "title": "Versión 0.0.281",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cotizar con anticipo en el punto de venta ya no falla con el almacén de otra sucursal: valida contra la sucursal elegida en el POS.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "La ventana de la impresora explica con un dibujo qué hacer con el aviso de QZ Tray: marcar Recordar y dar clic en Permitir, una sola vez.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-03T23:15:14.248Z"
-    },
-    {
-        "releaseKey": "backend:0.0.252:0.0.252-backend-1796339746529",
-        "version": "0.0.252",
-        "buildId": "0.0.252-backend-1796339746529",
-        "channel": "backend",
-        "title": "Versión 0.0.252",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-03T23:15:46.529Z"
-    },
-    {
         "releaseKey": "frontend:0.0.282:0.0.282-1796340966777",
         "version": "0.0.282",
         "buildId": "0.0.282-1796340966777",
@@ -3569,6 +3533,34 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T01:30:27.909Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.385:0.0.385-1797125470449",
+        "version": "0.0.385",
+        "buildId": "0.0.385-1797125470449",
+        "channel": "frontend",
+        "title": "Versión 0.0.385",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T01:31:10.449Z"
+    },
+    {
+        "releaseKey": "backend:0.0.351:0.0.351-backend-1797125508213",
+        "version": "0.0.351",
+        "buildId": "0.0.351-backend-1797125508213",
+        "channel": "backend",
+        "title": "Versión 0.0.351",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T01:31:48.213Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
