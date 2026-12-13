@@ -6164,6 +6164,26 @@
       "version": "0.0.348",
       "shippedAt": "2026-12-12T16:55:31-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261212-165817",
+      "at": "2026-12-12T16:58:17-08:00",
+      "scope": "frontend",
+      "message": "Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español",
+      "status": "shipped",
+      "version": "0.0.349",
+      "shippedAt": "2026-12-12T16:59:30-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261212-165817-2",
+      "at": "2026-12-12T16:58:17-08:00",
+      "scope": "frontend",
+      "message": "Ojo de ticket junto al folio en el listado y botón Editar notas arreglado",
+      "status": "shipped",
+      "version": "0.0.349",
+      "shippedAt": "2026-12-12T16:59:30-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.349 · 12 dic
+
+- Contabilidad · Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español
+- Órdenes de venta · Ojo de ticket junto al folio en el listado y botón Editar notas arreglado
+
 #### Versión 0.0.348 · 12 dic
 
 - Contabilidad · Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.279:0.0.279-1796336580754",
-        "version": "0.0.279",
-        "buildId": "0.0.279-1796336580754",
-        "channel": "frontend",
-        "title": "Versión 0.0.279",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El menú avisa si falta instalar la impresora de tickets (QZ Tray) y la descarga desde Pólux; en caja, los anticipos también tienen el ojo para ver la cotización.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-03T22:23:00.754Z"
-    },
-    {
-        "releaseKey": "backend:0.0.250:0.0.250-backend-1796336614395",
-        "version": "0.0.250",
-        "buildId": "0.0.250-backend-1796336614395",
-        "channel": "backend",
-        "title": "Versión 0.0.250",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T22:23:34.395Z"
-    },
-    {
         "releaseKey": "frontend:0.0.280:0.0.280-1796339083788",
         "version": "0.0.280",
         "buildId": "0.0.280-1796339083788",
@@ -3595,6 +3565,42 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T00:55:06.772Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.383:0.0.383-1797123505302",
+        "version": "0.0.383",
+        "buildId": "0.0.383-1797123505302",
+        "channel": "frontend",
+        "title": "Versión 0.0.383",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español",
+                "module": "accounting",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Ojo de ticket junto al folio en el listado y botón Editar notas arreglado",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-13T00:58:25.302Z"
+    },
+    {
+        "releaseKey": "backend:0.0.349:0.0.349-backend-1797123545289",
+        "version": "0.0.349",
+        "buildId": "0.0.349-backend-1797123545289",
+        "channel": "backend",
+        "title": "Versión 0.0.349",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T00:59:05.289Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
