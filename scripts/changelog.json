@@ -6284,6 +6284,16 @@
       "version": "0.0.358",
       "shippedAt": "2026-12-13T15:47:41-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261213-155311",
+      "at": "2026-12-13T15:53:11-08:00",
+      "scope": "frontend",
+      "message": "Star TSP100 en Mac: se detecta también con el nombre de CUPS (Star_TSP143IIIBI) para imprimir como imagen",
+      "status": "shipped",
+      "version": "0.0.359",
+      "shippedAt": "2026-12-13T15:54:23-08:00",
+      "module": "pos"
     }
   ]
 }

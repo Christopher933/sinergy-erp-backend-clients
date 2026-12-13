@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.289:0.0.289-1796422656050",
-        "version": "0.0.289",
-        "buildId": "0.0.289-1796422656050",
-        "channel": "frontend",
-        "title": "Versión 0.0.289",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Al imprimir sin impresora configurada, la caja la elige sola si hay una o abre el selector, en vez de solo mostrar el aviso",
-                "module": "pos-cash",
-                "moduleLabel": "POS Caja"
-            }
-        ],
-        "releasedAt": "2026-12-04T22:17:36.050Z"
-    },
-    {
-        "releaseKey": "backend:0.0.260:0.0.260-backend-1796422698971",
-        "version": "0.0.260",
-        "buildId": "0.0.260-backend-1796422698971",
-        "channel": "backend",
-        "title": "Versión 0.0.260",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-04T22:18:18.971Z"
-    },
-    {
         "releaseKey": "frontend:0.0.290:0.0.290-1796425019338",
         "version": "0.0.290",
         "buildId": "0.0.290-1796425019338",
@@ -3563,6 +3533,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T23:47:17.654Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.393:0.0.393-1797205999778",
+        "version": "0.0.393",
+        "buildId": "0.0.393-1797205999778",
+        "channel": "frontend",
+        "title": "Versión 0.0.393",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Star TSP100 en Mac: se detecta también con el nombre de CUPS (Star_TSP143IIIBI) para imprimir como imagen",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-13T23:53:19.778Z"
+    },
+    {
+        "releaseKey": "backend:0.0.359:0.0.359-backend-1797206039850",
+        "version": "0.0.359",
+        "buildId": "0.0.359-backend-1797206039850",
+        "channel": "backend",
+        "title": "Versión 0.0.359",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T23:53:59.850Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
