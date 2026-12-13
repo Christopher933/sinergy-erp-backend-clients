@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.358 · 13 dic
+
+- POS Ventas · Instalador Mac: cierra QZ por completo, verifica que el certificado quedó copiado y explica el permiso «Gestión de apps» si macOS lo bloquea
+
 #### Versión 0.0.357 · 13 dic
 
 - POS Ventas · Impresoras: instalador para Mac (QZ Tray + certificado de Pólux) en la ventana de impresoras

@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.288:0.0.288-1796421478454",
-    "version": "0.0.288",
-    "buildId": "0.0.288-1796421478454",
-    "channel": "frontend",
-    "title": "Versión 0.0.288",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cajeros y vendedores de terminal ya ven el botón para instalar la impresora (QZ Tray) en el menú",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      }
-    ],
-    "releasedAt": "2026-12-04T21:57:58.454Z"
-  },
-  {
-    "releaseKey": "backend:0.0.259:0.0.259-backend-1796421551913",
-    "version": "0.0.259",
-    "buildId": "0.0.259-backend-1796421551913",
-    "channel": "backend",
-    "title": "Versión 0.0.259",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-04T21:59:11.913Z"
-  },
-  {
     "releaseKey": "frontend:0.0.289:0.0.289-1796422656050",
     "version": "0.0.289",
     "buildId": "0.0.289-1796422656050",
@@ -3569,5 +3539,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-13T23:39:45.256Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.392:0.0.392-1797205598485",
+    "version": "0.0.392",
+    "buildId": "0.0.392-1797205598485",
+    "channel": "frontend",
+    "title": "Versión 0.0.392",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Instalador Mac: cierra QZ por completo, verifica que el certificado quedó copiado y explica el permiso «Gestión de apps» si macOS lo bloquea",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T23:46:38.485Z"
+  },
+  {
+    "releaseKey": "backend:0.0.358:0.0.358-backend-1797205637654",
+    "version": "0.0.358",
+    "buildId": "0.0.358-backend-1797205637654",
+    "channel": "backend",
+    "title": "Versión 0.0.358",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-13T23:47:17.654Z"
   }
 ];

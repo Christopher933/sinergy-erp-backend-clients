@@ -6274,6 +6274,16 @@
       "version": "0.0.357",
       "shippedAt": "2026-12-13T15:40:08-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261213-154626",
+      "at": "2026-12-13T15:46:26-08:00",
+      "scope": "frontend",
+      "message": "Instalador Mac: cierra QZ por completo, verifica que el certificado quedó copiado y explica el permiso «Gestión de apps» si macOS lo bloquea",
+      "status": "shipped",
+      "version": "0.0.358",
+      "shippedAt": "2026-12-13T15:47:41-08:00",
+      "module": "pos"
     }
   ]
 }
