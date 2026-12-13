@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.278:0.0.278-1796334666895",
-        "version": "0.0.278",
-        "buildId": "0.0.278-1796334666895",
-        "channel": "frontend",
-        "title": "Versión 0.0.278",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Usuarios queda igual que Clientes: header pegado a los bordes y filtros compactos.",
-                "module": "settings",
-                "moduleLabel": "Configuración"
-            }
-        ],
-        "releasedAt": "2026-12-03T21:51:06.895Z"
-    },
-    {
-        "releaseKey": "backend:0.0.249:0.0.249-backend-1796334706648",
-        "version": "0.0.249",
-        "buildId": "0.0.249-backend-1796334706648",
-        "channel": "backend",
-        "title": "Versión 0.0.249",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T21:51:46.648Z"
-    },
-    {
         "releaseKey": "frontend:0.0.279:0.0.279-1796336580754",
         "version": "0.0.279",
         "buildId": "0.0.279-1796336580754",
@@ -3595,6 +3565,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T00:52:20.116Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.382:0.0.382-1797123266204",
+        "version": "0.0.382",
+        "buildId": "0.0.382-1797123266204",
+        "channel": "frontend",
+        "title": "Versión 0.0.382",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda",
+                "module": "accounting",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-13T00:54:26.204Z"
+    },
+    {
+        "releaseKey": "backend:0.0.348:0.0.348-backend-1797123306772",
+        "version": "0.0.348",
+        "buildId": "0.0.348-backend-1797123306772",
+        "channel": "backend",
+        "title": "Versión 0.0.348",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T00:55:06.772Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

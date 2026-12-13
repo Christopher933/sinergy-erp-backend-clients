@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.348 · 12 dic
+
+- Contabilidad · Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda
+
 #### Versión 0.0.347 · 12 dic
 
 - POS Ventas · Caja: corte parcial y cierre con contador nuevo (monedas, centavos, total en pesos), tabla pesos/dólares en Caja esperada y cierre, salida de dinero arreglada y botones más claros

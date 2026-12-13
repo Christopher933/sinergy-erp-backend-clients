@@ -6154,6 +6154,16 @@
       "version": "0.0.347",
       "shippedAt": "2026-12-12T16:52:44-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261212-165418",
+      "at": "2026-12-12T16:54:18-08:00",
+      "scope": "frontend",
+      "message": "Cuentas por cobrar y por pagar: columnas de montos alineadas y sin subrayado de ayuda",
+      "status": "shipped",
+      "version": "0.0.348",
+      "shippedAt": "2026-12-12T16:55:31-08:00",
+      "module": "accounting"
     }
   ]
 }
