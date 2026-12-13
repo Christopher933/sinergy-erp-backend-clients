@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.350 · 12 dic
+
+- Contabilidad · Cuentas por pagar: opción Año en el periodo
+- Contabilidad · Caja del día: la tabla de órdenes ya no crece al bajar; se llega a Movimientos de caja
+
 #### Versión 0.0.349 · 12 dic
 
 - Contabilidad · Factura público en general: checks, ticket y PDF por orden y paginación; ojo de ticket en tablas con órdenes; paginador compacto en español

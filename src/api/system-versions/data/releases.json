@@ -1,67 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.280:0.0.280-1796339083788",
-    "version": "0.0.280",
-    "buildId": "0.0.280-1796339083788",
-    "channel": "frontend",
-    "title": "Versión 0.0.280",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "En Ventas en caja, el detalle de una venta tiene el botón Volver a la lista y la ventana siempre se puede cerrar.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "En Editar cliente, la razón social ya solo está en Información fiscal (antes salía repetida).",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "Al continuar un folio en el punto de venta, el carrito muestra el cliente real de ese documento; Editar ya abre al mismo cliente que se ve.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Un anticipo con productos que aún no se cobra ya se puede regresar a ventas: se cancela su venta y se libera la mercancía; al reenviarlo a caja se vuelve a crear la venta.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "La impresión de tickets va firmada por Pólux: QZ Tray deja marcar Recordar + Permitir una sola vez por computadora y ya no pregunta en cada ticket.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-03T23:04:43.788Z"
-  },
-  {
-    "releaseKey": "backend:0.0.251:0.0.251-backend-1796339124594",
-    "version": "0.0.251",
-    "buildId": "0.0.251-backend-1796339124594",
-    "channel": "backend",
-    "title": "Versión 0.0.251",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en qz"
-      }
-    ],
-    "releasedAt": "2026-12-03T23:05:24.594Z"
-  },
-  {
     "releaseKey": "frontend:0.0.281:0.0.281-1796339714248",
     "version": "0.0.281",
     "buildId": "0.0.281-1796339714248",
@@ -3598,5 +3536,35 @@
       }
     ],
     "releasedAt": "2026-12-13T00:59:05.289Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.384:0.0.384-1797125386800",
+    "version": "0.0.384",
+    "buildId": "0.0.384-1797125386800",
+    "channel": "frontend",
+    "title": "Versión 0.0.384",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Cuentas por pagar: opción Año en el periodo",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-13T01:29:46.800Z"
+  },
+  {
+    "releaseKey": "backend:0.0.350:0.0.350-backend-1797125427909",
+    "version": "0.0.350",
+    "buildId": "0.0.350-backend-1797125427909",
+    "channel": "backend",
+    "title": "Versión 0.0.350",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-13T01:30:27.909Z"
   }
 ]

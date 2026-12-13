@@ -6184,6 +6184,26 @@
       "version": "0.0.349",
       "shippedAt": "2026-12-12T16:59:30-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261212-172938",
+      "at": "2026-12-12T17:29:38-08:00",
+      "scope": "frontend",
+      "message": "Cuentas por pagar: opción Año en el periodo",
+      "status": "shipped",
+      "version": "0.0.350",
+      "shippedAt": "2026-12-12T17:30:53-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261212-173034",
+      "at": "2026-12-12T17:30:34-08:00",
+      "scope": "frontend",
+      "message": "Caja del día: la tabla de órdenes ya no crece al bajar; se llega a Movimientos de caja",
+      "status": "shipped",
+      "version": "0.0.350",
+      "shippedAt": "2026-12-12T17:30:53-08:00",
+      "module": "accounting"
     }
   ]
 }
