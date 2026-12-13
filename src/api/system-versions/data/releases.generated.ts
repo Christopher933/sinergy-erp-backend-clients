@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.277:0.0.277-1796333625221",
-    "version": "0.0.277",
-    "buildId": "0.0.277-1796333625221",
-    "channel": "frontend",
-    "title": "Versión 0.0.277",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Usuarios tiene el header nuevo: flecha a Configuración, título con subtítulo y botón Nuevo usuario.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      }
-    ],
-    "releasedAt": "2026-12-03T21:33:45.221Z"
-  },
-  {
-    "releaseKey": "backend:0.0.248:0.0.248-backend-1796333662381",
-    "version": "0.0.248",
-    "buildId": "0.0.248-backend-1796333662381",
-    "channel": "backend",
-    "title": "Versión 0.0.248",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-03T21:34:22.381Z"
-  },
-  {
     "releaseKey": "frontend:0.0.278:0.0.278-1796334666895",
     "version": "0.0.278",
     "buildId": "0.0.278-1796334666895",
@@ -3601,5 +3571,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-13T00:45:56.311Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.381:0.0.381-1797123099364",
+    "version": "0.0.381",
+    "buildId": "0.0.381-1797123099364",
+    "channel": "frontend",
+    "title": "Versión 0.0.381",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja: corte parcial y cierre con contador nuevo (monedas, centavos, total en pesos), tabla pesos/dólares en Caja esperada y cierre, salida de dinero arreglada y botones más claros",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T00:51:39.364Z"
+  },
+  {
+    "releaseKey": "backend:0.0.347:0.0.347-backend-1797123140116",
+    "version": "0.0.347",
+    "buildId": "0.0.347-backend-1797123140116",
+    "channel": "backend",
+    "title": "Versión 0.0.347",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-13T00:52:20.116Z"
   }
 ];
