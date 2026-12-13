@@ -6204,6 +6204,16 @@
       "version": "0.0.350",
       "shippedAt": "2026-12-12T17:30:53-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261212-175022",
+      "at": "2026-12-12T17:50:22-08:00",
+      "scope": "frontend",
+      "message": "Detalle del corte: los pesos llevan MXN igual que los dólares llevan USD",
+      "status": "shipped",
+      "version": "0.0.352",
+      "shippedAt": "2026-12-12T17:51:34-08:00",
+      "module": "pos"
     }
   ]
 }

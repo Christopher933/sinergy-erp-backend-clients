@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.352 · 12 dic
+
+- POS Ventas · Detalle del corte: los pesos llevan MXN igual que los dólares llevan USD
+
 #### Versión 0.0.350 · 12 dic
 
 - Contabilidad · Cuentas por pagar: opción Año en el periodo

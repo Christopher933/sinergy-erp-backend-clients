@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.282:0.0.282-1796340966777",
-        "version": "0.0.282",
-        "buildId": "0.0.282-1796340966777",
-        "channel": "frontend",
-        "title": "Versión 0.0.282",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El folio que tienes abierto en el carrito ya no se pierde al salir de la vista, recargar o actualizar, y caja vuelve a abrir la venta que estabas cobrando.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-03T23:36:06.777Z"
-    },
-    {
-        "releaseKey": "backend:0.0.253:0.0.253-backend-1796341009110",
-        "version": "0.0.253",
-        "buildId": "0.0.253-backend-1796341009110",
-        "channel": "backend",
-        "title": "Versión 0.0.253",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-03T23:36:49.110Z"
-    },
-    {
         "releaseKey": "frontend:0.0.283:0.0.283-1796345100432",
         "version": "0.0.283",
         "buildId": "0.0.283-1796345100432",
@@ -3561,6 +3531,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T01:31:48.213Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.386:0.0.386-1797126630109",
+        "version": "0.0.386",
+        "buildId": "0.0.386-1797126630109",
+        "channel": "frontend",
+        "title": "Versión 0.0.386",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Detalle del corte: los pesos llevan MXN igual que los dólares llevan USD",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-13T01:50:30.109Z"
+    },
+    {
+        "releaseKey": "backend:0.0.352:0.0.352-backend-1797126669513",
+        "version": "0.0.352",
+        "buildId": "0.0.352-backend-1797126669513",
+        "channel": "backend",
+        "title": "Versión 0.0.352",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-13T01:51:09.513Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
