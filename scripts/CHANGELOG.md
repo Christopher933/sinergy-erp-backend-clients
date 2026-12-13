@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.356 · 13 dic
+
+- POS Ventas · POS: el vendedor y cajero con código se olvidan al cerrar sesión o cambiar de organización (error «Vendedor no válido para venta POS»)
+
 #### Versión 0.0.355 · 13 dic
 
 - POS Ventas · Impresoras Star TSP100 (TSP143IIIBI/U/LAN): se detectan solas y el ticket sale como imagen; las demás siguen en ESC/POS

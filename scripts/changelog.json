@@ -6254,6 +6254,16 @@
       "version": "0.0.355",
       "shippedAt": "2026-12-13T15:27:08-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261213-153234",
+      "at": "2026-12-13T15:32:34-08:00",
+      "scope": "frontend",
+      "message": "POS: el vendedor y cajero con código se olvidan al cerrar sesión o cambiar de organización (error «Vendedor no válido para venta POS»)",
+      "status": "shipped",
+      "version": "0.0.356",
+      "shippedAt": "2026-12-13T15:33:47-08:00",
+      "module": "pos"
     }
   ]
 }

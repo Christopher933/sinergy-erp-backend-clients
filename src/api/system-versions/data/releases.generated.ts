@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.286:0.0.286-1796415712603",
-    "version": "0.0.286",
-    "buildId": "0.0.286-1796415712603",
-    "channel": "frontend",
-    "title": "Versión 0.0.286",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Reporte de requerimiento: ya se puede elegir el proveedor y la vista se rediseñó para ver rápido cuánto comprar (tengo, vendí, necesito, compro)",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-04T20:21:52.603Z"
-  },
-  {
-    "releaseKey": "backend:0.0.257:0.0.257-backend-1796415755544",
-    "version": "0.0.257",
-    "buildId": "0.0.257-backend-1796415755544",
-    "channel": "backend",
-    "title": "Versión 0.0.257",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-04T20:22:35.544Z"
-  },
-  {
     "releaseKey": "frontend:0.0.287:0.0.287-1796417591381",
     "version": "0.0.287",
     "buildId": "0.0.287-1796417591381",
@@ -3569,5 +3539,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-13T23:26:43.413Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.390:0.0.390-1797204763499",
+    "version": "0.0.390",
+    "buildId": "0.0.390-1797204763499",
+    "channel": "frontend",
+    "title": "Versión 0.0.390",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS: el vendedor y cajero con código se olvidan al cerrar sesión o cambiar de organización (error «Vendedor no válido para venta POS»)",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-13T23:32:43.499Z"
+  },
+  {
+    "releaseKey": "backend:0.0.356:0.0.356-backend-1797204803621",
+    "version": "0.0.356",
+    "buildId": "0.0.356-backend-1797204803621",
+    "channel": "backend",
+    "title": "Versión 0.0.356",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-13T23:33:23.621Z"
   }
 ];
