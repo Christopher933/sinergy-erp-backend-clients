@@ -110,6 +110,7 @@ export declare class AccountingService {
             terminal_name: string | null;
             customer_display_name: string | null;
             amount_collected: number;
+            collected_at: string | null;
             invoice_id: string | null;
         }[];
         sales_terminals: {

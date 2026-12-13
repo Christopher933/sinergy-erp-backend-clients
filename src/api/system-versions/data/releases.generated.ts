@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.284:0.0.284-1796356942495",
-    "version": "0.0.284",
-    "buildId": "0.0.284-1796356942495",
-    "channel": "frontend",
-    "title": "Versión 0.0.284",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Anticipo por el total ya no se rechaza: el total de la cotización calcula el IVA sobre la base de cada línea (antes se desviaba centavos con cantidades grandes)",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-04T04:02:22.495Z"
-  },
-  {
-    "releaseKey": "backend:0.0.255:0.0.255-backend-1796356984500",
-    "version": "0.0.255",
-    "buildId": "0.0.255-backend-1796356984500",
-    "channel": "backend",
-    "title": "Versión 0.0.255",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-04T04:03:04.500Z"
-  },
-  {
     "releaseKey": "frontend:0.0.285:0.0.285-1796413537418",
     "version": "0.0.285",
     "buildId": "0.0.285-1796413537418",
@@ -3573,5 +3539,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-13T02:01:36.071Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.388:0.0.388-1797127861501",
+    "version": "0.0.388",
+    "buildId": "0.0.388-1797127861501",
+    "channel": "frontend",
+    "title": "Versión 0.0.388",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta",
+        "module": "accounting",
+        "moduleLabel": "Contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-13T02:11:01.501Z"
+  },
+  {
+    "releaseKey": "backend:0.0.354:0.0.354-backend-1797127901922",
+    "version": "0.0.354",
+    "buildId": "0.0.354-backend-1797127901922",
+    "channel": "backend",
+    "title": "Versión 0.0.354",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en contabilidad"
+      }
+    ],
+    "releasedAt": "2026-12-13T02:11:41.922Z"
   }
 ];

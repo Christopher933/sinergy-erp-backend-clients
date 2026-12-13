@@ -6234,6 +6234,16 @@
       "version": "0.0.353",
       "shippedAt": "2026-12-12T18:02:00-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261212-181053",
+      "at": "2026-12-12T18:10:53-08:00",
+      "scope": "both",
+      "message": "Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta",
+      "status": "shipped",
+      "version": "0.0.354",
+      "shippedAt": "2026-12-12T18:12:05-08:00",
+      "module": "accounting"
     }
   ]
 }

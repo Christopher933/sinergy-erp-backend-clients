@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.354 · 12 dic
+
+- Contabilidad · Caja del día: la tabla de órdenes muestra la hora del cobro (igual que movimientos) y la hora de la venta abajo si es distinta
+
 #### Versión 0.0.353 · 12 dic
 
 - Contabilidad · Caja del día: Total, Anticipo y Pendiente centrados con su encabezado

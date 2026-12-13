@@ -1884,6 +1884,8 @@ export class AccountingService {
       .addSelect('customer.fiscal_razon_social', 'customer_fiscal')
       .addSelect('so.sales_order_type', 'sales_order_type')
       .addSelect('COALESCE(collection.order_total_mxn, 0)', 'amount_collected')
+      // Hora del cobro en caja (la venta pudo capturarse antes de abrir el corte).
+      .addSelect('collection.created_at', 'collected_at')
       .where('so.tenant_id = :tenantId', { tenantId })
       .andWhere(this.posBranchSql(), { branchId })
       .andWhere('so.sales_order_type IN (:...orderTypes)', { orderTypes: ['POS', 'MANUAL'] })
@@ -1925,6 +1927,7 @@ export class AccountingService {
         customer_fiscal: string | null;
         sales_order_type: string | null;
         amount_collected: string | number | null;
+        collected_at: Date | string | null;
       }>();
 
     const orderIds = rows.map((row) => row.id);
@@ -1961,6 +1964,12 @@ export class AccountingService {
             : 'Sucursal',
         customer_display_name: customerFields.customer_display_name,
         amount_collected: Number(row.amount_collected || 0),
+        collected_at:
+          row.collected_at instanceof Date
+            ? row.collected_at.toISOString()
+            : row.collected_at
+              ? String(row.collected_at)
+              : null,
         invoice_id: invoiceByOrder.get(row.id) ?? null,
       };
     });
