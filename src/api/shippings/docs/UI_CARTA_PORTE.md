@@ -1,5 +1,9 @@
 # UI — Carta porte
 
+## 2026-12-14 — AnioModeloVM en IdentificacionVehicular
+
+Con la placa corregida, Finkok rechazaba con «301 XML mal formado»: en Carta Porte 3.1 el atributo del año del vehículo se llama `AnioModeloVM`, no `AnioModelo`. Corregido en `carta-porte-xml.util.ts`; el viaje DIC1226-SAB-1 ya timbra en demo.
+
 ## 2026-12-14 — Placa de 5 a 7 caracteres y detalle del rechazo
 
 El viaje DIC1226-SAB-1 falló con «CP999: Finkok rechazó la operación…»: la placa ABC-123-AD queda en 8 caracteres y el SAT (PlacaVM) solo acepta de 5 a 7 sin guiones. Ahora la revisión del camión marca la placa (y la del remolque) antes de timbrar, y cuando Finkok rechaza por esquema se muestra el detalle del SAT en español en vez del mensaje genérico.

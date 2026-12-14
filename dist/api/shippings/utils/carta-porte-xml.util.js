@@ -63,7 +63,7 @@ function buildCartaPorteXml(input) {
       <cartaporte31:Mercancias PesoBrutoTotal="${(0, carta_porte_util_1.kg)(pesoTotal)}" UnidadPeso="KGM" NumTotalMercancias="${input.goods.length}">
         ${goods}
         <cartaporte31:Autotransporte PermSCT="${(0, carta_porte_util_1.escapeXml)(input.vehicle.permSct)}" NumPermisoSCT="${(0, carta_porte_util_1.escapeXml)(input.vehicle.numPermisoSct)}">
-          <cartaporte31:IdentificacionVehicular ConfigVehicular="${(0, carta_porte_util_1.escapeXml)(input.vehicle.configVehicular)}" PesoBrutoVehicular="${input.vehicle.pesoBrutoVehicularTon.toFixed(3)}" PlacaVM="${(0, carta_porte_util_1.escapeXml)((0, carta_porte_util_1.plateCode)(input.vehicle.placa))}" AnioModelo="${(0, carta_porte_util_1.escapeXml)(input.vehicle.anio)}"/>
+          <cartaporte31:IdentificacionVehicular ConfigVehicular="${(0, carta_porte_util_1.escapeXml)(input.vehicle.configVehicular)}" PesoBrutoVehicular="${input.vehicle.pesoBrutoVehicularTon.toFixed(3)}" PlacaVM="${(0, carta_porte_util_1.escapeXml)((0, carta_porte_util_1.plateCode)(input.vehicle.placa))}" AnioModeloVM="${(0, carta_porte_util_1.escapeXml)(input.vehicle.anio)}"/>
           <cartaporte31:Seguros AseguraRespCivil="${(0, carta_porte_util_1.escapeXml)(input.vehicle.aseguraRespCivil)}" PolizaRespCivil="${(0, carta_porte_util_1.escapeXml)(input.vehicle.polizaRespCivil)}"/>
           ${remolque}
         </cartaporte31:Autotransporte>

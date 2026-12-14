@@ -131,7 +131,7 @@ export function buildCartaPorteXml(input: CartaPorteXmlInput): BuiltCartaPorteXm
       <cartaporte31:Mercancias PesoBrutoTotal="${kg(pesoTotal)}" UnidadPeso="KGM" NumTotalMercancias="${input.goods.length}">
         ${goods}
         <cartaporte31:Autotransporte PermSCT="${escapeXml(input.vehicle.permSct)}" NumPermisoSCT="${escapeXml(input.vehicle.numPermisoSct)}">
-          <cartaporte31:IdentificacionVehicular ConfigVehicular="${escapeXml(input.vehicle.configVehicular)}" PesoBrutoVehicular="${input.vehicle.pesoBrutoVehicularTon.toFixed(3)}" PlacaVM="${escapeXml(plateCode(input.vehicle.placa))}" AnioModelo="${escapeXml(input.vehicle.anio)}"/>
+          <cartaporte31:IdentificacionVehicular ConfigVehicular="${escapeXml(input.vehicle.configVehicular)}" PesoBrutoVehicular="${input.vehicle.pesoBrutoVehicularTon.toFixed(3)}" PlacaVM="${escapeXml(plateCode(input.vehicle.placa))}" AnioModeloVM="${escapeXml(input.vehicle.anio)}"/>
           <cartaporte31:Seguros AseguraRespCivil="${escapeXml(input.vehicle.aseguraRespCivil)}" PolizaRespCivil="${escapeXml(input.vehicle.polizaRespCivil)}"/>
           ${remolque}
         </cartaporte31:Autotransporte>

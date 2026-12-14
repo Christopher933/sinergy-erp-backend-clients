@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.295:0.0.295-1796465270300",
-    "version": "0.0.295",
-    "buildId": "0.0.295-1796465270300",
-    "channel": "frontend",
-    "title": "Versión 0.0.295",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Crear OV: la nota de cada renglón se abre con un botón + Nota en lugar de estar siempre visible",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-05T10:07:50.300Z"
-  },
-  {
-    "releaseKey": "backend:0.0.266:0.0.266-backend-1796465317522",
-    "version": "0.0.266",
-    "buildId": "0.0.266-backend-1796465317522",
-    "channel": "backend",
-    "title": "Versión 0.0.266",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-05T10:08:37.522Z"
-  },
-  {
     "releaseKey": "frontend:0.0.296:0.0.296-1796467933313",
     "version": "0.0.296",
     "buildId": "0.0.296-1796467933313",
@@ -3528,5 +3498,35 @@
       }
     ],
     "releasedAt": "2026-12-14T20:37:05.220Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.399:0.0.399-1797280844155",
+    "version": "0.0.399",
+    "buildId": "0.0.399-1797280844155",
+    "channel": "frontend",
+    "title": "Versión 0.0.399",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:40:44.155Z"
+  },
+  {
+    "releaseKey": "backend:0.0.365:0.0.365-backend-1797280888028",
+    "version": "0.0.365",
+    "buildId": "0.0.365-backend-1797280888028",
+    "channel": "backend",
+    "title": "Versión 0.0.365",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:41:28.028Z"
   }
 ]

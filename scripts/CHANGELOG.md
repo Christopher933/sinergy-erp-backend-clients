@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.365 · 14 dic
+
+- Logística · Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado
+
 #### Versión 0.0.364 · 14 dic
 
 - Logística · Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT

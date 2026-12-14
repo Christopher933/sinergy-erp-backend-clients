@@ -6344,6 +6344,16 @@
       "version": "0.0.364",
       "shippedAt": "2026-12-14T12:37:29-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261214-124035",
+      "at": "2026-12-14T12:40:35-08:00",
+      "scope": "backend",
+      "message": "Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado",
+      "status": "shipped",
+      "version": "0.0.365",
+      "shippedAt": "2026-12-14T12:41:55-08:00",
+      "module": "logistics"
     }
   ]
 }
