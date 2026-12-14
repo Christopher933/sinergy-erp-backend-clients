@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.360 · 13 dic
+
+- POS Ventas · Impresión en Android/iPad con Star PassPRNT: el ticket se manda a la app de Star por Bluetooth, sin QZ Tray
+
 #### Versión 0.0.359 · 13 dic
 
 - POS Ventas · Star TSP100 en Mac: se detecta también con el nombre de CUPS (Star_TSP143IIIBI) para imprimir como imagen

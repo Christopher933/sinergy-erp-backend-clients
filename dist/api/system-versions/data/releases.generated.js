@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.290:0.0.290-1796425019338",
-        "version": "0.0.290",
-        "buildId": "0.0.290-1796425019338",
-        "channel": "frontend",
-        "title": "Versión 0.0.290",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Reporte de requerimiento por razón social: eliges la empresa, el proveedor es opcional (todos por defecto) y los filtros quedan compactos en una línea",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-04T22:56:59.338Z"
-    },
-    {
-        "releaseKey": "backend:0.0.261:0.0.261-backend-1796425057339",
-        "version": "0.0.261",
-        "buildId": "0.0.261-backend-1796425057339",
-        "channel": "backend",
-        "title": "Versión 0.0.261",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en reports"
-            }
-        ],
-        "releasedAt": "2026-12-04T22:57:37.339Z"
-    },
-    {
         "releaseKey": "frontend:0.0.291:0.0.291-1796426524049",
         "version": "0.0.291",
         "buildId": "0.0.291-1796426524049",
@@ -3563,6 +3533,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-13T23:53:59.850Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.394:0.0.394-1797210109714",
+        "version": "0.0.394",
+        "buildId": "0.0.394-1797210109714",
+        "channel": "frontend",
+        "title": "Versión 0.0.394",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Impresión en Android/iPad con Star PassPRNT: el ticket se manda a la app de Star por Bluetooth, sin QZ Tray",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-14T01:01:49.714Z"
+    },
+    {
+        "releaseKey": "backend:0.0.360:0.0.360-backend-1797210152264",
+        "version": "0.0.360",
+        "buildId": "0.0.360-backend-1797210152264",
+        "channel": "backend",
+        "title": "Versión 0.0.360",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-14T01:02:32.264Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
