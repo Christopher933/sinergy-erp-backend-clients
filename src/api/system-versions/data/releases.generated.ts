@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.292:0.0.292-1796428405752",
-    "version": "0.0.292",
-    "buildId": "0.0.292-1796428405752",
-    "channel": "frontend",
-    "title": "Versión 0.0.292",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Instalador de impresora para Windows: un solo archivo instala QZ Tray y el certificado de Pólux, para que QZ deje recordar Allow y no vuelva a preguntar.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      }
-    ],
-    "releasedAt": "2026-12-04T23:53:25.752Z"
-  },
-  {
-    "releaseKey": "backend:0.0.263:0.0.263-backend-1796428451465",
-    "version": "0.0.263",
-    "buildId": "0.0.263-backend-1796428451465",
-    "channel": "backend",
-    "title": "Versión 0.0.263",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-04T23:54:11.465Z"
-  },
-  {
     "releaseKey": "frontend:0.0.293:0.0.293-1796449944217",
     "version": "0.0.293",
     "buildId": "0.0.293-1796449944217",
@@ -3563,5 +3533,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-14T04:28:36.248Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.396:0.0.396-1797277433610",
+    "version": "0.0.396",
+    "buildId": "0.0.396-1797277433610",
+    "channel": "frontend",
+    "title": "Versión 0.0.396",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T19:43:53.610Z"
+  },
+  {
+    "releaseKey": "backend:0.0.362:0.0.362-backend-1797277475426",
+    "version": "0.0.362",
+    "buildId": "0.0.362-backend-1797277475426",
+    "channel": "backend",
+    "title": "Versión 0.0.362",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T19:44:35.426Z"
   }
 ];

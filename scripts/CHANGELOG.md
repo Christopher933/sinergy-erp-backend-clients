@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.362 · 14 dic
+
+- Logística · Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.
+
 #### Versión 0.0.361 · 13 dic
 
 - POS Ventas · Se quitó el contador «N productos» junto a Filtros

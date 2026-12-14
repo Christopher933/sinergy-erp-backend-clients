@@ -36,4 +36,11 @@ describe('buildCartaPorteXml', () => {
     expect(xml).not.toMatch(/SubTotal="0\.0/);
     expect(xml).not.toMatch(/Total="0\.0/);
   });
+
+  it('en traslado (T) los conceptos son las mercancías, no la clave de flete (CP109)', () => {
+    const { xml } = buildCartaPorteXml(input);
+    expect(xml).toContain('TipoDeComprobante="T"');
+    expect(xml).toContain('<cfdi:Concepto ClaveProdServ="11121600" Cantidad="2.000" ClaveUnidad="H87"');
+    expect(xml).not.toContain('78101800');
+  });
 });

@@ -1,5 +1,10 @@
 # UI — Carta porte
 
+## 2026-12-14 — Error CP109 al generar
+
+- El CFDI de traslado (T) llevaba un solo concepto con la clave 78101800 (servicio de flete), que el SAT solo acepta en CFDI de ingreso (I); por eso respondía CP109.
+- Ahora los conceptos son las mismas mercancías del viaje (clave SAT del producto, cantidad, `H87`, valor 0).
+
 ## 2026-12-10 — Error CFDI40107 al generar
 
 Ninguna carta porte se podía timbrar: el PAC respondía *CFDI40107: SubTotal excede la cantidad de decimales que soporta la moneda*. El traslado va con `Moneda="XXX"`, que no admite decimales, y el XML mandaba `SubTotal="0.00"` y `Total="0.00"`. Ahora van como `"0"`. Prueba en `utils/carta-porte-xml.util.spec.ts`.

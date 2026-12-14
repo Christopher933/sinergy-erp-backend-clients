@@ -41,6 +41,9 @@ function buildCartaPorteXml(input) {
     const goods = input.goods
         .map((line) => `<cartaporte31:Mercancia BienesTransp="${(0, carta_porte_util_1.escapeXml)(line.satClave)}" Descripcion="${(0, carta_porte_util_1.escapeXml)(line.description.slice(0, 1000))}" Cantidad="${line.quantity.toFixed(3)}" ClaveUnidad="H87" PesoEnKg="${(0, carta_porte_util_1.kg)(line.weightKg)}"/>`)
         .join('');
+    const conceptos = input.goods
+        .map((line) => `<cfdi:Concepto ClaveProdServ="${(0, carta_porte_util_1.escapeXml)(line.satClave)}" Cantidad="${line.quantity.toFixed(3)}" ClaveUnidad="H87" Unidad="Pieza" Descripcion="${(0, carta_porte_util_1.escapeXml)(line.description.slice(0, 1000))}" ValorUnitario="0" Importe="0" ObjetoImp="01"/>`)
+        .join('\n    ');
     const remolque = input.vehicle.remolqueSubtipo && input.vehicle.remolquePlaca
         ? `<cartaporte31:Remolques><cartaporte31:Remolque SubTipoRem="${(0, carta_porte_util_1.escapeXml)(input.vehicle.remolqueSubtipo)}" Placa="${(0, carta_porte_util_1.escapeXml)((0, carta_porte_util_1.plateCode)(input.vehicle.remolquePlaca))}"/></cartaporte31:Remolques>`
         : '';
@@ -49,7 +52,7 @@ function buildCartaPorteXml(input) {
   <cfdi:Emisor Rfc="${(0, carta_porte_util_1.escapeXml)(input.emisor.rfc)}" Nombre="${(0, carta_porte_util_1.escapeXml)(input.emisor.nombre)}" RegimenFiscal="${(0, carta_porte_util_1.escapeXml)(input.emisor.regimen)}"/>
   <cfdi:Receptor Rfc="${(0, carta_porte_util_1.escapeXml)(input.emisor.rfc)}" Nombre="${(0, carta_porte_util_1.escapeXml)(input.emisor.nombre)}" DomicilioFiscalReceptor="${(0, carta_porte_util_1.escapeXml)(input.emisor.postalCode)}" RegimenFiscalReceptor="${(0, carta_porte_util_1.escapeXml)(input.emisor.regimen)}" UsoCFDI="S01"/>
   <cfdi:Conceptos>
-    <cfdi:Concepto ClaveProdServ="78101800" Cantidad="1" ClaveUnidad="E48" Unidad="Servicio" Descripcion="Traslado de mercancías" ValorUnitario="0" Importe="0" ObjetoImp="01"/>
+    ${conceptos}
   </cfdi:Conceptos>
   <cfdi:Complemento>
     <cartaporte31:CartaPorte Version="3.1" IdCCP="${idCcp}" TranspInternac="No" TotalDistRec="${sumLabels(distanceLabels)}">

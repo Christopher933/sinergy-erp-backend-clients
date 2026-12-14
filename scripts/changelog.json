@@ -6314,6 +6314,16 @@
       "version": "0.0.361",
       "shippedAt": "2026-12-13T20:29:02-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261214-114332",
+      "at": "2026-12-14T11:43:32-08:00",
+      "scope": "both",
+      "message": "Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.",
+      "status": "shipped",
+      "version": "0.0.362",
+      "shippedAt": "2026-12-14T11:45:02-08:00",
+      "module": "logistics"
     }
   ]
 }

@@ -107,6 +107,11 @@ export function buildCartaPorteXml(input: CartaPorteXmlInput): BuiltCartaPorteXm
     const goods = input.goods
         .map((line) => `<cartaporte31:Mercancia BienesTransp="${escapeXml(line.satClave)}" Descripcion="${escapeXml(line.description.slice(0, 1000))}" Cantidad="${line.quantity.toFixed(3)}" ClaveUnidad="H87" PesoEnKg="${kg(line.weightKg)}"/>`)
         .join('');
+    // CFDI de traslado (T): los conceptos son las mismas mercancías trasladadas, con valor 0.
+    // La clave 78101800 (servicio de flete) solo aplica en CFDI de ingreso; con T el SAT rechaza con CP109.
+    const conceptos = input.goods
+        .map((line) => `<cfdi:Concepto ClaveProdServ="${escapeXml(line.satClave)}" Cantidad="${line.quantity.toFixed(3)}" ClaveUnidad="H87" Unidad="Pieza" Descripcion="${escapeXml(line.description.slice(0, 1000))}" ValorUnitario="0" Importe="0" ObjetoImp="01"/>`)
+        .join('\n    ');
     const remolque = input.vehicle.remolqueSubtipo && input.vehicle.remolquePlaca
         ? `<cartaporte31:Remolques><cartaporte31:Remolque SubTipoRem="${escapeXml(input.vehicle.remolqueSubtipo)}" Placa="${escapeXml(plateCode(input.vehicle.remolquePlaca))}"/></cartaporte31:Remolques>`
         : '';
@@ -115,7 +120,7 @@ export function buildCartaPorteXml(input: CartaPorteXmlInput): BuiltCartaPorteXm
   <cfdi:Emisor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" RegimenFiscal="${escapeXml(input.emisor.regimen)}"/>
   <cfdi:Receptor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" DomicilioFiscalReceptor="${escapeXml(input.emisor.postalCode)}" RegimenFiscalReceptor="${escapeXml(input.emisor.regimen)}" UsoCFDI="S01"/>
   <cfdi:Conceptos>
-    <cfdi:Concepto ClaveProdServ="78101800" Cantidad="1" ClaveUnidad="E48" Unidad="Servicio" Descripcion="Traslado de mercancías" ValorUnitario="0" Importe="0" ObjetoImp="01"/>
+    ${conceptos}
   </cfdi:Conceptos>
   <cfdi:Complemento>
     <cartaporte31:CartaPorte Version="3.1" IdCCP="${idCcp}" TranspInternac="No" TotalDistRec="${sumLabels(distanceLabels)}">
