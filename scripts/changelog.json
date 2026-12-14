@@ -6354,6 +6354,16 @@
       "version": "0.0.365",
       "shippedAt": "2026-12-14T12:41:55-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261214-125123",
+      "at": "2026-12-14T12:51:23-08:00",
+      "scope": "backend",
+      "message": "Carta porte: corrige el error 401 «fecha fuera de rango»; la fecha del CFDI usa la hora de Tijuana.",
+      "status": "shipped",
+      "version": "0.0.366",
+      "shippedAt": "2026-12-14T12:52:50-08:00",
+      "module": "logistics"
     }
   ]
 }

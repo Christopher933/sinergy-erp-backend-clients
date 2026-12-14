@@ -1,3 +1,4 @@
+import { formatCfdiFecha } from '../../self-invoice/utils/self-invoice-cfdi-xml.util';
 import {
     BadRequestException,
     Injectable,
@@ -353,9 +354,10 @@ function dateOnly(value: Date | string): string {
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
 }
+// Hora de Tijuana (como el resto de los CFDI). Con la hora del servidor (UTC) la fecha
+// quedaba en el futuro y Finkok respondía 401 «Fecha y hora de generación fuera de rango».
 function cfdiFechaLocal(now = new Date()): string {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    return formatCfdiFecha(now, 'America/Tijuana').replace('T24:', 'T00:');
 }
 function transferAddress(transfer: InventoryTransfer | null | undefined): TransferAddress {
     const warehouse = transfer?.destination_warehouse;

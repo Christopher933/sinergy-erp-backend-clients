@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.296:0.0.296-1796467933313",
-    "version": "0.0.296",
-    "buildId": "0.0.296-1796467933313",
-    "channel": "frontend",
-    "title": "Versión 0.0.296",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Crear OV: pestañas Datos y Productos; la lista de productos sale hasta que empiezas a escribir",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-05T10:52:13.313Z"
-  },
-  {
-    "releaseKey": "backend:0.0.267:0.0.267-backend-1796467963198",
-    "version": "0.0.267",
-    "buildId": "0.0.267-backend-1796467963198",
-    "channel": "backend",
-    "title": "Versión 0.0.267",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-05T10:52:43.198Z"
-  },
-  {
     "releaseKey": "frontend:0.0.297:0.0.297-1796510154694",
     "version": "0.0.297",
     "buildId": "0.0.297-1796510154694",
@@ -3537,5 +3507,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-14T20:41:28.028Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.400:0.0.400-1797281503546",
+    "version": "0.0.400",
+    "buildId": "0.0.400-1797281503546",
+    "channel": "frontend",
+    "title": "Versión 0.0.400",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Carta porte: corrige el error 401 «fecha fuera de rango»; la fecha del CFDI usa la hora de Tijuana.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:51:43.546Z"
+  },
+  {
+    "releaseKey": "backend:0.0.366:0.0.366-backend-1797281541990",
+    "version": "0.0.366",
+    "buildId": "0.0.366-backend-1797281541990",
+    "channel": "backend",
+    "title": "Versión 0.0.366",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:52:21.991Z"
   }
 ];

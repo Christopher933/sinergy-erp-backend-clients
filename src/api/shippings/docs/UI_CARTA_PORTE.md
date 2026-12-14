@@ -1,5 +1,10 @@
 # UI — Carta porte
 
+## 2026-12-14 — Error 401 «Fecha y hora de generación fuera de rango»
+
+- La fecha del CFDI se armaba con la hora del servidor (UTC) y quedaba horas en el futuro; Finkok la rechazaba.
+- Ahora usa la hora de Tijuana, igual que el resto de los CFDI.
+
 ## 2026-12-14 — AnioModeloVM en IdentificacionVehicular
 
 Con la placa corregida, Finkok rechazaba con «301 XML mal formado»: en Carta Porte 3.1 el atributo del año del vehículo se llama `AnioModeloVM`, no `AnioModelo`. Corregido en `carta-porte-xml.util.ts`; el viaje DIC1226-SAB-1 ya timbra en demo.

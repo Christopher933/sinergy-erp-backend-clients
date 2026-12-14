@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.366 · 14 dic
+
+- Logística · Carta porte: corrige el error 401 «fecha fuera de rango»; la fecha del CFDI usa la hora de Tijuana.
+
 #### Versión 0.0.365 · 14 dic
 
 - Logística · Carta porte: el año del vehículo se manda como AnioModeloVM (CP 3.1); antes daba XML mal formado
