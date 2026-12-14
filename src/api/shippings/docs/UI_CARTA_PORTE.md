@@ -1,5 +1,11 @@
 # UI — Carta porte
 
+## 2026-12-14 — Error CP184 (remolque en C2/C3)
+
+- El SAT no admite remolque en camión unitario (C2, C3) y lo exige en C2R2, T3S2 y similares (columna «Remolque» de c_ConfigAutotransporte).
+- La revisión de datos del camión ahora lo avisa antes de timbrar.
+- En el formulario del camión, «Sin remolque» ya borra el remolque guardado; con C2/C3 se oculta la sección y se quita al guardar.
+
 ## 2026-12-14 — Error CP109 al generar
 
 - El CFDI de traslado (T) llevaba un solo concepto con la clave 78101800 (servicio de flete), que el SAT solo acepta en CFDI de ingreso (I); por eso respondía CP109.

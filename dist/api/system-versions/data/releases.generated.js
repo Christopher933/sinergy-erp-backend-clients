@@ -3,54 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.293:0.0.293-1796449944217",
-        "version": "0.0.293",
-        "buildId": "0.0.293-1796449944217",
-        "channel": "frontend",
-        "title": "Versión 0.0.293",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control por envío (Verdulería): envíos planeados en el Planificador, iniciar armado por orden, subir a la unidad o guardar en resguardo, almacenes frío/seco, posiciones de resguardo, configuración en Ajustes y actualización en tiemp",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            },
-            {
-                "scope": "frontend",
-                "message": "Planificador por sucursal: semana y envíos planeados filtrados por la sucursal elegida; un envío solo acepta órdenes de su sucursal",
-                "module": "logistics",
-                "moduleLabel": "Logística"
-            }
-        ],
-        "releasedAt": "2026-12-05T05:52:24.217Z"
-    },
-    {
-        "releaseKey": "backend:0.0.264:0.0.264-backend-1796449978676",
-        "version": "0.0.264",
-        "buildId": "0.0.264-backend-1796449978676",
-        "channel": "backend",
-        "title": "Versión 0.0.264",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en planner"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en logística"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en inventario"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en realtime"
-            }
-        ],
-        "releasedAt": "2026-12-05T05:52:58.676Z"
-    },
-    {
         "releaseKey": "frontend:0.0.294:0.0.294-1796451701041",
         "version": "0.0.294",
         "buildId": "0.0.294-1796451701041",
@@ -3557,6 +3509,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-14T19:44:35.426Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.397:0.0.397-1797279880152",
+        "version": "0.0.397",
+        "buildId": "0.0.397-1797279880152",
+        "channel": "frontend",
+        "title": "Versión 0.0.397",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-14T20:24:40.152Z"
+    },
+    {
+        "releaseKey": "backend:0.0.363:0.0.363-backend-1797279924132",
+        "version": "0.0.363",
+        "buildId": "0.0.363-backend-1797279924132",
+        "channel": "backend",
+        "title": "Versión 0.0.363",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-14T20:25:24.132Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

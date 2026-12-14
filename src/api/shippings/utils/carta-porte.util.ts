@@ -150,7 +150,27 @@ export function assessTruck(
   const trailerPlate = (input.placa_remolque1 ?? '').trim();
   if (trailerType && !trailerPlate) missing.push('Falta la placa del remolque');
   if (trailerPlate && !trailerType) missing.push('Falta el subtipo del remolque');
+  // Columna «Remolque» de c_ConfigAutotransporte: C2/C3 no admiten remolque (CP184);
+  // las configuraciones con remolque (C2R2, T3S2…) lo exigen.
+  const config = (input.tipo_auto_transporte ?? '').trim().toUpperCase();
+  const hasTrailer = !!(trailerType || trailerPlate);
+  if (configForbidsTrailer(config) && hasTrailer) {
+    missing.push(`La configuración ${config} no lleva remolque: quita el remolque o cambia la configuración`);
+  }
+  if (configRequiresTrailer(config) && !hasTrailer) {
+    missing.push(`La configuración ${config} requiere remolque: captura su subtipo y placa`);
+  }
   return { ready: missing.length === 0, missing };
+}
+
+/** C2 y C3 (camión unitario) no llevan remolque según c_ConfigAutotransporte. */
+export function configForbidsTrailer(config: string | null | undefined): boolean {
+  return ['C2', 'C3'].includes((config ?? '').trim().toUpperCase());
+}
+
+/** Camión con remolque (C2R2, C3R3…) y tractocamión (T2S1, T3S2…) exigen el nodo Remolques. */
+export function configRequiresTrailer(config: string | null | undefined): boolean {
+  return /^(C[23]R\d|T\d)/.test((config ?? '').trim().toUpperCase());
 }
 
 export function normalizeRfc(value: string | null | undefined): string {

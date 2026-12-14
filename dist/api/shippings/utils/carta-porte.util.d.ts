@@ -24,6 +24,8 @@ export interface CartaPorteTruckInput {
 export declare function isDriverFlag(value: CartaPorteDriverInput['is_driver']): boolean;
 export declare function assessDriver(input: CartaPorteDriverInput | null | undefined): CartaPorteCheck;
 export declare function assessTruck(input: CartaPorteTruckInput | null | undefined): CartaPorteCheck;
+export declare function configForbidsTrailer(config: string | null | undefined): boolean;
+export declare function configRequiresTrailer(config: string | null | undefined): boolean;
 export declare function normalizeRfc(value: string | null | undefined): string;
 export declare function normalizeLicense(value: string | null | undefined): string;
 export declare function isValidRfc(value: string | null | undefined): boolean;

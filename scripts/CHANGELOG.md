@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.363 · 14 dic
+
+- Logística · Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.
+
 #### Versión 0.0.362 · 14 dic
 
 - Logística · Carta porte: corrige el error CP109 al generar; los conceptos del traslado ahora son las mercancías del viaje.

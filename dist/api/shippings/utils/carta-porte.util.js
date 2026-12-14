@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.isDriverFlag = isDriverFlag;
 exports.assessDriver = assessDriver;
 exports.assessTruck = assessTruck;
+exports.configForbidsTrailer = configForbidsTrailer;
+exports.configRequiresTrailer = configRequiresTrailer;
 exports.normalizeRfc = normalizeRfc;
 exports.normalizeLicense = normalizeLicense;
 exports.isValidRfc = isValidRfc;
@@ -139,7 +141,21 @@ function assessTruck(input) {
         missing.push('Falta la placa del remolque');
     if (trailerPlate && !trailerType)
         missing.push('Falta el subtipo del remolque');
+    const config = (input.tipo_auto_transporte ?? '').trim().toUpperCase();
+    const hasTrailer = !!(trailerType || trailerPlate);
+    if (configForbidsTrailer(config) && hasTrailer) {
+        missing.push(`La configuración ${config} no lleva remolque: quita el remolque o cambia la configuración`);
+    }
+    if (configRequiresTrailer(config) && !hasTrailer) {
+        missing.push(`La configuración ${config} requiere remolque: captura su subtipo y placa`);
+    }
     return { ready: missing.length === 0, missing };
+}
+function configForbidsTrailer(config) {
+    return ['C2', 'C3'].includes((config ?? '').trim().toUpperCase());
+}
+function configRequiresTrailer(config) {
+    return /^(C[23]R\d|T\d)/.test((config ?? '').trim().toUpperCase());
 }
 function normalizeRfc(value) {
     return (value ?? '').trim().toUpperCase();

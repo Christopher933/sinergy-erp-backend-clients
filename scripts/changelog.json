@@ -6324,6 +6324,16 @@
       "version": "0.0.362",
       "shippedAt": "2026-12-14T11:45:02-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261214-122330",
+      "at": "2026-12-14T12:23:30-08:00",
+      "scope": "both",
+      "message": "Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.",
+      "status": "shipped",
+      "version": "0.0.363",
+      "shippedAt": "2026-12-14T12:25:49-08:00",
+      "module": "logistics"
     }
   ]
 }
