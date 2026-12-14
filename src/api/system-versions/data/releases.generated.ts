@@ -9,42 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.291:0.0.291-1796426524049",
-    "version": "0.0.291",
-    "buildId": "0.0.291-1796426524049",
-    "channel": "frontend",
-    "title": "Versión 0.0.291",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La ventana de Impresoras de caja ya sale centrada",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "Ventana de impresoras rediseñada: lista grande con buscador, asignar Ticket/Factura por fila, etiquetas térmica/virtual, impresión de prueba y pasos de soporte si QZ no responde.",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      }
-    ],
-    "releasedAt": "2026-12-04T23:22:04.049Z"
-  },
-  {
-    "releaseKey": "backend:0.0.262:0.0.262-backend-1796426557836",
-    "version": "0.0.262",
-    "buildId": "0.0.262-backend-1796426557836",
-    "channel": "backend",
-    "title": "Versión 0.0.262",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-04T23:22:37.836Z"
-  },
-  {
     "releaseKey": "frontend:0.0.292:0.0.292-1796428405752",
     "version": "0.0.292",
     "buildId": "0.0.292-1796428405752",
@@ -3569,5 +3533,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-14T01:02:32.264Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.395:0.0.395-1797222473299",
+    "version": "0.0.395",
+    "buildId": "0.0.395-1797222473299",
+    "channel": "frontend",
+    "title": "Versión 0.0.395",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Se quitó el contador «N productos» junto a Filtros",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-14T04:27:53.299Z"
+  },
+  {
+    "releaseKey": "backend:0.0.361:0.0.361-backend-1797222516248",
+    "version": "0.0.361",
+    "buildId": "0.0.361-backend-1797222516248",
+    "channel": "backend",
+    "title": "Versión 0.0.361",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-14T04:28:36.248Z"
   }
 ];

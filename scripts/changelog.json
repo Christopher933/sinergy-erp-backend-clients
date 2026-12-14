@@ -6304,6 +6304,16 @@
       "version": "0.0.360",
       "shippedAt": "2026-12-13T17:02:57-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261213-202743",
+      "at": "2026-12-13T20:27:43-08:00",
+      "scope": "frontend",
+      "message": "POS Ventas: se quitó el contador «N productos» junto a Filtros",
+      "status": "shipped",
+      "version": "0.0.361",
+      "shippedAt": "2026-12-13T20:29:02-08:00",
+      "module": "pos"
     }
   ]
 }

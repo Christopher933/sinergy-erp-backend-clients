@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.361 · 13 dic
+
+- POS Ventas · Se quitó el contador «N productos» junto a Filtros
+
 #### Versión 0.0.360 · 13 dic
 
 - POS Ventas · Impresión en Android/iPad con Star PassPRNT: el ticket se manda a la app de Star por Bluetooth, sin QZ Tray
