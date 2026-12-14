@@ -6334,6 +6334,16 @@
       "version": "0.0.363",
       "shippedAt": "2026-12-14T12:25:49-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261214-123616",
+      "at": "2026-12-14T12:36:16-08:00",
+      "scope": "backend",
+      "message": "Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT",
+      "status": "shipped",
+      "version": "0.0.364",
+      "shippedAt": "2026-12-14T12:37:29-08:00",
+      "module": "logistics"
     }
   ]
 }

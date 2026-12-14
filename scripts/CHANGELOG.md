@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.364 · 14 dic
+
+- Logística · Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT
+
 #### Versión 0.0.363 · 14 dic
 
 - Logística · Carta porte: avisa y evita el error CP184 (C2/C3 sin remolque); «Sin remolque» ya borra el remolque del camión.

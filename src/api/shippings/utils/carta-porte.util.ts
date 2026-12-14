@@ -130,6 +130,7 @@ export function assessTruck(
     return { ready: false, missing: ['Falta la unidad'] };
   }
   if (!(input.placa ?? '').trim()) missing.push('Falta la placa');
+  else if (!isSatPlate(input.placa)) missing.push(plateLengthMessage('La placa', input.placa));
   if (!/^\d{4}$/.test((input.anio ?? '').trim()))
     missing.push('Falta el año del vehículo (4 dígitos)');
   if (!(input.permiso_sct ?? '').trim()) missing.push('Falta el permiso SCT');
@@ -149,6 +150,9 @@ export function assessTruck(
   const trailerType = (input.subtipo_remolque1 ?? '').trim();
   const trailerPlate = (input.placa_remolque1 ?? '').trim();
   if (trailerType && !trailerPlate) missing.push('Falta la placa del remolque');
+  if (trailerPlate && !isSatPlate(trailerPlate)) {
+    missing.push(plateLengthMessage('La placa del remolque', trailerPlate));
+  }
   if (trailerPlate && !trailerType) missing.push('Falta el subtipo del remolque');
   // Columna «Remolque» de c_ConfigAutotransporte: C2/C3 no admiten remolque (CP184);
   // las configuraciones con remolque (C2R2, T3S2…) lo exigen.
@@ -207,6 +211,17 @@ export function postalCode(value: string | null | undefined): string | null {
 
 export function plateCode(value: string | null | undefined): string {
   return (value ?? '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+}
+
+/** El SAT acepta placas de 5 a 7 caracteres, sin guiones ni espacios (PlacaVM / Placa). */
+export function isSatPlate(value: string | null | undefined): boolean {
+  const code = plateCode(value);
+  return code.length >= 5 && code.length <= 7;
+}
+
+function plateLengthMessage(label: string, value: string | null | undefined): string {
+  const code = plateCode(value);
+  return `${label} debe tener de 5 a 7 letras o números sin guiones (se enviaría ${code}, ${code.length} caracteres)`;
 }
 
 export function escapeXml(value: string): string {

@@ -33,6 +33,7 @@ export declare function buildIdCcp(): string;
 export declare function satStateCode(value: string | null | undefined): string | null;
 export declare function postalCode(value: string | null | undefined): string | null;
 export declare function plateCode(value: string | null | undefined): string;
+export declare function isSatPlate(value: string | null | undefined): boolean;
 export declare function escapeXml(value: string): string;
 export declare function kg(value: number): string;
 export declare function money0(): string;

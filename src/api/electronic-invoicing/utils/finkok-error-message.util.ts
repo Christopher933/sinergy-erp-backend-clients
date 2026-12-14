@@ -39,3 +39,20 @@ export function stampRejectionMessage(
   }
   return message;
 }
+
+/**
+ * Traduce el ExtraInfo de una incidencia (errores de esquema XSD del SAT, en inglés) a un
+ * detalle en español. Si no se reconoce, devuelve el texto tal cual para no perder la causa.
+ */
+export function satSchemaDetail(extra: string | null | undefined): string | null {
+  const text = String(extra || '').trim();
+  if (!text) return null;
+  const match = /Element '(?:\{[^}]*\})?\/?([^']+)', attribute '([^']+)': \[facet '([^']+)'\] The value '([^']*)'/.exec(text);
+  if (!match) return `Detalle del SAT: ${text}`;
+  const [, element, attribute, facet, value] = match;
+  if (/^Placa(VM)?$/.test(attribute)) {
+    return `La placa «${value}» no es válida para el SAT: debe tener de 5 a 7 letras o números, sin guiones ni espacios. Corrígela en el camión o remolque.`;
+  }
+  const rule = facet === 'pattern' ? 'no tiene el formato permitido' : facet === 'enumeration' ? 'no está en el catálogo del SAT' : `no cumple la regla ${facet}`;
+  return `El SAT rechazó ${attribute} = «${value}» en ${element}: ${rule}.`;
+}

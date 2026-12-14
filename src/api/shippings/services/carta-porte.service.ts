@@ -17,7 +17,7 @@ import {
     FinkokSoapClient,
     FinkokStampResult,
 } from '../../electronic-invoicing/services/finkok-soap.client';
-import { finkokErrorMessage } from '../../electronic-invoicing/utils/finkok-error-message.util';
+import { finkokErrorMessage, satSchemaDetail } from '../../electronic-invoicing/utils/finkok-error-message.util';
 import {
     buildCartaPorteXml,
     CartaPorteGoodsLine,
@@ -94,7 +94,10 @@ export class CartaPorteService {
             const raw = result.incidencias?.map((item) => item.mensajeIncidencia).filter(Boolean).join('. ') ||
                 result.codEstatus ||
                 'Finkok rechazó la carta porte';
-            const message = finkokErrorMessage(result.incidencias?.[0]?.codigoError, raw);
+            const detail = satSchemaDetail(result.incidencias?.find((item) => item.extraInfo)?.extraInfo);
+            const message = detail
+                ? `${result.incidencias?.[0]?.codigoError || 'SAT'}: ${detail}`
+                : finkokErrorMessage(result.incidencias?.[0]?.codigoError, raw);
             shipping.carta_porte_error = message;
             await this.shippingRepo.save(shipping);
             throw new BadRequestException(message);

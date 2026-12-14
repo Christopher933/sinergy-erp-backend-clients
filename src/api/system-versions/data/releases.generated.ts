@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.294:0.0.294-1796451701041",
-    "version": "0.0.294",
-    "buildId": "0.0.294-1796451701041",
-    "channel": "frontend",
-    "title": "Versión 0.0.294",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Código de caja en celular: tarjeta compacta arriba en lugar de pantalla completa, código grande tipo PIN",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "POS Caja en celular: filtros de Por cobrar acomodados (tipo a lo ancho, vendedor y actualizar abajo)",
-        "module": "pos-cash",
-        "moduleLabel": "POS Caja"
-      },
-      {
-        "scope": "frontend",
-        "message": "Viajes en celular: filtros compactos y calendario que abre la semana del día tocado para ver todos sus viajes",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-05T06:21:41.041Z"
-  },
-  {
-    "releaseKey": "backend:0.0.265:0.0.265-backend-1796451735413",
-    "version": "0.0.265",
-    "buildId": "0.0.265-backend-1796451735413",
-    "channel": "backend",
-    "title": "Versión 0.0.265",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-05T06:22:15.413Z"
-  },
-  {
     "releaseKey": "frontend:0.0.295:0.0.295-1796465270300",
     "version": "0.0.295",
     "buildId": "0.0.295-1796465270300",
@@ -3545,5 +3503,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-14T20:25:24.132Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.398:0.0.398-1797280592578",
+    "version": "0.0.398",
+    "buildId": "0.0.398-1797280592578",
+    "channel": "frontend",
+    "title": "Versión 0.0.398",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Carta porte: valida placa de 5 a 7 caracteres y muestra el detalle del rechazo del SAT",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:36:32.578Z"
+  },
+  {
+    "releaseKey": "backend:0.0.364:0.0.364-backend-1797280625220",
+    "version": "0.0.364",
+    "buildId": "0.0.364-backend-1797280625220",
+    "channel": "backend",
+    "title": "Versión 0.0.364",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación electrónica"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-14T20:37:05.220Z"
   }
 ];

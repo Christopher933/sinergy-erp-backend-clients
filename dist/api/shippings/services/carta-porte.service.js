@@ -70,7 +70,10 @@ let CartaPorteService = class CartaPorteService {
             const raw = result.incidencias?.map((item) => item.mensajeIncidencia).filter(Boolean).join('. ') ||
                 result.codEstatus ||
                 'Finkok rechazó la carta porte';
-            const message = (0, finkok_error_message_util_1.finkokErrorMessage)(result.incidencias?.[0]?.codigoError, raw);
+            const detail = (0, finkok_error_message_util_1.satSchemaDetail)(result.incidencias?.find((item) => item.extraInfo)?.extraInfo);
+            const message = detail
+                ? `${result.incidencias?.[0]?.codigoError || 'SAT'}: ${detail}`
+                : (0, finkok_error_message_util_1.finkokErrorMessage)(result.incidencias?.[0]?.codigoError, raw);
             shipping.carta_porte_error = message;
             await this.shippingRepo.save(shipping);
             throw new common_1.BadRequestException(message);
