@@ -6414,6 +6414,16 @@
       "version": "0.0.371",
       "shippedAt": "2026-12-14T22:00:30-08:00",
       "module": "employees"
+    },
+    {
+      "id": "20261214-221454",
+      "at": "2026-12-14T22:14:54-08:00",
+      "scope": "both",
+      "message": "Relojes checadores: ahora cada reloj tiene su zona horaria (Tijuana, Sonora, Centro, etc.) y el cambio de horario de verano se aplica solo. No cambia la zona horaria del resto del sistema.",
+      "status": "shipped",
+      "version": "0.0.372",
+      "shippedAt": "2026-12-14T22:54:52-08:00",
+      "module": "employees"
     }
   ]
 }

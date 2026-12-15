@@ -12,11 +12,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateAttendanceDeviceDto = exports.CreateAttendanceDeviceDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
+const attendance_timezone_util_1 = require("../attendance-timezone.util");
 class CreateAttendanceDeviceDto {
     serial_number;
     name;
     location;
-    timezone_offset;
+    timezone;
 }
 exports.CreateAttendanceDeviceDto = CreateAttendanceDeviceDto;
 __decorate([
@@ -37,11 +38,9 @@ __decorate([
 ], CreateAttendanceDeviceDto.prototype, "location", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsInt)(),
-    (0, class_validator_1.Min)(-12),
-    (0, class_validator_1.Max)(14),
-    __metadata("design:type", Number)
-], CreateAttendanceDeviceDto.prototype, "timezone_offset", void 0);
+    (0, class_validator_1.IsIn)(attendance_timezone_util_1.ATTENDANCE_TIMEZONE_VALUES, { message: 'Zona horaria inválida' }),
+    __metadata("design:type", String)
+], CreateAttendanceDeviceDto.prototype, "timezone", void 0);
 class UpdateAttendanceDeviceDto extends (0, swagger_1.PartialType)(CreateAttendanceDeviceDto) {
     is_active;
 }

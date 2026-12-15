@@ -31,8 +31,12 @@ export class AttendanceDevice {
   @Column({ type: 'varchar', length: 150, nullable: true })
   location: string | null;
 
-  // Desfase horario del reloj respecto a UTC (México centro = -6). Se envía al reloj en las opciones.
-  @Column({ type: 'smallint', default: -6 })
+  // Zona horaria IANA del reloj (ej. America/Tijuana); el desfase se calcula con horario de verano.
+  @Column({ type: 'varchar', length: 64, default: 'America/Tijuana' })
+  timezone: string;
+
+  // Último desfase respecto a UTC enviado al reloj (opciones ADMS). Si cambia, se le pide recargar.
+  @Column({ type: 'smallint', default: -8 })
   timezone_offset: number;
 
   @Column({ type: 'boolean', default: true })

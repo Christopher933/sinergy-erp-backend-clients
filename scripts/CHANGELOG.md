@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.372 · 14 dic
+
+- Empleados · Relojes checadores: ahora cada reloj tiene su zona horaria (Tijuana, Sonora, Centro, etc.) y el cambio de horario de verano se aplica solo. No cambia la zona horaria del resto del sistema.
+
 #### Versión 0.0.371 · 14 dic
 
 - Empleados · Cada empleado ve sus últimas checadas en su ficha y en su portal (fecha, entrada, salida y horas). Las horas de checadas ahora se muestran en formato de 12 horas (a. m. / p. m.).

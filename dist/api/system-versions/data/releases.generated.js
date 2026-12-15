@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.302:0.0.302-1796598107001",
-        "version": "0.0.302",
-        "buildId": "0.0.302-1796598107001",
-        "channel": "frontend",
-        "title": "Versión 0.0.302",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de precio: hoja más compacta, con una columna por lista para que quepan hasta 7 listas. Editor de precio sin crecer y hover en toda la hoja.",
-                "module": "products",
-                "moduleLabel": "Productos"
-            }
-        ],
-        "releasedAt": "2026-12-06T23:01:47.001Z"
-    },
-    {
-        "releaseKey": "backend:0.0.273:0.0.273-backend-1796598160724",
-        "version": "0.0.273",
-        "buildId": "0.0.273-backend-1796598160724",
-        "channel": "backend",
-        "title": "Versión 0.0.273",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-06T23:02:40.724Z"
-    },
-    {
         "releaseKey": "frontend:0.0.303:0.0.303-1796600776292",
         "version": "0.0.303",
         "buildId": "0.0.303-1796600776292",
@@ -3521,6 +3491,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-15T06:00:09.457Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.406:0.0.406-1797317627844",
+        "version": "0.0.406",
+        "buildId": "0.0.406-1797317627844",
+        "channel": "frontend",
+        "title": "Versión 0.0.406",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Relojes checadores: ahora cada reloj tiene su zona horaria (Tijuana, Sonora, Centro, etc.) y el cambio de horario de verano se aplica solo. No cambia la zona horaria del resto del sistema.",
+                "module": "employees",
+                "moduleLabel": "Empleados"
+            }
+        ],
+        "releasedAt": "2026-12-15T06:53:47.844Z"
+    },
+    {
+        "releaseKey": "backend:0.0.372:0.0.372-backend-1797317666429",
+        "version": "0.0.372",
+        "buildId": "0.0.372-backend-1797317666429",
+        "channel": "backend",
+        "title": "Versión 0.0.372",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en attendance"
+            }
+        ],
+        "releasedAt": "2026-12-15T06:54:26.429Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -21,6 +21,7 @@ const attendance_device_entity_1 = require("../../entities/attendance/attendance
 const attendance_punch_entity_1 = require("../../entities/attendance/attendance-punch.entity");
 const employee_entity_1 = require("../../entities/employees/employee.entity");
 const adms_protocol_util_1 = require("./adms-protocol.util");
+const attendance_timezone_util_1 = require("./attendance-timezone.util");
 exports.ADMS_UNREGISTERED = 'ERROR: device not registered';
 let AttendanceService = AttendanceService_1 = class AttendanceService {
     devices;
@@ -28,6 +29,8 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
     employees;
     dataSource;
     logger = new common_1.Logger(AttendanceService_1.name);
+    reloadRequestedAt = new Map();
+    reloadSeq = 0;
     constructor(devices, punches, employees, dataSource) {
         this.devices = devices;
         this.punches = punches;
@@ -38,7 +41,13 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
         const device = await this.touchDevice(sn, ip);
         if (!device)
             this.logger.warn(`Reloj sin registrar intentó conectarse: SN=${sn} IP=${ip}`);
-        return (0, adms_protocol_util_1.buildOptionsResponse)(String(sn ?? '').trim(), device?.timezone_offset ?? -6);
+        const offset = (0, attendance_timezone_util_1.deviceOffset)(device);
+        if (device && device.timezone_offset !== offset) {
+            await this.devices.update(device.id, { timezone_offset: offset });
+        }
+        if (device)
+            this.reloadRequestedAt.delete(device.id);
+        return (0, adms_protocol_util_1.buildOptionsResponse)(String(sn ?? '').trim(), offset);
     }
     async admsUpload(sn, table, body, ip) {
         const device = await this.touchDevice(sn, ip);
@@ -78,7 +87,17 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
     }
     async admsGetRequest(sn, info, ip) {
         const device = await this.touchDevice(sn, ip, (0, adms_protocol_util_1.parseInfo)(info));
-        return device ? 'OK' : exports.ADMS_UNREGISTERED;
+        if (!device)
+            return exports.ADMS_UNREGISTERED;
+        if ((0, attendance_timezone_util_1.deviceOffset)(device) !== device.timezone_offset) {
+            const last = this.reloadRequestedAt.get(device.id) ?? 0;
+            if (Date.now() - last > 10 * 60 * 1000) {
+                this.reloadRequestedAt.set(device.id, Date.now());
+                this.reloadSeq = (this.reloadSeq % 9000) + 1;
+                return `C:${this.reloadSeq}:CHECK`;
+            }
+        }
+        return 'OK';
     }
     async admsPing(sn, ip) {
         await this.touchDevice(sn, ip);
@@ -148,7 +167,7 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
             serial_number: serial,
             name: dto.name.trim(),
             location: dto.location?.trim() || null,
-            timezone_offset: dto.timezone_offset ?? -6,
+            timezone: dto.timezone ?? attendance_timezone_util_1.DEFAULT_ATTENDANCE_TIMEZONE,
             is_active: true,
         });
         return this.devices.save(device);
@@ -159,8 +178,8 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
             device.name = dto.name.trim();
         if (dto.location !== undefined)
             device.location = dto.location?.trim() || null;
-        if (dto.timezone_offset !== undefined)
-            device.timezone_offset = dto.timezone_offset;
+        if (dto.timezone !== undefined)
+            device.timezone = dto.timezone;
         if (dto.is_active !== undefined)
             device.is_active = dto.is_active;
         return this.devices.save(device);

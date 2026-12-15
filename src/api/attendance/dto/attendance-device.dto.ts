@@ -1,5 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { ATTENDANCE_TIMEZONE_VALUES } from '../attendance-timezone.util';
 
 export class CreateAttendanceDeviceDto {
   // Número de serie del reloj (Menú › Info. del sistema › Info. del dispositivo).
@@ -16,11 +17,10 @@ export class CreateAttendanceDeviceDto {
   @MaxLength(150)
   location?: string | null;
 
+  // Zona horaria del reloj (lista cerrada de zonas de México).
   @IsOptional()
-  @IsInt()
-  @Min(-12)
-  @Max(14)
-  timezone_offset?: number;
+  @IsIn(ATTENDANCE_TIMEZONE_VALUES, { message: 'Zona horaria inválida' })
+  timezone?: string;
 }
 
 export class UpdateAttendanceDeviceDto extends PartialType(CreateAttendanceDeviceDto) {

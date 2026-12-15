@@ -1,5 +1,12 @@
 # Checador (Attendance) — ZKTeco ADMS
 
+## 2026-12-14 — Zona horaria por reloj con horario de verano
+
+- `attendance_devices.timezone` (IANA, migración `1799150000000`); `timezone_offset` pasa a ser el último desfase enviado al reloj.
+- `attendance-timezone.util.ts`: lista cerrada de zonas de México y `deviceOffset()` calcula el desfase del día con `Intl` (Tijuana −8 invierno / −7 verano).
+- `getrequest`: si el desfase vigente difiere del enviado (cambio de zona o de horario de verano), responde `C:n:CHECK` (máx. 1 vez cada 10 min) para que el reloj recargue opciones y ajuste su hora sin apagarlo.
+- Por qué: antes el desfase era fijo −6 y el reloj de Tijuana marcaba la hora del centro. No toca la zona del servidor ni de otros módulos.
+
 ## 2026-12-14 — Mis checadas en el portal de empleado
 
 `GET /tenant/employee-portal/me/attendance` (permiso del portal `Read`) devuelve las checadas por día del empleado de la sesión con `AttendanceService.daily` (exportado por `AttendanceModule`). Corrección: `listDevices` truena si `last_seen_at` llega como `Date`; ahora acepta Date o texto.

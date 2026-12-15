@@ -17,6 +17,7 @@ let AttendanceDevice = class AttendanceDevice {
     serial_number;
     name;
     location;
+    timezone;
     timezone_offset;
     is_active;
     last_seen_at;
@@ -47,7 +48,11 @@ __decorate([
     __metadata("design:type", Object)
 ], AttendanceDevice.prototype, "location", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'smallint', default: -6 }),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 64, default: 'America/Tijuana' }),
+    __metadata("design:type", String)
+], AttendanceDevice.prototype, "timezone", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'smallint', default: -8 }),
     __metadata("design:type", Number)
 ], AttendanceDevice.prototype, "timezone_offset", void 0);
 __decorate([

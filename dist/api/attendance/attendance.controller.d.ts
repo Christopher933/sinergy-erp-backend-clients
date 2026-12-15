@@ -36,6 +36,7 @@ export declare class AttendanceController {
         serial_number: string;
         name: string;
         location: string | null;
+        timezone: string;
         timezone_offset: number;
         is_active: boolean;
         last_seen_at: string | null;

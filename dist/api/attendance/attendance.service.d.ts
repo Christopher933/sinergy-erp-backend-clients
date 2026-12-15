@@ -11,6 +11,8 @@ export declare class AttendanceService {
     private readonly employees;
     private readonly dataSource;
     private readonly logger;
+    private readonly reloadRequestedAt;
+    private reloadSeq;
     constructor(devices: Repository<AttendanceDevice>, punches: Repository<AttendancePunch>, employees: Repository<Employee>, dataSource: DataSource);
     admsOptions(sn: string, ip: string): Promise<string>;
     admsUpload(sn: string, table: string, body: unknown, ip: string): Promise<string>;
@@ -27,6 +29,7 @@ export declare class AttendanceService {
         serial_number: string;
         name: string;
         location: string | null;
+        timezone: string;
         timezone_offset: number;
         is_active: boolean;
         last_seen_at: string | null;
