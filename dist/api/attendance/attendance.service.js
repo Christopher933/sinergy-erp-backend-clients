@@ -38,7 +38,7 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
         const device = await this.touchDevice(sn, ip);
         if (!device)
             this.logger.warn(`Reloj sin registrar intentó conectarse: SN=${sn} IP=${ip}`);
-        return (0, adms_protocol_util_1.buildOptionsResponse)(sn, device?.timezone_offset ?? -6);
+        return (0, adms_protocol_util_1.buildOptionsResponse)(String(sn ?? '').trim(), device?.timezone_offset ?? -6);
     }
     async admsUpload(sn, table, body, ip) {
         const device = await this.touchDevice(sn, ip);

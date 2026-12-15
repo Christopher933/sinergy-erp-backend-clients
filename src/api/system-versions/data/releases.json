@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.298:0.0.298-1796510516270",
-    "version": "0.0.298",
-    "buildId": "0.0.298-1796510516270",
-    "channel": "frontend",
-    "title": "Versión 0.0.298",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Crear orden/cotización: el buscador de clientes busca en el servidor (antes solo los primeros 100) y coincide por palabras",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-05T22:41:56.270Z"
-  },
-  {
-    "releaseKey": "backend:0.0.269:0.0.269-backend-1796510569472",
-    "version": "0.0.269",
-    "buildId": "0.0.269-backend-1796510569472",
-    "channel": "backend",
-    "title": "Versión 0.0.269",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-05T22:42:49.472Z"
-  },
-  {
     "releaseKey": "frontend:0.0.299:0.0.299-1796511560417",
     "version": "0.0.299",
     "buildId": "0.0.299-1796511560417",
@@ -3528,5 +3498,35 @@
       }
     ],
     "releasedAt": "2026-12-15T04:20:51.515Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.402:0.0.402-1797312080000",
+    "version": "0.0.402",
+    "buildId": "0.0.402-1797312080000",
+    "channel": "frontend",
+    "title": "Versión 0.0.402",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Número de empleado: ahora solo acepta números sin 0 al inicio (ej. 101), igual que el ID del reloj checador. El horario laboral en Editar usuario se ve más compacto.",
+        "module": "employees",
+        "moduleLabel": "Empleados"
+      }
+    ],
+    "releasedAt": "2026-12-15T05:21:20.000Z"
+  },
+  {
+    "releaseKey": "backend:0.0.368:0.0.368-backend-1797312121900",
+    "version": "0.0.368",
+    "buildId": "0.0.368-backend-1797312121900",
+    "channel": "backend",
+    "title": "Versión 0.0.368",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en attendance"
+      }
+    ],
+    "releasedAt": "2026-12-15T05:22:01.900Z"
   }
 ]

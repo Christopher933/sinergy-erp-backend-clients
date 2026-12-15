@@ -6374,6 +6374,16 @@
       "version": "0.0.367",
       "shippedAt": "2026-12-14T20:21:19-08:00",
       "module": "employees"
+    },
+    {
+      "id": "20261214-212115",
+      "at": "2026-12-14T21:21:15-08:00",
+      "scope": "frontend",
+      "message": "Número de empleado: ahora solo acepta números sin 0 al inicio (ej. 101), igual que el ID del reloj checador. El horario laboral en Editar usuario se ve más compacto.",
+      "status": "shipped",
+      "version": "0.0.368",
+      "shippedAt": "2026-12-14T21:22:29-08:00",
+      "module": "employees"
     }
   ]
 }
