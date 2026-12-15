@@ -16,7 +16,11 @@ import { SalesOrderPosStage } from '../../../entities/sales-orders/sales-order-p
 import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
 import { Product } from '../../../entities/products/product.entity';
 import { ProductItemKind } from '../../../entities/products/product-item-kind.enum';
-import { SPECIAL_ORDERS_SUBMODULE, isSubmoduleEnabled } from '../../rbac/utils/tenant-submodule.util';
+import {
+  POS_NO_INVENTORY_SUBMODULE,
+  SPECIAL_ORDERS_SUBMODULE,
+  isSubmoduleEnabled,
+} from '../../rbac/utils/tenant-submodule.util';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { SalesOrderBatchAllocation } from '../../../entities/sales-orders/sales-order-batch-allocation.entity';
 import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-payment.entity';
@@ -3281,7 +3285,8 @@ export class SalesOrderService {
     keepGeneralStatus = false,
   ): Promise<void> {
     const goodsDetails = await this.filterGoodsDetails(qr, lineItems);
-    if (!goodsDetails.length) {
+    // Vender sin inventario: no hay lotes que apartar; la orden se marca surtida igual.
+    if (!goodsDetails.length && !(await this.sellsWithoutInventory(qr, lineItems))) {
       throw new BadRequestException(
         'Esta orden no tiene líneas de inventario para surtir',
       );
@@ -3331,10 +3336,30 @@ export class SalesOrderService {
     return map;
   }
 
+  /**
+   * ¿La organización de estas líneas vende sin inventario (submódulo pos_no_inventory)?
+   * Se toma la organización del producto de la primera línea.
+   */
+  private async sellsWithoutInventory(qr: QueryRunner, lineItems: SalesOrderDetail[]): Promise<boolean> {
+    const productId = lineItems.find((item) => item.product_id)?.product_id;
+    if (!productId) return false;
+    const rows: { tenant_id: string }[] = await qr.manager.query(
+      'SELECT tenant_id FROM products WHERE id = ? LIMIT 1',
+      [productId],
+    );
+    const tenantId = rows[0]?.tenant_id;
+    if (!tenantId) return false;
+    return isSubmoduleEnabled((sql, params) => qr.manager.query(sql, params), tenantId, POS_NO_INVENTORY_SUBMODULE);
+  }
+
   private async filterGoodsDetails(
     qr: QueryRunner,
     lineItems: SalesOrderDetail[],
   ): Promise<SalesOrderDetail[]> {
+    // Vender sin inventario: ninguna línea aparta lotes (se tratan como servicios).
+    if (lineItems.length && (await this.sellsWithoutInventory(qr, lineItems))) {
+      return [];
+    }
     const kinds = await this.loadProductKinds(
       qr,
       lineItems.map((item) => item.product_id),

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.303:0.0.303-1796600776292",
-        "version": "0.0.303",
-        "buildId": "0.0.303-1796600776292",
-        "channel": "frontend",
-        "title": "Versión 0.0.303",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de precio: en escritorio, la hoja usa la paginación de tablas (rango, por página y páginas). En celular y iPad se queda la de tarjetas.",
-                "module": "products",
-                "moduleLabel": "Productos"
-            }
-        ],
-        "releasedAt": "2026-12-06T23:46:16.292Z"
-    },
-    {
-        "releaseKey": "backend:0.0.274:0.0.274-backend-1796600823787",
-        "version": "0.0.274",
-        "buildId": "0.0.274-backend-1796600823787",
-        "channel": "backend",
-        "title": "Versión 0.0.274",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-06T23:47:03.787Z"
-    },
-    {
         "releaseKey": "frontend:0.0.304:0.0.304-1796609816988",
         "version": "0.0.304",
         "buildId": "0.0.304-1796609816988",
@@ -3521,6 +3491,44 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-15T06:54:26.429Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.407:0.0.407-1797361899810",
+        "version": "0.0.407",
+        "buildId": "0.0.407-1797361899810",
+        "channel": "frontend",
+        "title": "Versión 0.0.407",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nueva opción Vender sin inventario: el punto de venta vende sin revisar ni descontar existencias y el menú oculta Almacén. Activada para La Góndola de la Venecia.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-15T19:11:39.810Z"
+    },
+    {
+        "releaseKey": "backend:0.0.373:0.0.373-backend-1797361932640",
+        "version": "0.0.373",
+        "buildId": "0.0.373-backend-1797361932640",
+        "channel": "backend",
+        "title": "Versión 0.0.373",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en accesos y permisos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en inventario"
+            }
+        ],
+        "releasedAt": "2026-12-15T19:12:12.640Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

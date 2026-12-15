@@ -27,6 +27,7 @@ const inventory_stock_ledger_movement_type_enum_1 = require("../../../entities/i
 const inventory_stock_ledger_service_1 = require("../../inventory/services/inventory-stock-ledger.service");
 const inventory_stock_ledger_valuation_service_1 = require("../../inventory/services/inventory-stock-ledger-valuation.service");
 const stock_ledger_valuation_util_1 = require("../../inventory/utils/stock-ledger-valuation.util");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesOrderFulfillmentService {
     batchRepo;
     stockLedger;
@@ -44,6 +45,11 @@ let SalesOrderFulfillmentService = SalesOrderFulfillmentService_1 = class SalesO
             select: ['id', 'item_kind', 'name', 'sku'],
         });
         if (product?.item_kind === product_item_kind_enum_1.ProductItemKind.Service) {
+            return [];
+        }
+        const tenantRows = await manager.query('SELECT tenant_id FROM products WHERE id = ? LIMIT 1', [detail.product_id]);
+        if (tenantRows[0]?.tenant_id &&
+            (await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => manager.query(sql, params), tenantRows[0].tenant_id, tenant_submodule_util_1.POS_NO_INVENTORY_SUBMODULE))) {
             return [];
         }
         if (!Number.isFinite(needed) || needed <= 0) {

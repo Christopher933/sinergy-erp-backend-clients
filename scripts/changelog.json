@@ -6424,6 +6424,16 @@
       "version": "0.0.372",
       "shippedAt": "2026-12-14T22:54:52-08:00",
       "module": "employees"
+    },
+    {
+      "id": "20261215-105100",
+      "at": "2026-12-15T10:51:00-08:00",
+      "scope": "both",
+      "message": "Nueva opción Vender sin inventario: el punto de venta vende sin revisar ni descontar existencias y el menú oculta Almacén. Activada para La Góndola de la Venecia.",
+      "status": "shipped",
+      "version": "0.0.373",
+      "shippedAt": "2026-12-15T11:12:34-08:00",
+      "module": "pos"
     }
   ]
 }

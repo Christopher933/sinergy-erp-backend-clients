@@ -1165,6 +1165,7 @@ export declare class SalesOrderService {
     private fulfillOrderLines;
     private assertLineItemsMatchSaleScope;
     private loadProductKinds;
+    private sellsWithoutInventory;
     private filterGoodsDetails;
     private insertSalesOrderLineItems;
     private resolveCanEditLines;

@@ -2252,7 +2252,7 @@ let SalesOrderService = class SalesOrderService {
     }
     async fulfillOrderLines(qr, salesOrderId, scope, lineItems, userId, notes, keepGeneralStatus = false) {
         const goodsDetails = await this.filterGoodsDetails(qr, lineItems);
-        if (!goodsDetails.length) {
+        if (!goodsDetails.length && !(await this.sellsWithoutInventory(qr, lineItems))) {
             throw new common_1.BadRequestException('Esta orden no tiene líneas de inventario para surtir');
         }
         for (const detail of goodsDetails) {
@@ -2288,7 +2288,20 @@ let SalesOrderService = class SalesOrderService {
         }
         return map;
     }
+    async sellsWithoutInventory(qr, lineItems) {
+        const productId = lineItems.find((item) => item.product_id)?.product_id;
+        if (!productId)
+            return false;
+        const rows = await qr.manager.query('SELECT tenant_id FROM products WHERE id = ? LIMIT 1', [productId]);
+        const tenantId = rows[0]?.tenant_id;
+        if (!tenantId)
+            return false;
+        return (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => qr.manager.query(sql, params), tenantId, tenant_submodule_util_1.POS_NO_INVENTORY_SUBMODULE);
+    }
     async filterGoodsDetails(qr, lineItems) {
+        if (lineItems.length && (await this.sellsWithoutInventory(qr, lineItems))) {
+            return [];
+        }
         const kinds = await this.loadProductKinds(qr, lineItems.map((item) => item.product_id));
         return lineItems.filter((item) => (kinds.get(item.product_id) ?? product_item_kind_enum_1.ProductItemKind.Goods) === product_item_kind_enum_1.ProductItemKind.Goods);
     }

@@ -34,3 +34,5 @@ export async function isSubmoduleEnabled(query: QueryFn, tenantId: string, code:
 
 export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
+/** Vender sin inventario (hijo de Punto de venta): las ventas no revisan ni descuentan existencias. */
+export const POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';

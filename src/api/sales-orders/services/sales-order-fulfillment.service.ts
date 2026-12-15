@@ -14,6 +14,7 @@ import {
 } from '../../inventory/services/inventory-stock-ledger.service';
 import { InventoryStockLedgerValuationService } from '../../inventory/services/inventory-stock-ledger-valuation.service';
 import { roundStockMoney } from '../../inventory/utils/stock-ledger-valuation.util';
+import { POS_NO_INVENTORY_SUBMODULE, isSubmoduleEnabled } from '../../rbac/utils/tenant-submodule.util';
 
 @Injectable()
 export class SalesOrderFulfillmentService {
@@ -47,6 +48,21 @@ export class SalesOrderFulfillmentService {
       select: ['id', 'item_kind', 'name', 'sku'],
     });
     if (product?.item_kind === ProductItemKind.Service) {
+      return [];
+    }
+    // Vender sin inventario (submódulo de Punto de venta): no se apartan ni descuentan lotes.
+    const tenantRows: { tenant_id: string }[] = await manager.query(
+      'SELECT tenant_id FROM products WHERE id = ? LIMIT 1',
+      [detail.product_id],
+    );
+    if (
+      tenantRows[0]?.tenant_id &&
+      (await isSubmoduleEnabled(
+        (sql, params) => manager.query(sql, params),
+        tenantRows[0].tenant_id,
+        POS_NO_INVENTORY_SUBMODULE,
+      ))
+    ) {
       return [];
     }
     if (!Number.isFinite(needed) || needed <= 0) {
