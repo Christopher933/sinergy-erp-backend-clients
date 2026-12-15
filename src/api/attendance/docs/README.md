@@ -1,5 +1,9 @@
 # Checador (Attendance) — ZKTeco ADMS
 
+## 2026-12-14 — Mis checadas en el portal de empleado
+
+`GET /tenant/employee-portal/me/attendance` (permiso del portal `Read`) devuelve las checadas por día del empleado de la sesión con `AttendanceService.daily` (exportado por `AttendanceModule`). Corrección: `listDevices` truena si `last_seen_at` llega como `Date`; ahora acepta Date o texto.
+
 ## 2026-12-14 — El reloj entra por IP y puerto 80
 
 El MB160 no tiene HTTPS y su campo de servidor solo acepta IP. En el reloj: dominio OFF, servidor `3.13.89.156`, puerto 80. En el servidor se agregó al final de `/etc/nginx/sites-available/sinergydigital` un bloque `listen 80 default_server` que pasa solo `/iclock/` a `localhost:3001` y redirige lo demás a HTTPS (respaldo en `/home/ubuntu/sinergydigital.bak-*`). Seguridad: solo se guardan checadas de números de serie registrados y activos.

@@ -32,6 +32,7 @@ import { CreateOvertimeRequestDto } from '../employees/dto/create-overtime-reque
 import { QueryOvertimeRequestDto } from '../employees/dto/query-overtime-request.dto';
 import { UpdateOvertimeRequestDto } from '../employees/dto/update-overtime-request.dto';
 import { UpsertWorkScheduleDto } from '../employees/dto/upsert-work-schedule.dto';
+import { QueryAttendanceDto } from '../attendance/dto/query-attendance.dto';
 import { EMPLOYEE_PORTAL_ENTITY_CODE } from './employee-portal.constants';
 
 @ApiTags('Employee Portal')
@@ -74,6 +75,13 @@ export class EmployeePortalController {
       this.getUserId(),
       file,
     );
+  }
+
+  @Get('me/attendance')
+  @RequirePermission(EMPLOYEE_PORTAL_ENTITY_CODE, 'Read')
+  @ApiOperation({ summary: 'Ver mis checadas del reloj por día' })
+  getMyAttendance(@Query() query: QueryAttendanceDto) {
+    return this.service.getMyAttendance(this.getTenantId(), this.getUserId(), query);
   }
 
   @Get('me/leave-requests')

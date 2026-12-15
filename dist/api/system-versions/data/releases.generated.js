@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.301:0.0.301-1796590502071",
-        "version": "0.0.301",
-        "buildId": "0.0.301-1796590502071",
-        "channel": "frontend",
-        "title": "Versión 0.0.301",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de precio ahora trabaja por versiones semanales con todas las listas: borrador, publicar, costo vigente/C1/C2, engrane para ver o modificar listas, descarga PDF/Excel y envío por correo a clientes. Incluye guía «Cómo funciona»",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Ficha de cliente en celular: header compacto en una sola fila (regresar, nombre, estado y editar) con chips chicos de Llamar, WhatsApp y Correo.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            }
-        ],
-        "releasedAt": "2026-12-06T20:55:02.071Z"
-    },
-    {
-        "releaseKey": "backend:0.0.272:0.0.272-backend-1796590541612",
-        "version": "0.0.272",
-        "buildId": "0.0.272-backend-1796590541612",
-        "channel": "backend",
-        "title": "Versión 0.0.272",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en price updates"
-            }
-        ],
-        "releasedAt": "2026-12-06T20:55:41.612Z"
-    },
-    {
         "releaseKey": "frontend:0.0.302:0.0.302-1796598107001",
         "version": "0.0.302",
         "buildId": "0.0.302-1796598107001",
@@ -3523,6 +3487,40 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-15T05:56:32.370Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.405:0.0.405-1797314376588",
+        "version": "0.0.405",
+        "buildId": "0.0.405-1797314376588",
+        "channel": "frontend",
+        "title": "Versión 0.0.405",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cada empleado ve sus últimas checadas en su ficha y en su portal (fecha, entrada, salida y horas). Las horas de checadas ahora se muestran en formato de 12 horas (a. m. / p. m.).",
+                "module": "employees",
+                "moduleLabel": "Empleados"
+            }
+        ],
+        "releasedAt": "2026-12-15T05:59:36.588Z"
+    },
+    {
+        "releaseKey": "backend:0.0.371:0.0.371-backend-1797314409457",
+        "version": "0.0.371",
+        "buildId": "0.0.371-backend-1797314409457",
+        "channel": "backend",
+        "title": "Versión 0.0.371",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en attendance"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en empleados"
+            }
+        ],
+        "releasedAt": "2026-12-15T06:00:09.457Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

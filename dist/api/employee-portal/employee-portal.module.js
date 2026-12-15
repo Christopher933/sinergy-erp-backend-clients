@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmployeePortalModule = void 0;
+const attendance_module_1 = require("../attendance/attendance.module");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const user_entity_1 = require("../../entities/users/user.entity");
@@ -23,6 +24,7 @@ exports.EmployeePortalModule = EmployeePortalModule = __decorate([
             typeorm_1.TypeOrmModule.forFeature([user_entity_1.User]),
             rbac_module_1.RBACModule,
             employees_module_1.EmployeesModule,
+            attendance_module_1.AttendanceModule,
         ],
         controllers: [employee_portal_controller_1.EmployeePortalController],
         providers: [employee_portal_service_1.EmployeePortalService],

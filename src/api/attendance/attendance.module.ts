@@ -13,5 +13,6 @@ import { IclockController } from './iclock.controller';
   imports: [TypeOrmModule.forFeature([AttendanceDevice, AttendancePunch, Employee]), RBACModule],
   controllers: [IclockController, AttendanceController],
   providers: [AttendanceService],
+  exports: [AttendanceService],
 })
 export class AttendanceModule {}

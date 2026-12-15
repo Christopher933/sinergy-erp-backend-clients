@@ -7,6 +7,7 @@ import { CreateOvertimeRequestDto } from '../employees/dto/create-overtime-reque
 import { QueryOvertimeRequestDto } from '../employees/dto/query-overtime-request.dto';
 import { UpdateOvertimeRequestDto } from '../employees/dto/update-overtime-request.dto';
 import { UpsertWorkScheduleDto } from '../employees/dto/upsert-work-schedule.dto';
+import { QueryAttendanceDto } from '../attendance/dto/query-attendance.dto';
 export declare class EmployeePortalController {
     private readonly service;
     private readonly tenantContext;
@@ -319,6 +320,22 @@ export declare class EmployeePortalController {
         };
         created_at: Date;
         updated_at: Date;
+    }>;
+    getMyAttendance(query: QueryAttendanceDto): Promise<{
+        data: any;
+        total: number;
+        page: number;
+        limit: number;
+        stats: {
+            punches: number;
+            employees: number;
+            unlinked: number;
+            days: number;
+        };
+        range: {
+            from: string;
+            to: string;
+        };
     }>;
     getMyLeaveRequests(query: QueryLeaveRequestDto): Promise<{
         data: {

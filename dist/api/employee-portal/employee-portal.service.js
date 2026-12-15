@@ -54,16 +54,19 @@ const user_entity_1 = require("../../entities/users/user.entity");
 const employees_service_1 = require("../employees/employees.service");
 const employee_leave_service_1 = require("../employees/employee-leave.service");
 const employee_overtime_service_1 = require("../employees/employee-overtime.service");
+const attendance_service_1 = require("../attendance/attendance.service");
 let EmployeePortalService = class EmployeePortalService {
     userRepo;
     employeesService;
     leaveService;
     overtimeService;
-    constructor(userRepo, employeesService, leaveService, overtimeService) {
+    attendanceService;
+    constructor(userRepo, employeesService, leaveService, overtimeService, attendanceService) {
         this.userRepo = userRepo;
         this.employeesService = employeesService;
         this.leaveService = leaveService;
         this.overtimeService = overtimeService;
+        this.attendanceService = attendanceService;
     }
     async resolveEmployee(tenantId, userId) {
         const employee = await this.employeesService.findEntityByUser(tenantId, userId);
@@ -99,6 +102,10 @@ let EmployeePortalService = class EmployeePortalService {
     async uploadMyPhoto(tenantId, userId, file) {
         const employee = await this.resolveEmployee(tenantId, userId);
         return this.employeesService.uploadPhoto(tenantId, employee.id, file);
+    }
+    async getMyAttendance(tenantId, userId, query) {
+        const employee = await this.resolveEmployee(tenantId, userId);
+        return this.attendanceService.daily(tenantId, { ...query, unlinked: false, search: undefined, device_id: undefined }, employee.id);
     }
     async getMyLeaveRequests(tenantId, userId, query) {
         const employee = await this.resolveEmployee(tenantId, userId);
@@ -144,6 +151,7 @@ exports.EmployeePortalService = EmployeePortalService = __decorate([
     __metadata("design:paramtypes", [typeorm_2.Repository,
         employees_service_1.EmployeesService,
         employee_leave_service_1.EmployeeLeaveService,
-        employee_overtime_service_1.EmployeeOvertimeService])
+        employee_overtime_service_1.EmployeeOvertimeService,
+        attendance_service_1.AttendanceService])
 ], EmployeePortalService);
 //# sourceMappingURL=employee-portal.service.js.map

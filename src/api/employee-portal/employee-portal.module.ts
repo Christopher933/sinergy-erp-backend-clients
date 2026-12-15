@@ -1,3 +1,4 @@
+import { AttendanceModule } from '../attendance/attendance.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../../entities/users/user.entity';
@@ -11,6 +12,7 @@ import { EmployeePortalController } from './employee-portal.controller';
     TypeOrmModule.forFeature([User]),
     RBACModule,
     EmployeesModule,
+    AttendanceModule,
   ],
   controllers: [EmployeePortalController],
   providers: [EmployeePortalService],

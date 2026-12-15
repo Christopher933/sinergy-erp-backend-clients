@@ -10,12 +10,15 @@ import { QueryOvertimeRequestDto } from '../employees/dto/query-overtime-request
 import { UpdateOvertimeRequestDto } from '../employees/dto/update-overtime-request.dto';
 import { UpsertWorkScheduleDto } from '../employees/dto/upsert-work-schedule.dto';
 import { UpdateMyProfileDto } from './dto/update-my-profile.dto';
+import { AttendanceService } from '../attendance/attendance.service';
+import { QueryAttendanceDto } from '../attendance/dto/query-attendance.dto';
 export declare class EmployeePortalService {
     private readonly userRepo;
     private readonly employeesService;
     private readonly leaveService;
     private readonly overtimeService;
-    constructor(userRepo: Repository<User>, employeesService: EmployeesService, leaveService: EmployeeLeaveService, overtimeService: EmployeeOvertimeService);
+    private readonly attendanceService;
+    constructor(userRepo: Repository<User>, employeesService: EmployeesService, leaveService: EmployeeLeaveService, overtimeService: EmployeeOvertimeService, attendanceService: AttendanceService);
     private resolveEmployee;
     getMyProfile(tenantId: string, userId: string): Promise<{
         id: string;
@@ -325,6 +328,22 @@ export declare class EmployeePortalService {
         };
         created_at: Date;
         updated_at: Date;
+    }>;
+    getMyAttendance(tenantId: string, userId: string, query: QueryAttendanceDto): Promise<{
+        data: any;
+        total: number;
+        page: number;
+        limit: number;
+        stats: {
+            punches: number;
+            employees: number;
+            unlinked: number;
+            days: number;
+        };
+        range: {
+            from: string;
+            to: string;
+        };
     }>;
     getMyLeaveRequests(tenantId: string, userId: string, query?: QueryLeaveRequestDto): Promise<{
         data: {

@@ -24,6 +24,7 @@ exports.AttendanceModule = AttendanceModule = __decorate([
         imports: [typeorm_1.TypeOrmModule.forFeature([attendance_device_entity_1.AttendanceDevice, attendance_punch_entity_1.AttendancePunch, employee_entity_1.Employee]), rbac_module_1.RBACModule],
         controllers: [iclock_controller_1.IclockController, attendance_controller_1.AttendanceController],
         providers: [attendance_service_1.AttendanceService],
+        exports: [attendance_service_1.AttendanceService],
     })
 ], AttendanceModule);
 //# sourceMappingURL=attendance.module.js.map

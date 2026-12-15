@@ -18,6 +18,8 @@ import { QueryOvertimeRequestDto } from '../employees/dto/query-overtime-request
 import { UpdateOvertimeRequestDto } from '../employees/dto/update-overtime-request.dto';
 import { UpsertWorkScheduleDto } from '../employees/dto/upsert-work-schedule.dto';
 import { UpdateMyProfileDto } from './dto/update-my-profile.dto';
+import { AttendanceService } from '../attendance/attendance.service';
+import { QueryAttendanceDto } from '../attendance/dto/query-attendance.dto';
 
 @Injectable()
 export class EmployeePortalService {
@@ -27,6 +29,7 @@ export class EmployeePortalService {
     private readonly employeesService: EmployeesService,
     private readonly leaveService: EmployeeLeaveService,
     private readonly overtimeService: EmployeeOvertimeService,
+    private readonly attendanceService: AttendanceService,
   ) {}
 
   // Resuelve el empleado del usuario autenticado o niega el acceso al portal.
@@ -73,6 +76,16 @@ export class EmployeePortalService {
   async uploadMyPhoto(tenantId: string, userId: string, file: any) {
     const employee = await this.resolveEmployee(tenantId, userId);
     return this.employeesService.uploadPhoto(tenantId, employee.id, file);
+  }
+
+  /** Mis checadas del reloj agrupadas por día (solo las del empleado de la sesión). */
+  async getMyAttendance(tenantId: string, userId: string, query: QueryAttendanceDto) {
+    const employee = await this.resolveEmployee(tenantId, userId);
+    return this.attendanceService.daily(
+      tenantId,
+      { ...query, unlinked: false, search: undefined, device_id: undefined },
+      employee.id,
+    );
   }
 
   async getMyLeaveRequests(

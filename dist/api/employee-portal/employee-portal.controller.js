@@ -28,6 +28,7 @@ const create_overtime_request_dto_1 = require("../employees/dto/create-overtime-
 const query_overtime_request_dto_1 = require("../employees/dto/query-overtime-request.dto");
 const update_overtime_request_dto_1 = require("../employees/dto/update-overtime-request.dto");
 const upsert_work_schedule_dto_1 = require("../employees/dto/upsert-work-schedule.dto");
+const query_attendance_dto_1 = require("../attendance/dto/query-attendance.dto");
 const employee_portal_constants_1 = require("./employee-portal.constants");
 let EmployeePortalController = class EmployeePortalController {
     service;
@@ -44,6 +45,9 @@ let EmployeePortalController = class EmployeePortalController {
     }
     uploadMyPhoto(file) {
         return this.service.uploadMyPhoto(this.getTenantId(), this.getUserId(), file);
+    }
+    getMyAttendance(query) {
+        return this.service.getMyAttendance(this.getTenantId(), this.getUserId(), query);
     }
     getMyLeaveRequests(query) {
         return this.service.getMyLeaveRequests(this.getTenantId(), this.getUserId(), query);
@@ -117,6 +121,15 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EmployeePortalController.prototype, "uploadMyPhoto", null);
+__decorate([
+    (0, common_1.Get)('me/attendance'),
+    (0, require_permissions_decorator_1.RequirePermission)(employee_portal_constants_1.EMPLOYEE_PORTAL_ENTITY_CODE, 'Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Ver mis checadas del reloj por día' }),
+    __param(0, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [query_attendance_dto_1.QueryAttendanceDto]),
+    __metadata("design:returntype", void 0)
+], EmployeePortalController.prototype, "getMyAttendance", null);
 __decorate([
     (0, common_1.Get)('me/leave-requests'),
     (0, require_permissions_decorator_1.RequirePermission)(employee_portal_constants_1.EMPLOYEE_PORTAL_ENTITY_CODE, 'Read'),
