@@ -6384,6 +6384,16 @@
       "version": "0.0.368",
       "shippedAt": "2026-12-14T21:22:29-08:00",
       "module": "employees"
+    },
+    {
+      "id": "20261214-212956",
+      "at": "2026-12-14T21:29:56-08:00",
+      "scope": "frontend",
+      "message": "Editar usuario desde la ficha del empleado ya trae nombre, correo y teléfono guardados. POS, Gerente, Sucursales y Es chofer ahora se prenden por empresa; en inmobiliarias no aparecen.",
+      "status": "shipped",
+      "version": "0.0.369",
+      "shippedAt": "2026-12-14T21:30:56-08:00",
+      "module": "settings"
     }
   ]
 }

@@ -9,44 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.299:0.0.299-1796511560417",
-    "version": "0.0.299",
-    "buildId": "0.0.299-1796511560417",
-    "channel": "frontend",
-    "title": "Versión 0.0.299",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La búsqueda de productos incluye los que no tienen stock (antes solo con existencia) y se pueden agregar",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-05T22:59:20.417Z"
-  },
-  {
-    "releaseKey": "backend:0.0.270:0.0.270-backend-1796511599438",
-    "version": "0.0.270",
-    "buildId": "0.0.270-backend-1796511599438",
-    "channel": "backend",
-    "title": "Versión 0.0.270",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-05T22:59:59.438Z"
-  },
-  {
     "releaseKey": "frontend:0.0.300:0.0.300-1796518520563",
     "version": "0.0.300",
     "buildId": "0.0.300-1796518520563",
@@ -3537,5 +3499,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-15T05:22:01.900Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.403:0.0.403-1797312601757",
+    "version": "0.0.403",
+    "buildId": "0.0.403-1797312601757",
+    "channel": "frontend",
+    "title": "Versión 0.0.403",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Editar usuario desde la ficha del empleado ya trae nombre, correo y teléfono guardados. POS, Gerente, Sucursales y Es chofer ahora se prenden por empresa; en inmobiliarias no aparecen.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-15T05:30:01.757Z"
+  },
+  {
+    "releaseKey": "backend:0.0.369:0.0.369-backend-1797312635082",
+    "version": "0.0.369",
+    "buildId": "0.0.369-backend-1797312635082",
+    "channel": "backend",
+    "title": "Versión 0.0.369",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-15T05:30:35.082Z"
   }
 ];
