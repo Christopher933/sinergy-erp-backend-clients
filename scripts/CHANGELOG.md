@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.370 · 14 dic
+
+- Empleados · Checadas: se corrigió la lista de relojes que no aparecía después de registrar uno, y la ayuda ahora indica configurar el reloj con IP 3.13.89.156 y puerto 80.
+
 #### Versión 0.0.369 · 14 dic
 
 - Configuración · Editar usuario desde la ficha del empleado ya trae nombre, correo y teléfono guardados. POS, Gerente, Sucursales y Es chofer ahora se prenden por empresa; en inmobiliarias no aparecen.

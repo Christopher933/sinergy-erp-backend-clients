@@ -121,7 +121,12 @@ let AttendanceService = AttendanceService_1 = class AttendanceService {
         const byId = new Map(counts.map((c) => [c.device_id, c]));
         const now = Date.now();
         return devices.map((d) => {
-            const seen = d.last_seen_at ? new Date(d.last_seen_at.replace(' ', 'T')).getTime() : NaN;
+            const raw = d.last_seen_at;
+            const seen = raw instanceof Date
+                ? raw.getTime()
+                : raw
+                    ? new Date(String(raw).replace(' ', 'T')).getTime()
+                    : NaN;
             return {
                 ...d,
                 total_punches: Number(byId.get(d.id)?.total ?? 0),

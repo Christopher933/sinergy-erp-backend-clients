@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.300:0.0.300-1796518520563",
-    "version": "0.0.300",
-    "buildId": "0.0.300-1796518520563",
-    "channel": "frontend",
-    "title": "Versión 0.0.300",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El buscador encuentra la orden por el UUID de su factura (directa, anticipo de cotización o global)",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-06T00:55:20.563Z"
-  },
-  {
-    "releaseKey": "backend:0.0.271:0.0.271-backend-1796518563464",
-    "version": "0.0.271",
-    "buildId": "0.0.271-backend-1796518563464",
-    "channel": "backend",
-    "title": "Versión 0.0.271",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-06T00:56:03.464Z"
-  },
-  {
     "releaseKey": "frontend:0.0.301:0.0.301-1796590502071",
     "version": "0.0.301",
     "buildId": "0.0.301-1796590502071",
@@ -3520,5 +3490,35 @@
       }
     ],
     "releasedAt": "2026-12-15T05:30:35.082Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.404:0.0.404-1797314153625",
+    "version": "0.0.404",
+    "buildId": "0.0.404-1797314153625",
+    "channel": "frontend",
+    "title": "Versión 0.0.404",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Checadas: se corrigió la lista de relojes que no aparecía después de registrar uno, y la ayuda ahora indica configurar el reloj con IP 3.13.89.156 y puerto 80.",
+        "module": "employees",
+        "moduleLabel": "Empleados"
+      }
+    ],
+    "releasedAt": "2026-12-15T05:55:53.625Z"
+  },
+  {
+    "releaseKey": "backend:0.0.370:0.0.370-backend-1797314192370",
+    "version": "0.0.370",
+    "buildId": "0.0.370-backend-1797314192370",
+    "channel": "backend",
+    "title": "Versión 0.0.370",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en attendance"
+      }
+    ],
+    "releasedAt": "2026-12-15T05:56:32.370Z"
   }
 ]

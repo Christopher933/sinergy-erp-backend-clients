@@ -139,7 +139,14 @@ export class AttendanceService {
     const now = Date.now();
     return devices.map((d) => {
       // last_seen_at se escribe con el reloj de este servidor (nowSql), así que se compara igual.
-      const seen = d.last_seen_at ? new Date(d.last_seen_at.replace(' ', 'T')).getTime() : NaN;
+      // El driver puede devolver Date o texto según la columna; se aceptan ambos.
+      const raw = d.last_seen_at as unknown;
+      const seen =
+        raw instanceof Date
+          ? raw.getTime()
+          : raw
+            ? new Date(String(raw).replace(' ', 'T')).getTime()
+            : NaN;
       return {
         ...d,
         total_punches: Number(byId.get(d.id)?.total ?? 0),

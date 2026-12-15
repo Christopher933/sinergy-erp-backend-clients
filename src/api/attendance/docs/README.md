@@ -1,5 +1,9 @@
 # Checador (Attendance) — ZKTeco ADMS
 
+## 2026-12-14 — El reloj entra por IP y puerto 80
+
+El MB160 no tiene HTTPS y su campo de servidor solo acepta IP. En el reloj: dominio OFF, servidor `3.13.89.156`, puerto 80. En el servidor se agregó al final de `/etc/nginx/sites-available/sinergydigital` un bloque `listen 80 default_server` que pasa solo `/iclock/` a `localhost:3001` y redirige lo demás a HTTPS (respaldo en `/home/ubuntu/sinergydigital.bak-*`). Seguridad: solo se guardan checadas de números de serie registrados y activos.
+
 ## 2026-12-14 — Creación del módulo
 
 Reloj checador ZKTeco (MB160 y compatibles) en modo **ADMS / Servidor en la nube**: el reloj manda las checadas por HTTP al backend y se ligan al empleado cuyo `employee_code` coincide con el **ID de usuario** del reloj. Pedido del cliente para instalar el reloj y ver checadas de los empleados de nómina.
@@ -35,4 +39,4 @@ Usa los del módulo Empleados: `Employee:Read` ve todo y los relojes; `Employee:
 
 ### Configuración del reloj
 
-Comunicación › Servidor en la nube: ADMS, dominio `sapi.sinergydigital.mx`, puerto 443, HTTPS activado. Si el firmware no tiene HTTPS, el puerto 80 hoy redirige (301) a HTTPS y el reloj no lo sigue: habría que exceptuar `/iclock` de la redirección en nginx.
+Comunicación › Servidor en la nube: ADMS, nombre de dominio OFF, servidor `3.13.89.156`, puerto 80 (ver sección 2026-12-14).
