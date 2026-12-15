@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.307:0.0.307-1796674617351",
-    "version": "0.0.307",
-    "buildId": "0.0.307-1796674617351",
-    "channel": "frontend",
-    "title": "Versión 0.0.307",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Si falla imprimir el ticket (QZ cerrado o impresora cambiada), se abre la ventana de Impresoras para elegirla y se reintenta.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-07T20:16:57.351Z"
-  },
-  {
-    "releaseKey": "backend:0.0.278:0.0.278-backend-1796674655248",
-    "version": "0.0.278",
-    "buildId": "0.0.278-backend-1796674655248",
-    "channel": "backend",
-    "title": "Versión 0.0.278",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-07T20:17:35.248Z"
-  },
-  {
     "releaseKey": "frontend:0.0.308:0.0.308-1796683991689",
     "version": "0.0.308",
     "buildId": "0.0.308-1796683991689",
@@ -3568,5 +3538,35 @@
       }
     ],
     "releasedAt": "2026-12-15T23:47:35.329Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.411:0.0.411-1797378713471",
+    "version": "0.0.411",
+    "buildId": "0.0.411-1797378713471",
+    "channel": "frontend",
+    "title": "Versión 0.0.411",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Corrección: la app se quedaba en blanco al abrir después de la actualización.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-15T23:51:53.471Z"
+  },
+  {
+    "releaseKey": "backend:0.0.377:0.0.377-backend-1797378751567",
+    "version": "0.0.377",
+    "buildId": "0.0.377-backend-1797378751567",
+    "channel": "backend",
+    "title": "Versión 0.0.377",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-15T23:52:31.567Z"
   }
 ]

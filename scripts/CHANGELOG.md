@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.377 · 15 dic
+
+- POS Ventas · Corrección: la app se quedaba en blanco al abrir después de la actualización.
+
 #### Versión 0.0.376 · 15 dic
 
 - POS Ventas · POS en tableta: el menú de sucursal y vendedor se ve ordenado (etiqueta arriba, valor abajo, botón Cambiar) y vuelve a mostrar la terminal.
