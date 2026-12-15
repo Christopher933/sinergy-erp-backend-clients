@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.297:0.0.297-1796510154694",
-    "version": "0.0.297",
-    "buildId": "0.0.297-1796510154694",
-    "channel": "frontend",
-    "title": "Versión 0.0.297",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Crear orden/cotización en móvil: tarjeta compacta (cantidad, precio e importe en una fila; detalles plegables) y pie con número de productos y total grande",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-05T22:35:54.694Z"
-  },
-  {
-    "releaseKey": "backend:0.0.268:0.0.268-backend-1796510199139",
-    "version": "0.0.268",
-    "buildId": "0.0.268-backend-1796510199139",
-    "channel": "backend",
-    "title": "Versión 0.0.268",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-05T22:36:39.139Z"
-  },
-  {
     "releaseKey": "frontend:0.0.298:0.0.298-1796510516270",
     "version": "0.0.298",
     "buildId": "0.0.298-1796510516270",
@@ -3528,5 +3498,35 @@
       }
     ],
     "releasedAt": "2026-12-14T20:52:21.991Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.401:0.0.401-1797308409067",
+    "version": "0.0.401",
+    "buildId": "0.0.401-1797308409067",
+    "channel": "frontend",
+    "title": "Versión 0.0.401",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva pestaña Checadas en Empleados: el reloj checador ZKTeco manda las checadas al sistema y se ligan al empleado por su número. Ves entrada, salida y horas por día, y das de alta los relojes.",
+        "module": "employees",
+        "moduleLabel": "Empleados"
+      }
+    ],
+    "releasedAt": "2026-12-15T04:20:09.067Z"
+  },
+  {
+    "releaseKey": "backend:0.0.367:0.0.367-backend-1797308451515",
+    "version": "0.0.367",
+    "buildId": "0.0.367-backend-1797308451515",
+    "channel": "backend",
+    "title": "Versión 0.0.367",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en attendance"
+      }
+    ],
+    "releasedAt": "2026-12-15T04:20:51.515Z"
   }
 ]

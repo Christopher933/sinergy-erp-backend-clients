@@ -6364,6 +6364,16 @@
       "version": "0.0.366",
       "shippedAt": "2026-12-14T12:52:50-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261214-201918",
+      "at": "2026-12-14T20:19:18-08:00",
+      "scope": "both",
+      "message": "Nueva pestaña Checadas en Empleados: el reloj checador ZKTeco manda las checadas al sistema y se ligan al empleado por su número. Ves entrada, salida y horas por día, y das de alta los relojes.",
+      "status": "shipped",
+      "version": "0.0.367",
+      "shippedAt": "2026-12-14T20:21:19-08:00",
+      "module": "employees"
     }
   ]
 }

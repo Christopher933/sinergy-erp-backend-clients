@@ -46,6 +46,7 @@ const divino_reservation_formats_module_1 = require("./api/divino-reservation-fo
 const goals_module_1 = require("./api/goals/goals.module");
 const global_discounts_module_1 = require("./api/global-discounts/global-discounts.module");
 const employees_module_1 = require("./api/employees/employees.module");
+const attendance_module_1 = require("./api/attendance/attendance.module");
 const employee_portal_module_1 = require("./api/employee-portal/employee-portal.module");
 const trucks_module_1 = require("./api/trucks/trucks.module");
 const shippings_module_1 = require("./api/shippings/shippings.module");
@@ -109,6 +110,7 @@ exports.AppModule = AppModule = __decorate([
             goals_module_1.GoalsModule,
             global_discounts_module_1.GlobalDiscountsModule,
             employees_module_1.EmployeesModule,
+            attendance_module_1.AttendanceModule,
             employee_portal_module_1.EmployeePortalModule,
             trucks_module_1.TrucksModule,
             shippings_module_1.ShippingsModule,

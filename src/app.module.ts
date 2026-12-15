@@ -38,6 +38,7 @@ import { DivinoReservationFormatsModule } from './api/divino-reservation-formats
 import { GoalsModule } from './api/goals/goals.module';
 import { GlobalDiscountsModule } from './api/global-discounts/global-discounts.module';
 import { EmployeesModule } from './api/employees/employees.module';
+import { AttendanceModule } from './api/attendance/attendance.module';
 import { EmployeePortalModule } from './api/employee-portal/employee-portal.module';
 import { TrucksModule } from './api/trucks/trucks.module';
 import { ShippingsModule } from './api/shippings/shippings.module';
@@ -99,6 +100,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     GoalsModule,
     GlobalDiscountsModule,
     EmployeesModule,
+    AttendanceModule,
     EmployeePortalModule,
     TrucksModule,
     ShippingsModule,

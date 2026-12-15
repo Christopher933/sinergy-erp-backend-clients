@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import * as express from 'express';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 import { setupSwagger } from './config/swagger/swagger.setup';
@@ -17,8 +18,17 @@ async function bootstrap() {
       if (u.startsWith('/tenant/') && !u.startsWith('/api/')) {
         req.url = `/api${u}`;
       }
+      // Reloj checador ZKTeco (ADMS): llama a /iclock/… sin prefijo.
+      if (u.startsWith('/iclock/')) {
+        req.url = `/api${u}`;
+      }
       next();
     });
+    // El reloj manda las checadas como texto plano (a veces sin Content-Type): se lee como texto.
+    httpServer.use(
+      ['/api/iclock', '/iclock'],
+      express.text({ type: () => true, limit: '5mb' }),
+    );
   }
 
   // Global validation and transformation pipe
