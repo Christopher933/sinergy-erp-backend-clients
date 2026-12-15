@@ -6434,6 +6434,26 @@
       "version": "0.0.373",
       "shippedAt": "2026-12-15T11:12:34-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-112236",
+      "at": "2026-12-15T11:22:36-08:00",
+      "scope": "both",
+      "message": "Nueva configuración del ticket en Configuración POS › Ticket: se elige qué lleva (nombre, fecha, dirección, productos, pagos, QR, mensaje) por organización, razón social o sucursal, con vista previa. La Góndola de la Venecia queda con ticke",
+      "status": "shipped",
+      "version": "0.0.374",
+      "shippedAt": "2026-12-15T11:29:29-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-112827",
+      "at": "2026-12-15T11:28:27-08:00",
+      "scope": "both",
+      "message": "Ticket: los nombres largos ya no rompen el ticket (el nombre se acomoda a la izquierda y el precio queda alineado a la derecha) y se puede elegir letra en negrita o alta. En impresoras Star la letra sale más gruesa.",
+      "status": "shipped",
+      "version": "0.0.374",
+      "shippedAt": "2026-12-15T11:29:29-08:00",
+      "module": "pos"
     }
   ]
 }

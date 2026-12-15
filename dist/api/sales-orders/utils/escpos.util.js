@@ -125,10 +125,12 @@ function formatUsd(amount) {
     return 'USD ' + amount.toFixed(2);
 }
 function compactMoneyLine(label, formattedValue, width = exports.ESCPOS_CHARS_PER_LINE) {
-    const text = `${label} ${formattedValue}`;
-    if (text.length <= width)
-        return text;
-    return wrapLines(text, width).join('\n');
+    const value = formattedValue.trim();
+    const labelWidth = Math.max(8, width - value.length - 1);
+    const indent = (label.match(/^\s*/)?.[0] ?? '').slice(0, 4);
+    const parts = wrapLines(label.trim(), labelWidth - indent.length).map((part) => indent + part);
+    const first = parts[0] ?? '';
+    return [first + ' '.repeat(Math.max(1, width - first.length - value.length)) + value, ...parts.slice(1)].join('\n');
 }
 function labelValueLine(label, value, width = exports.ESCPOS_CHARS_PER_LINE) {
     const maxLabel = width - value.length - 1;
@@ -194,9 +196,11 @@ function productLine(description, quantity, unitPrice, lineTotal, width = export
     const priceW = 9;
     const totalW = 10;
     const descW = width - qtyW - priceW - totalW;
-    return (padRight(description, descW) +
+    const parts = wrapLines(description, descW);
+    const first = padRight(parts[0] ?? '', descW) +
         padLeft(quantity, qtyW) +
         padLeft(unitPrice, priceW) +
-        padLeft(lineTotal, totalW));
+        padLeft(lineTotal, totalW);
+    return [first, ...parts.slice(1)].join('\n');
 }
 //# sourceMappingURL=escpos.util.js.map

@@ -7,6 +7,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PosSettingsModule = void 0;
+const pos_ticket_settings_entity_1 = require("../../entities/pos/pos-ticket-settings.entity");
+const pos_ticket_settings_controller_1 = require("./pos-ticket-settings.controller");
+const pos_ticket_settings_service_1 = require("./services/pos-ticket-settings.service");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const pos_settings_entity_1 = require("../../entities/pos/pos-settings.entity");
@@ -18,9 +21,9 @@ let PosSettingsModule = class PosSettingsModule {
 exports.PosSettingsModule = PosSettingsModule;
 exports.PosSettingsModule = PosSettingsModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([pos_settings_entity_1.PosSettings]), rbac_module_1.RBACModule],
-        controllers: [pos_settings_controller_1.PosSettingsController],
-        providers: [pos_settings_service_1.PosSettingsService],
+        imports: [typeorm_1.TypeOrmModule.forFeature([pos_settings_entity_1.PosSettings, pos_ticket_settings_entity_1.PosTicketSettings]), rbac_module_1.RBACModule],
+        controllers: [pos_settings_controller_1.PosSettingsController, pos_ticket_settings_controller_1.PosTicketSettingsController],
+        providers: [pos_settings_service_1.PosSettingsService, pos_ticket_settings_service_1.PosTicketSettingsService],
         exports: [pos_settings_service_1.PosSettingsService],
     })
 ], PosSettingsModule);

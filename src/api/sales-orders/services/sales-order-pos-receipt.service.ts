@@ -37,6 +37,12 @@ import { cardPaymentsForResponse, cardTicketLabel } from '../../pos-shifts/utils
 import { transferPaymentsForResponse } from '../../pos-shifts/utils/pos-transfer-payments.util';
 import { displayCashChange } from '../../pos-shifts/utils/pos-cash-payment.util';
 import { invoiceMonthDeadlineLine } from '../utils/invoice-month-deadline.util';
+import {
+  FULL_TICKET_OPTIONS,
+  PosTicketOptions,
+  PosTicketSettingsRowLike,
+  resolveTicketOptions,
+} from '../utils/pos-ticket-options.util';
 
 export const SALES_ORDER_TICKET_RECIBO_NAMES = ['TICKET / RECIBO', 'TICKET_RECIBO'] as const;
 
@@ -99,14 +105,20 @@ export class SalesOrderPosReceiptService {
     const publicInvoiceCode = await this.ensurePublicInvoiceCode(order, billingBranch);
     const selfInvoiceUrl = this.buildPortalUrl(publicInvoiceCode, order.customer?.email);
 
+    const ticketOptions = await this.loadTicketOptions(
+      tenantId,
+      order.fiscal_configuration_id ?? order.fiscal_configuration?.id ?? null,
+      billingBranchId,
+    );
     const plainText = this.buildPlainTextReceipt(
       order,
       collection,
       billingBranch,
       publicInvoiceCode,
       selfInvoiceUrl,
+      ticketOptions,
     );
-    const escposBuffer = this.buildEscPosReceipt(plainText);
+    const escposBuffer = this.buildEscPosReceipt(plainText, ticketOptions);
     const fileName = `TICKET_RECIBO-${order.folio}.escpos`;
 
     const s3Key = await this.s3Service.uploadEntityFile(
@@ -523,30 +535,53 @@ export class SalesOrderPosReceiptService {
     }
   }
 
+  /** Qué lleva el ticket (sucursal → razón social → organización → completo). Sin tabla: completo. */
+  private async loadTicketOptions(
+    tenantId: string,
+    fiscalConfigurationId: string | null,
+    billingBranchId: string | null,
+  ): Promise<PosTicketOptions> {
+    try {
+      const rows: PosTicketSettingsRowLike[] = await this.salesOrderRepo.query(
+        `SELECT fiscal_configuration_id, billing_branch_id, options
+           FROM pos_ticket_settings WHERE tenant_id = ?`,
+        [tenantId],
+      );
+      return resolveTicketOptions(rows, fiscalConfigurationId, billingBranchId);
+    } catch (error) {
+      this.logger.warn(`Configuración de ticket no disponible; se imprime completo: ${error}`);
+      return { ...FULL_TICKET_OPTIONS };
+    }
+  }
+
   private buildPlainTextReceipt(
     order: SalesOrder,
     collection: PosSaleCollection,
     billingBranch: BillingBranch | null,
     publicInvoiceCode: string,
     selfInvoiceUrl: string,
+    opts: PosTicketOptions = FULL_TICKET_OPTIONS,
   ): string {
     const lines: string[] = [];
     const fiscal = order.fiscal_configuration;
-    const businessName = order.fiscal_razon_social || fiscal?.razon_social || 'EMPRESA';
+    const businessName =
+      opts.header_text.trim() || order.fiscal_razon_social || fiscal?.razon_social || 'EMPRESA';
     const rfc = fiscal?.rfc ?? '';
     const address = this.formatBranchAddress(billingBranch, order);
     const soldAt = collection.created_at ?? order.updated_at ?? new Date();
 
-    lines.push(`!H!${businessName.toUpperCase()}`);
-    if (rfc) lines.push(`!H!${rfc}`);
-    lines.push(`!C!${this.formatDateTime(soldAt)}`);
-    if (address) {
+    for (const headerLine of wrapLines(businessName.toUpperCase(), Math.floor(ESCPOS_CHARS_PER_LINE / 2))) {
+      lines.push(`!H!${headerLine}`);
+    }
+    if (rfc && opts.show_rfc) lines.push(`!H!${rfc}`);
+    if (opts.show_date) lines.push(`!C!${this.formatDateTime(soldAt)}`);
+    if (address && opts.show_address) {
       for (const addressLine of wrapLines(address.toUpperCase(), ESCPOS_CHARS_PER_LINE)) {
         lines.push(`!S!${addressLine}`);
       }
     }
     const branchPhone = this.formatBranchPhone(billingBranch);
-    if (branchPhone) {
+    if (branchPhone && opts.show_phone) {
       lines.push(`!S!TEL: ${branchPhone.toUpperCase()}`);
     }
     // Orden en USD: los importes se guardan en MXN; el ticket los muestra en dólares al T.C. de la orden.
@@ -561,9 +596,13 @@ export class SalesOrderPosReceiptService {
     if (inUsd) {
       lines.push(`!N!${compactMoneyLine('Moneda:', `USD  T.C. ${usdRate.toFixed(4)}`)}`);
     }
-    lines.push(
-      `!N!${productLine('DESCRIPCION', 'CANT.', 'PRECIO', 'TOTAL', ESCPOS_CHARS_PER_LINE)}`,
-    );
+    if (opts.show_column_headers) {
+      lines.push(
+        opts.show_quantity_price
+          ? `!N!${productLine('DESCRIPCION', 'CANT.', 'PRECIO', 'TOTAL', ESCPOS_CHARS_PER_LINE)}`
+          : `!N!${compactMoneyLine('DESCRIPCION', 'TOTAL')}`,
+      );
+    }
 
     let totalQty = 0;
     let subtotalBeforeDiscount = 0;
@@ -583,15 +622,21 @@ export class SalesOrderPosReceiptService {
       totalLineDiscountAmount += lineDiscount;
 
       const description = (item.product?.name ?? 'PRODUCTO').toUpperCase();
-      lines.push(
-        `!N!${productLine(
-          description,
-          this.formatQuantity(qty),
-          unitMoney(unitPrice),
-          lineMoney(lineTotal),
-          ESCPOS_CHARS_PER_LINE,
-        )}`,
-      );
+      if (opts.show_quantity_price) {
+        lines.push(
+          `!N!${productLine(
+            description,
+            this.formatQuantity(qty),
+            unitMoney(unitPrice),
+            lineMoney(lineTotal),
+            ESCPOS_CHARS_PER_LINE,
+          )}`,
+        );
+      } else {
+        // Corto: nombre (con cantidad si es más de 1) y el importe del renglón.
+        const label = qty === 1 ? description : `${this.formatQuantity(qty)} ${description}`;
+        lines.push(`!N!${compactMoneyLine(label, money(lineTotal))}`);
+      }
 
       if (lineDiscount > 0) {
         const pct = Number(item.discount_percentage) || 0;
@@ -610,7 +655,9 @@ export class SalesOrderPosReceiptService {
           productDiscountAmount += lineDiscount;
           discountLabel = 'DESCUENTO';
         }
-        lines.push(`!N!${compactMoneyLine(`  ${discountLabel}`, `-${money(lineDiscount)}`)}`);
+        if (opts.show_totals_breakdown || opts.show_quantity_price) {
+          lines.push(`!N!${compactMoneyLine(`  ${discountLabel}`, `-${money(lineDiscount)}`)}`);
+        }
       }
     }
 
@@ -619,82 +666,116 @@ export class SalesOrderPosReceiptService {
     const lineCount = order.line_items?.length ?? 0;
 
     lines.push('');
-    lines.push(`!N!${compactMoneyLine('Subtotal:', money(subtotalBeforeDiscount))}`);
-    lines.push(
-      `!N!${compactMoneyLine('Descuento:', `-${money(totalLineDiscountAmount + globalDiscountAmount)}`)}`,
-    );
-    if (productDiscountAmount > 0) {
+    if (!opts.show_totals_breakdown) {
+      // Corto: solo el total (y el descuento global si lo hubo, para que la suma cuadre).
+      if (globalDiscountAmount > 0) {
+        lines.push(`!N!${compactMoneyLine('Descuento:', `-${money(globalDiscountAmount)}`)}`);
+      }
+      // Si la venta lleva IVA se muestra, para que los precios y el total cuadren.
+      const ivaTotal = Number(order.iva_total) || 0;
+      if (ivaTotal > 0.004) {
+        lines.push(`!N!${compactMoneyLine('IVA:', money(ivaTotal))}`);
+      }
+      lines.push(`!N!${compactMoneyLine('Total:', inUsd ? formatUsd(toDoc(orderTotal)) : formatMoney(orderTotal))}`);
+    }
+    if (opts.show_totals_breakdown) {
+      lines.push(`!N!${compactMoneyLine('Subtotal:', money(subtotalBeforeDiscount))}`);
       lines.push(
-        `!N!${compactMoneyLine('  Desc. por producto:', `-${money(productDiscountAmount)}`)}`,
+        `!N!${compactMoneyLine('Descuento:', `-${money(totalLineDiscountAmount + globalDiscountAmount)}`)}`,
+      );
+      if (productDiscountAmount > 0) {
+        lines.push(
+          `!N!${compactMoneyLine('  Desc. por producto:', `-${money(productDiscountAmount)}`)}`,
+        );
+      }
+      if (priceDiscountAmount > 0) {
+        lines.push(
+          `!N!${compactMoneyLine('  Desc. en precio:', `-${money(priceDiscountAmount)}`)}`,
+        );
+      }
+      if (globalDiscountAmount > 0) {
+        const globalLabel = order.global_discount?.name
+          ? `Desc. global (${order.global_discount.name})`
+          : 'Desc. global';
+        lines.push(`!N!${compactMoneyLine(`  ${globalLabel}:`, `-${money(globalDiscountAmount)}`)}`);
+      }
+      if (inUsd) {
+        // IVA = total − (subtotal − descuentos) para que la suma en USD cuadre al centavo.
+        const totalUsd = toDoc(orderTotal);
+        const netUsd =
+          toDoc(subtotalBeforeDiscount) - toDoc(totalLineDiscountAmount + globalDiscountAmount);
+        lines.push(`!N!${compactMoneyLine('IVA:', formatUsd(Math.round((totalUsd - netUsd) * 100) / 100))}`);
+        lines.push(`!N!${compactMoneyLine('Total:', formatUsd(totalUsd))}`);
+        lines.push(`!N!${compactMoneyLine('Equivale a:', `${formatMoney(orderTotal)} MXN`)}`);
+      } else {
+        lines.push(
+          `!N!${compactMoneyLine('IVA:', formatMoney(Number(order.iva_total) || 0))}`,
+        );
+        lines.push(`!N!${compactMoneyLine('Total:', formatMoney(orderTotal))}`);
+      }
+    }
+    if (opts.show_payments) {
+      lines.push(`!N!${'-'.repeat(ESCPOS_CHARS_PER_LINE)}`);
+      lines.push(...this.buildPaymentLines(collection, inUsd ? usdRate : null).map((line) => `!N!${line}`));
+    }
+    if (opts.show_payments || opts.show_counts) {
+      lines.push(`!N!${'-'.repeat(ESCPOS_CHARS_PER_LINE)}`);
+    }
+    if (opts.show_counts) {
+      lines.push(
+        `!N!${twoColumnLine(
+          `Renglones: ${lineCount}`,
+          `Cantidad: ${this.formatQuantity(totalQty)}`,
+        )}`,
       );
     }
-    if (priceDiscountAmount > 0) {
-      lines.push(
-        `!N!${compactMoneyLine('  Desc. en precio:', `-${money(priceDiscountAmount)}`)}`,
-      );
+    if (opts.show_sale_info || opts.show_customer) lines.push('');
+    if (opts.show_sale_info) {
+      this.pushFooterLines(lines, 'No. Caja:', '1');
+      this.pushFooterLines(lines, 'Recibo No:', publicInvoiceCode);
+      this.pushFooterLines(lines, 'Por:', 'RECIBO AL PUBLICO EN GENERAL');
+      this.pushFooterLines(lines, 'Cajero(a):', this.formatUserName(collection.collected_by_user));
+      this.pushFooterLines(lines, 'Lo atendio:', this.formatUserName(order.seller_user));
     }
-    if (globalDiscountAmount > 0) {
-      const globalLabel = order.global_discount?.name
-        ? `Desc. global (${order.global_discount.name})`
-        : 'Desc. global';
-      lines.push(`!N!${compactMoneyLine(`  ${globalLabel}:`, `-${money(globalDiscountAmount)}`)}`);
+    if (opts.show_customer) {
+      this.pushFooterLines(lines, 'Cliente:', this.formatCustomerName(order));
+      if (order.walk_in_phone) {
+        this.pushFooterLines(lines, 'Tel:', order.walk_in_phone);
+      }
+      if (order.walk_in_rfc) {
+        this.pushFooterLines(lines, 'RFC:', order.walk_in_rfc);
+      }
     }
-    if (inUsd) {
-      // IVA = total − (subtotal − descuentos) para que la suma en USD cuadre al centavo.
-      const totalUsd = toDoc(orderTotal);
-      const netUsd =
-        toDoc(subtotalBeforeDiscount) - toDoc(totalLineDiscountAmount + globalDiscountAmount);
-      lines.push(`!N!${compactMoneyLine('IVA:', formatUsd(Math.round((totalUsd - netUsd) * 100) / 100))}`);
-      lines.push(`!N!${compactMoneyLine('Total:', formatUsd(totalUsd))}`);
-      lines.push(`!N!${compactMoneyLine('Equivale a:', `${formatMoney(orderTotal)} MXN`)}`);
-    } else {
-      lines.push(
-        `!N!${compactMoneyLine('IVA:', formatMoney(Number(order.iva_total) || 0))}`,
-      );
-      lines.push(`!N!${compactMoneyLine('Total:', formatMoney(orderTotal))}`);
-    }
-    lines.push(`!N!${'-'.repeat(ESCPOS_CHARS_PER_LINE)}`);
-    lines.push(...this.buildPaymentLines(collection, inUsd ? usdRate : null).map((line) => `!N!${line}`));
-    lines.push(`!N!${'-'.repeat(ESCPOS_CHARS_PER_LINE)}`);
-    lines.push(
-      `!N!${twoColumnLine(
-        `Renglones: ${lineCount}`,
-        `Cantidad: ${this.formatQuantity(totalQty)}`,
-      )}`,
-    );
-    lines.push('');
-    this.pushFooterLines(lines, 'No. Caja:', '1');
-    this.pushFooterLines(lines, 'Recibo No:', publicInvoiceCode);
-    this.pushFooterLines(lines, 'Por:', 'RECIBO AL PUBLICO EN GENERAL');
-    this.pushFooterLines(lines, 'Cajero(a):', this.formatUserName(collection.collected_by_user));
-    this.pushFooterLines(lines, 'Lo atendio:', this.formatUserName(order.seller_user));
-    this.pushFooterLines(lines, 'Cliente:', this.formatCustomerName(order));
-    if (order.walk_in_phone) {
-      this.pushFooterLines(lines, 'Tel:', order.walk_in_phone);
-    }
-    if (order.walk_in_rfc) {
-      this.pushFooterLines(lines, 'RFC:', order.walk_in_rfc);
-    }
-    const observationLines = observationTicketLines(order.notes);
+    const observationLines = opts.show_notes ? observationTicketLines(order.notes) : [];
     if (observationLines.length) {
       lines.push('');
       for (const observationLine of observationLines) {
         lines.push(`!N!${observationLine}`);
       }
     }
-    lines.push('');
-    lines.push('!CB!GRACIAS POR SU PREFERENCIA !!!');
-    lines.push('!CB!REVISE SU CAMBIO Y SU MERCANCIA');
-    lines.push('!CB!NO HAY CAMBIOS NI DEVOLUCIONES');
-    lines.push('');
-    lines.push('!CB!FACTURA TU COMPRA');
-    lines.push(`!CB!${invoiceMonthDeadlineLine(soldAt)}`);
-    lines.push('!C!Escanea el QR o entra a:');
-    for (const part of wrapLines(selfInvoiceUrl, ESCPOS_CHARS_PER_LINE)) {
-      lines.push(`!S!${part}`);
+    const footerLines = opts.footer_text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (footerLines.length) {
+      lines.push('');
+      for (const footerLine of footerLines) {
+        for (const part of wrapLines(footerLine.toUpperCase(), ESCPOS_CHARS_PER_LINE)) {
+          lines.push(`!CB!${part}`);
+        }
+      }
     }
-    lines.push(`!QR!${selfInvoiceUrl}`);
-    lines.push(`!C!Folio: ${publicInvoiceCode}`);
+    if (opts.show_invoice_qr) {
+      lines.push('');
+      lines.push('!CB!FACTURA TU COMPRA');
+      lines.push(`!CB!${invoiceMonthDeadlineLine(soldAt)}`);
+      lines.push('!C!Escanea el QR o entra a:');
+      for (const part of wrapLines(selfInvoiceUrl, ESCPOS_CHARS_PER_LINE)) {
+        lines.push(`!S!${part}`);
+      }
+      lines.push(`!QR!${selfInvoiceUrl}`);
+      lines.push(`!C!Folio: ${publicInvoiceCode}`);
+    }
 
     return lines.join('\n');
   }
@@ -705,7 +786,10 @@ export class SalesOrderPosReceiptService {
     }
   }
 
-  private buildEscPosReceipt(plainText: string): Buffer {
+  private buildEscPosReceipt(
+    plainText: string,
+    opts: Pick<PosTicketOptions, 'text_bold' | 'text_tall'> = FULL_TICKET_OPTIONS,
+  ): Buffer {
     const builder = new EscPosBuilder().initialize();
 
     for (const rawLine of plainText.split('\n')) {
@@ -742,8 +826,9 @@ export class SalesOrderPosReceiptService {
             .align('center')
             .selectFontA()
             .characterSizeNormal()
-            .bold(false)
+            .bold(opts.text_bold)
             .textLine(text)
+            .bold(false)
             .align('left');
           break;
         case 'CB':
@@ -762,7 +847,12 @@ export class SalesOrderPosReceiptService {
           }
           break;
         default:
-          builder.align('left').selectFontA().characterSizeNormal().bold(false).textLine(text);
+          builder.align('left').selectFontA().characterSizeNormal().bold(opts.text_bold);
+          // Letra alta: doble alto con el mismo ancho, así no se pierden las 48 columnas.
+          if (opts.text_tall) builder.raw([0x1d, 0x21, 0x01]);
+          builder.textLine(text);
+          if (opts.text_tall) builder.characterSizeNormal();
+          if (opts.text_bold) builder.bold(false);
       }
     }
 

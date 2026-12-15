@@ -149,14 +149,23 @@ export function formatUsd(amount: number): string {
 }
 
 /** Monto pegado a la etiqueta (izquierda). Evita recorte en térmicas ~42 cols. */
+/**
+ * Etiqueta a la izquierda y monto pegado a la derecha. Si la etiqueta no cabe se parte en
+ * renglones (a la izquierda) y el monto queda en el primero, alineado con los demás montos.
+ */
 export function compactMoneyLine(
   label: string,
   formattedValue: string,
   width = ESCPOS_CHARS_PER_LINE,
 ): string {
-  const text = `${label} ${formattedValue}`;
-  if (text.length <= width) return text;
-  return wrapLines(text, width).join('\n');
+  const value = formattedValue.trim();
+  const labelWidth = Math.max(8, width - value.length - 1);
+  const indent = (label.match(/^\s*/)?.[0] ?? '').slice(0, 4);
+  const parts = wrapLines(label.trim(), labelWidth - indent.length).map((part) => indent + part);
+  const first = parts[0] ?? '';
+  return [first + ' '.repeat(Math.max(1, width - first.length - value.length)) + value, ...parts.slice(1)].join(
+    '\n',
+  );
 }
 
 /** Dos columnas: etiqueta izquierda, valor derecho. */
@@ -242,10 +251,12 @@ export function productLine(
   const priceW = 9;
   const totalW = 10;
   const descW = width - qtyW - priceW - totalW;
-  return (
-    padRight(description, descW) +
+  // El nombre largo se parte en renglones a la izquierda; cantidad y montos van en el primero.
+  const parts = wrapLines(description, descW);
+  const first =
+    padRight(parts[0] ?? '', descW) +
     padLeft(quantity, qtyW) +
     padLeft(unitPrice, priceW) +
-    padLeft(lineTotal, totalW)
-  );
+    padLeft(lineTotal, totalW);
+  return [first, ...parts.slice(1)].join('\n');
 }

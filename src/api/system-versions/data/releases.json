@@ -1,39 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.304:0.0.304-1796609816988",
-    "version": "0.0.304",
-    "buildId": "0.0.304-1796609816988",
-    "channel": "frontend",
-    "title": "Versión 0.0.304",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Listas de precio con número automático (L1, L2, L3…). Si cambias el número, las demás se recorren. En Actualización de precio salen como L1, L2… y el nombre aparece al pasar el mouse o al tocar en iPad.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-07T02:16:56.988Z"
-  },
-  {
-    "releaseKey": "backend:0.0.275:0.0.275-backend-1796609893151",
-    "version": "0.0.275",
-    "buildId": "0.0.275-backend-1796609893151",
-    "channel": "backend",
-    "title": "Versión 0.0.275",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en price updates"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      }
-    ],
-    "releasedAt": "2026-12-07T02:18:13.151Z"
-  },
-  {
     "releaseKey": "frontend:0.0.305:0.0.305-1796671969902",
     "version": "0.0.305",
     "buildId": "0.0.305-1796671969902",
@@ -3526,5 +3492,45 @@
       }
     ],
     "releasedAt": "2026-12-15T19:12:12.640Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.408:0.0.408-1797362909893",
+    "version": "0.0.408",
+    "buildId": "0.0.408-1797362909893",
+    "channel": "frontend",
+    "title": "Versión 0.0.408",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva configuración del ticket en Configuración POS › Ticket: se elige qué lleva (nombre, fecha, dirección, productos, pagos, QR, mensaje) por organización, razón social o sucursal, con vista previa. La Góndola de la Venecia queda con ticke",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Ticket: los nombres largos ya no rompen el ticket (el nombre se acomoda a la izquierda y el precio queda alineado a la derecha) y se puede elegir letra en negrita o alta. En impresoras Star la letra sale más gruesa.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-15T19:28:29.893Z"
+  },
+  {
+    "releaseKey": "backend:0.0.374:0.0.374-backend-1797362946732",
+    "version": "0.0.374",
+    "buildId": "0.0.374-backend-1797362946732",
+    "channel": "backend",
+    "title": "Versión 0.0.374",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en pos configuration"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-15T19:29:06.732Z"
   }
 ]

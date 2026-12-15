@@ -61,6 +61,7 @@ export declare class SalesOrderPosReceiptService {
     private resolveTicketDocumentTypeId;
     private loadReceiptContext;
     private deleteExistingTickets;
+    private loadTicketOptions;
     private buildPlainTextReceipt;
     private pushFooterLines;
     private buildEscPosReceipt;
