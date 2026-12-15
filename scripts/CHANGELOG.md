@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.375 · 15 dic
+
+- Logística · Logística › Choferes: nuevo botón Agregar chofer. Crea al chofer solo con acceso a su portal (sin administrador) y pide licencia y RFC para la carta porte. Los choferes que no tenían rol ya pueden entrar a su portal.
+- POS Ventas · Punto de venta en tableta (iPad, Samsung, Android): botones y letra más grandes, carrito más cómodo y la sucursal/vendedor en un solo botón arriba. En computadora se ve igual.
+- Cotizaciones · Anticipos ahora es un submódulo que se prende por organización (además de la casilla en cada razón social). Solo Madería lo tiene prendido; a nadie le cambia nada.
+
 #### Versión 0.0.374 · 15 dic
 
 - POS Ventas · Nueva configuración del ticket en Configuración POS › Ticket: se elige qué lleva (nombre, fecha, dirección, productos, pagos, QR, mensaje) por organización, razón social o sucursal, con vista previa. La Góndola de la Venecia queda con ticke

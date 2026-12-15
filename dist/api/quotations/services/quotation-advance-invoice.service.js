@@ -31,6 +31,7 @@ const fiscal_invoice_readiness_util_1 = require("../../customers/utils/fiscal-in
 const advance_cfdi_util_2 = require("../../electronic-invoicing/utils/advance-cfdi.util");
 const pos_sale_collection_mapper_1 = require("../../pos-shifts/mappers/pos-sale-collection.mapper");
 const cfdi_regimen_person_util_1 = require("../../electronic-invoicing/utils/cfdi-regimen-person.util");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 const PUBLIC_RFC = 'XAXX010101000';
 const PUBLIC_NAME = 'PUBLICO EN GENERAL';
 let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
@@ -72,7 +73,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         return Boolean(advance);
     }
     async describe(quotation) {
-        const enabled = Boolean(quotation.fiscal_configuration?.advance_invoicing_enabled);
+        const enabled = await (0, tenant_submodule_util_1.isAdvanceInvoicingEnabled)((sql, params) => this.quotationRepo.query(sql, params), quotation.fiscal_configuration);
         const advance = await this.advanceCfdi.findVigenteAdvance(quotation.tenant_id, 'quotations', quotation.id);
         const summary = await this.advanceCfdi.summarize(quotation.tenant_id, advance);
         const payment = summary
@@ -179,7 +180,7 @@ let QuotationAdvanceInvoiceService = class QuotationAdvanceInvoiceService {
         if (quotation.pos_stage === sales_order_pos_stage_enum_1.SalesOrderPosStage.Ventas) {
             throw new common_1.ConflictException(this.cajaRecallHub.messageFor(tenantId, 'advance', quotation.id, quotation.folio));
         }
-        if (!quotation.fiscal_configuration?.advance_invoicing_enabled) {
+        if (!(await (0, tenant_submodule_util_1.isAdvanceInvoicingEnabled)((sql, params) => this.quotationRepo.query(sql, params), quotation.fiscal_configuration))) {
             throw new common_1.BadRequestException('Esta razón social no tiene activada la factura de anticipo');
         }
         if (!this.advanceIsStillPayable(quotation.general_status)) {

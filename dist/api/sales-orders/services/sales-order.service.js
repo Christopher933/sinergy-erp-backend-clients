@@ -81,6 +81,7 @@ const warehouse_control_service_1 = require("../../warehouse-control/warehouse-c
 const sales_order_payment_display_util_1 = require("../utils/sales-order-payment-display.util");
 const sale_scope_util_1 = require("../utils/sale-scope.util");
 const sales_order_collection_channel_util_1 = require("../utils/sales-order-collection-channel.util");
+const tenant_submodule_util_2 = require("../../rbac/utils/tenant-submodule.util");
 let SalesOrderService = class SalesOrderService {
     static { SalesOrderService_1 = this; }
     soRepo;
@@ -1116,7 +1117,7 @@ let SalesOrderService = class SalesOrderService {
             can_withdraw_from_collection: collectionActions.canWithdraw,
             collection_send_blocked_reason: collectionActions.sendBlockedReason,
             collection_withdraw_blocked_reason: collectionActions.withdrawBlockedReason,
-            advance_invoicing_enabled: Boolean(so.fiscal_configuration?.advance_invoicing_enabled),
+            advance_invoicing_enabled: advance.enabled,
             can_stamp_advance: advance.canStamp,
             can_apply_advance: advance.canApply,
             advance_invoice: advance.summary,
@@ -2560,7 +2561,8 @@ let SalesOrderService = class SalesOrderService {
         return row ? Number(row.flag) === 1 : true;
     }
     async describeAdvance(so, tenantId) {
-        const enabled = Boolean(so.fiscal_configuration?.advance_invoicing_enabled);
+        const configured = Boolean(so.fiscal_configuration?.advance_invoicing_enabled);
+        const enabled = await (0, tenant_submodule_util_2.isAdvanceInvoicingEnabled)((sql, params) => this.dataSource.query(sql, params), so.fiscal_configuration);
         let invoice = so.advance_invoice_id
             ? await this.electronicInvoiceService.findOne(so.advance_invoice_id, tenantId).catch(() => null)
             : null;
@@ -2570,9 +2572,10 @@ let SalesOrderService = class SalesOrderService {
         const summary = await this.advanceCfdi.summarize(tenantId, invoice);
         const vigente = !!summary && summary.sat_status !== 'Cancelado' && summary.stamp_status !== 'cancelled';
         return {
+            enabled,
             summary: vigente ? summary : null,
             canStamp: enabled && so.general_status !== 'Cancelada' && !vigente && !!so.customer?.fiscal_rfc,
-            canApply: enabled && so.general_status !== 'Cancelada' && !!summary && !summary.applied && vigente,
+            canApply: configured && so.general_status !== 'Cancelada' && !!summary && !summary.applied && vigente,
         };
     }
     async setControlDesk(id, enabled, tenantId, userId) {

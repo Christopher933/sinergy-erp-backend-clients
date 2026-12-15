@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { UsersModule } from '../users/users.module';
+import { ShippingDriversService } from './services/shipping-drivers.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Shipping } from '../../entities/logistics/shipping.entity';
 import { ShippingStop } from '../../entities/logistics/shipping-stop.entity';
@@ -39,6 +41,7 @@ import { InventoryModule } from '../inventory/inventory.module';
     RBACModule,
     ElectronicInvoicingModule,
     InventoryModule,
+    UsersModule,
   ],
   controllers: [ShippingsController],
   providers: [
@@ -47,6 +50,7 @@ import { InventoryModule } from '../inventory/inventory.module';
     CartaPortePdfService,
     ShippingDeliveryService,
     S3Service,
+    ShippingDriversService,
   ],
   exports: [ShippingsService, ShippingDeliveryService],
 })

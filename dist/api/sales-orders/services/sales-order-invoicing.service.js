@@ -40,6 +40,7 @@ const credit_note_cfdi_util_1 = require("../utils/credit-note-cfdi.util");
 const credit_note_util_1 = require("../utils/credit-note.util");
 const global_invoice_util_1 = require("../../accounting/utils/global-invoice.util");
 const public_invoice_policy_util_1 = require("../../accounting/utils/public-invoice-policy.util");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrderInvoicingService {
     salesOrderRepo;
     paymentRepo;
@@ -828,7 +829,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     }
     async stampAdvance(salesOrderId, tenantId, userId, dto) {
         const order = await this.getAdvanceOrder(salesOrderId, tenantId);
-        if (!order.fiscal_configuration?.advance_invoicing_enabled) {
+        if (!(await (0, tenant_submodule_util_1.isAdvanceInvoicingEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), order.fiscal_configuration))) {
             throw new common_1.BadRequestException('Esta razón social no tiene activada la factura de anticipo');
         }
         if (order.general_status === 'Cancelada') {

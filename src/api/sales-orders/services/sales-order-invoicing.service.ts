@@ -66,6 +66,7 @@ import {
 } from '../utils/credit-note.util';
 import { assertSalesOrderNotInGlobalInvoice } from '../../accounting/utils/global-invoice.util';
 import { assertOrderMonthStillOpen } from '../../accounting/utils/public-invoice-policy.util';
+import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
 type ExistingCfdiOrigin = 'xml' | 'pdf' | 'uuid' | 'xml_pdf';
 
@@ -1099,7 +1100,12 @@ export class SalesOrderInvoicingService {
     dto: StampAdvanceInvoiceDto,
   ): Promise<ElectronicInvoice> {
     const order = await this.getAdvanceOrder(salesOrderId, tenantId);
-    if (!order.fiscal_configuration?.advance_invoicing_enabled) {
+    if (
+      !(await isAdvanceInvoicingEnabled(
+        (sql, params) => this.salesOrderRepo.query(sql, params),
+        order.fiscal_configuration,
+      ))
+    ) {
       throw new BadRequestException('Esta razón social no tiene activada la factura de anticipo');
     }
     if (order.general_status === 'Cancelada') {

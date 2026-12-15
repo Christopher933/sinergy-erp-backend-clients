@@ -23,6 +23,8 @@ function seesAllBranches(user: any): boolean {
 }
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
+import { ShippingDriversService } from './services/shipping-drivers.service';
+import { CreateDriverDto } from './dto/create-driver.dto';
 import {
   AddShippingStopsDto,
   AddShippingTransfersDto,
@@ -47,6 +49,7 @@ export class ShippingsController {
     private readonly service: ShippingsService,
     private readonly cartaPorte: CartaPorteService,
     private readonly cartaPortePdf: CartaPortePdfService,
+    private readonly drivers: ShippingDriversService,
   ) {}
 
   @Post('preview')
@@ -109,6 +112,17 @@ export class ShippingsController {
       query.billing_branch_id,
       seesAllBranches(req.user),
     );
+  }
+
+  @Post('drivers')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Read' })
+  @ApiOperation({
+    summary: 'Agregar chofer desde Logística',
+    description:
+      'Crea un usuario que solo es chofer (rol "Chofer": Portal del chofer). No puede ser administrador ni tener otro perfil.',
+  })
+  createDriver(@Body() dto: CreateDriverDto, @Req() req: any) {
+    return this.drivers.createDriver(req.user.tenant_id, req.user.id, dto, seesAllBranches(req.user));
   }
 
   @Get(':id')

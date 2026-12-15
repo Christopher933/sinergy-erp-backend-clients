@@ -8,6 +8,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ShippingsModule = void 0;
 const common_1 = require("@nestjs/common");
+const users_module_1 = require("../users/users.module");
+const shipping_drivers_service_1 = require("./services/shipping-drivers.service");
 const typeorm_1 = require("@nestjs/typeorm");
 const shipping_entity_1 = require("../../entities/logistics/shipping.entity");
 const shipping_stop_entity_1 = require("../../entities/logistics/shipping-stop.entity");
@@ -51,6 +53,7 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             rbac_module_1.RBACModule,
             electronic_invoicing_module_1.ElectronicInvoicingModule,
             inventory_module_1.InventoryModule,
+            users_module_1.UsersModule,
         ],
         controllers: [shippings_controller_1.ShippingsController],
         providers: [
@@ -59,6 +62,7 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             carta_porte_pdf_service_1.CartaPortePdfService,
             shipping_delivery_service_1.ShippingDeliveryService,
             s3_service_1.S3Service,
+            shipping_drivers_service_1.ShippingDriversService,
         ],
         exports: [shippings_service_1.ShippingsService, shipping_delivery_service_1.ShippingDeliveryService],
     })

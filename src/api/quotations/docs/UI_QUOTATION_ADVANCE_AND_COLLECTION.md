@@ -1,5 +1,11 @@
 # UI — Anticipo, cobro al convertir y reversas
 
+## 2026-12-15 — Anticipos como submódulo por organización
+
+- Nuevo submódulo `advance_payments` (Anticipos, hijo de Cotizaciones). Un anticipo nuevo (pedir, timbrar) necesita el submódulo prendido **y** la casilla de la razón social: `isAdvanceInvoicingEnabled` en `rbac/utils/tenant-submodule.util.ts`.
+- Aplicar un anticipo ya facturado en una orden solo pide la casilla, para no dejar anticipos cobrados sin aplicar si se apaga el submódulo.
+- Migración `1799190000000`: lo prende solo en organizaciones que ya tenían anticipos en alguna razón social (Madería Zona Norte). Nadie cambia.
+
 ## 2026-12-03 — Total de la cotización sin desvío de centavos
 
 `recomputeTotals` sumaba IVA/IEPS como cantidad × `iva_unit`, y `iva_unit` se guarda con 2 decimales. Con cantidades grandes el total quedaba centavos abajo del carrito (20 pies tabla a $18.67 con IVA 8%: 403.20 vs 403.27) y el anticipo "por el total" se rechazaba. No dependía de la existencia. Ahora el impuesto sale de la base de la línea × porcentaje, igual que la orden de venta y el POS. Las líneas que muestra caja (`mapCajaLines`) usan el mismo cálculo. Las cotizaciones ya guardadas conservan su total.

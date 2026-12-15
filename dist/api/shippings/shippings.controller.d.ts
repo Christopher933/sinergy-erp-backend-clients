@@ -1,12 +1,15 @@
 import { ShippingsService } from './shippings.service';
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
+import { ShippingDriversService } from './services/shipping-drivers.service';
+import { CreateDriverDto } from './dto/create-driver.dto';
 import { AddShippingStopsDto, AddShippingTransfersDto, CreateShippingDto, PreviewShippingDto, QueryAvailableShippingOrdersDto, QueryDriversDto, QueryShippingDto, ResolveOrdersDto, SetShippingStopAddressDto, StampCartaPorteDto, UpdateShippingCrewDto, UpdateShippingStatusDto } from './dto/shipping.dto';
 export declare class ShippingsController {
     private readonly service;
     private readonly cartaPorte;
     private readonly cartaPortePdf;
-    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService);
+    private readonly drivers;
+    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService, drivers: ShippingDriversService);
     preview(dto: PreviewShippingDto, req: any): Promise<{
         origin: {
             label: string;
@@ -159,6 +162,61 @@ export declare class ShippingsController {
             active_shipping_date: string | null;
             active_shipping_truck_name: string | null;
         }[];
+    }>;
+    createDriver(dto: CreateDriverDto, req: any): Promise<{
+        assigned_warehouses: any;
+        billing_branch_id: string | null;
+        billing_branch: {
+            id: string;
+            code: string;
+            address: string;
+            city: string;
+            state: string;
+            country: string;
+            postal_code: string;
+            fiscal_configuration_id: string;
+            fiscal_configuration: {
+                id: string;
+                razon_social: string;
+                rfc: string;
+            } | null;
+        } | null;
+        fiscal_configuration_id: string | null;
+        primary_billing_branch_id: any;
+        assigned_branches: any;
+        can_switch_branch: boolean;
+        has_all_branches_access: boolean;
+        reports?: any;
+        manager: {
+            id: string;
+            email: string | null;
+            first_name: string;
+            last_name: string;
+        } | null;
+        is_driver: boolean;
+        driver_license_number: string | null;
+        driver_rfc: string | null;
+        carta_porte_ready: boolean;
+        carta_porte_missing: string[];
+        id: string;
+        email: string | null;
+        first_name: string;
+        last_name: string;
+        phone: string;
+        status_id: number;
+        status: import("../../entities/users/user-status.entity").UserStatus;
+        language_code: string;
+        last_login_at: Date | null;
+        created_at: Date;
+        is_pos_user: boolean;
+        pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+        pos_user_code: number | null;
+        pos_can_sell: boolean;
+        pos_can_collect: boolean;
+        is_employee: boolean;
+        employee: any;
+        is_manager: boolean;
+        is_crm_admin: boolean;
     }>;
     findOne(id: string, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;

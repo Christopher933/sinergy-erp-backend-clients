@@ -1,5 +1,11 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-15 — Alta de choferes desde Logística
+
+- `POST tenant/shippings/drivers` (permiso `Shipping:Read`, igual que la lista de choferes) con `CreateDriverDto`: crea el usuario activo con `is_driver` y nada más (`ShippingDriversService`), en la sucursal elegida si el usuario tiene acceso a ella.
+- Rol **Chofer** por organización (`ensureDriverRole`): `is_admin = 0` y solo permisos del módulo `driver_portal`. Si existe un "Chofer" administrador se rechaza.
+- Migración `1799180000000`: crea el rol y lo asigna a los choferes que no tenían ningún rol (no podían entrar al portal). Los que ya tenían rol no se tocan.
+
 Rutas de entrega del día: origen (sucursal con GPS) → órdenes surtidas → camión + chofer (usuario) → distancia Haversine.
 
 Scoped por organización vía JWT. No enviar `organization_id` en el body.

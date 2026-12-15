@@ -36,3 +36,17 @@ export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
 /** Vender sin inventario (hijo de Punto de venta): las ventas no revisan ni descuentan existencias. */
 export const POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';
+/** Anticipos (hijo de Cotizaciones): factura de anticipo, cobro y aplicación. */
+export const ADVANCE_PAYMENTS_SUBMODULE = 'advance_payments';
+
+/**
+ * ¿La razón social puede usar anticipos? Hace falta el submódulo Anticipos prendido para la
+ * organización y la casilla "Factura de anticipo" de la razón social.
+ */
+export async function isAdvanceInvoicingEnabled(
+  query: QueryFn,
+  fiscal: { tenant_id?: string | null; advance_invoicing_enabled?: boolean | number | null } | null | undefined,
+): Promise<boolean> {
+  if (!fiscal?.advance_invoicing_enabled || !fiscal.tenant_id) return false;
+  return isSubmoduleEnabled(query, fiscal.tenant_id, ADVANCE_PAYMENTS_SUBMODULE);
+}

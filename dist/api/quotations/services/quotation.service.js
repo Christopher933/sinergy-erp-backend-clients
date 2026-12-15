@@ -58,6 +58,7 @@ const cfdi_regimen_person_util_1 = require("../../electronic-invoicing/utils/cfd
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
 const quoted_pricing_util_1 = require("../../sales-orders/utils/quoted-pricing.util");
 const quotation_seller_scope_util_1 = require("../utils/quotation-seller-scope.util");
+const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
 let QuotationService = class QuotationService {
     static { QuotationService_1 = this; }
     quotationRepo;
@@ -948,7 +949,7 @@ let QuotationService = class QuotationService {
         const fiscal = await qr.manager.findOne(fiscal_configuration_entity_1.FiscalConfiguration, {
             where: { id: quotation.fiscal_configuration_id, tenant_id: tenantId },
         });
-        if (!fiscal?.advance_invoicing_enabled) {
+        if (!(await (0, tenant_submodule_util_1.isAdvanceInvoicingEnabled)((sql, params) => qr.query(sql, params), fiscal))) {
             throw new common_1.BadRequestException('Esta razón social no tiene activada la factura de anticipo');
         }
         const customer = await qr.manager.findOne(customer_entity_1.Customer, {

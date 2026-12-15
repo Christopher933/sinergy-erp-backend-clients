@@ -39,6 +39,7 @@ import {
 } from '../../electronic-invoicing/utils/advance-cfdi.util';
 import { isWalkInCustomer } from '../../pos-shifts/mappers/pos-sale-collection.mapper';
 import { inferReceptorRegimen } from '../../electronic-invoicing/utils/cfdi-regimen-person.util';
+import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
 const PUBLIC_RFC = 'XAXX010101000';
 const PUBLIC_NAME = 'PUBLICO EN GENERAL';
@@ -88,8 +89,9 @@ export class QuotationAdvanceInvoiceService {
   }
 
   async describe(quotation: Quotation) {
-    const enabled = Boolean(
-      quotation.fiscal_configuration?.advance_invoicing_enabled,
+    const enabled = await isAdvanceInvoicingEnabled(
+      (sql, params) => this.quotationRepo.query(sql, params),
+      quotation.fiscal_configuration,
     );
     const advance = await this.advanceCfdi.findVigenteAdvance(
       quotation.tenant_id,
@@ -286,7 +288,12 @@ export class QuotationAdvanceInvoiceService {
         this.cajaRecallHub.messageFor(tenantId, 'advance', quotation.id, quotation.folio),
       );
     }
-    if (!quotation.fiscal_configuration?.advance_invoicing_enabled) {
+    if (
+      !(await isAdvanceInvoicingEnabled(
+        (sql, params) => this.quotationRepo.query(sql, params),
+        quotation.fiscal_configuration,
+      ))
+    ) {
       throw new BadRequestException(
         'Esta razón social no tiene activada la factura de anticipo',
       );

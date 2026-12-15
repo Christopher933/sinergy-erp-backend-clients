@@ -87,6 +87,7 @@ import {
   resolveQuotationBranchScopeIds,
   resolveQuotationSellerScopeUserId,
 } from '../utils/quotation-seller-scope.util';
+import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
 @Injectable()
 export class QuotationService {
@@ -1403,7 +1404,7 @@ export class QuotationService {
     const fiscal = await qr.manager.findOne(FiscalConfiguration, {
       where: { id: quotation.fiscal_configuration_id, tenant_id: tenantId },
     });
-    if (!fiscal?.advance_invoicing_enabled) {
+    if (!(await isAdvanceInvoicingEnabled((sql, params) => qr.query(sql, params), fiscal))) {
       throw new BadRequestException(
         'Esta razón social no tiene activada la factura de anticipo',
       );

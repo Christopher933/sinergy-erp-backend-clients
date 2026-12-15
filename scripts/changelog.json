@@ -6454,6 +6454,36 @@
       "version": "0.0.374",
       "shippedAt": "2026-12-15T11:29:29-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-142426",
+      "at": "2026-12-15T14:24:26-08:00",
+      "scope": "both",
+      "message": "Logística › Choferes: nuevo botón Agregar chofer. Crea al chofer solo con acceso a su portal (sin administrador) y pide licencia y RFC para la carta porte. Los choferes que no tenían rol ya pueden entrar a su portal.",
+      "status": "shipped",
+      "version": "0.0.375",
+      "shippedAt": "2026-12-15T15:22:33-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261215-151036",
+      "at": "2026-12-15T15:10:36-08:00",
+      "scope": "frontend",
+      "message": "Punto de venta en tableta (iPad, Samsung, Android): botones y letra más grandes, carrito más cómodo y la sucursal/vendedor en un solo botón arriba. En computadora se ve igual.",
+      "status": "shipped",
+      "version": "0.0.375",
+      "shippedAt": "2026-12-15T15:22:33-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-151829",
+      "at": "2026-12-15T15:18:29-08:00",
+      "scope": "both",
+      "message": "Anticipos ahora es un submódulo que se prende por organización (además de la casilla en cada razón social). Solo Madería lo tiene prendido; a nadie le cambia nada.",
+      "status": "shipped",
+      "version": "0.0.375",
+      "shippedAt": "2026-12-15T15:22:33-08:00",
+      "module": "quotations"
     }
   ]
 }

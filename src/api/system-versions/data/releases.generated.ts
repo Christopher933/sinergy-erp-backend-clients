@@ -9,46 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.305:0.0.305-1796671969902",
-    "version": "0.0.305",
-    "buildId": "0.0.305-1796671969902",
-    "channel": "frontend",
-    "title": "Versión 0.0.305",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nueva organización Inmobiliaria Demo, copia de Divino con usuarios y proyectos renombrados; dashboard, reservaciones y menú también aplican a ella y muestran 'Arboleda'.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Plano de lotes: manzana con lotes por estado; al tocar un lote se editan vértices, medidas por lado, colindancias y rumbos, con vista 3D. Incluye un Lote de prueba.",
-        "module": "contracts",
-        "moduleLabel": "Contratos"
-      }
-    ],
-    "releasedAt": "2026-12-07T19:32:49.902Z"
-  },
-  {
-    "releaseKey": "backend:0.0.276:0.0.276-backend-1796672010915",
-    "version": "0.0.276",
-    "buildId": "0.0.276-backend-1796672010915",
-    "channel": "backend",
-    "title": "Versión 0.0.276",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en Divino"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      }
-    ],
-    "releasedAt": "2026-12-07T19:33:30.915Z"
-  },
-  {
     "releaseKey": "frontend:0.0.306:0.0.306-1796674300301",
     "version": "0.0.306",
     "buildId": "0.0.306-1796674300301",
@@ -3541,5 +3501,59 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-15T19:29:06.732Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.409:0.0.409-1797376894956",
+    "version": "0.0.409",
+    "buildId": "0.0.409-1797376894956",
+    "channel": "frontend",
+    "title": "Versión 0.0.409",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Logística › Choferes: nuevo botón Agregar chofer. Crea al chofer solo con acceso a su portal (sin administrador) y pide licencia y RFC para la carta porte. Los choferes que no tenían rol ya pueden entrar a su portal.",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Punto de venta en tableta (iPad, Samsung, Android): botones y letra más grandes, carrito más cómodo y la sucursal/vendedor en un solo botón arriba. En computadora se ve igual.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Anticipos ahora es un submódulo que se prende por organización (además de la casilla en cada razón social). Solo Madería lo tiene prendido; a nadie le cambia nada.",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-15T23:21:34.956Z"
+  },
+  {
+    "releaseKey": "backend:0.0.375:0.0.375-backend-1797376931841",
+    "version": "0.0.375",
+    "buildId": "0.0.375-backend-1797376931841",
+    "channel": "backend",
+    "title": "Versión 0.0.375",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cotizaciones"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-15T23:22:11.841Z"
   }
 ];

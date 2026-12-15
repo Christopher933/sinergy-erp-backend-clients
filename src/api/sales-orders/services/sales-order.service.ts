@@ -152,6 +152,7 @@ import {
   mapCollectionChannelByOrderId,
   resolveSalesOrderCollectionChannel,
 } from '../utils/sales-order-collection-channel.util';
+import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
 
 @Injectable()
 export class SalesOrderService {
@@ -1635,7 +1636,7 @@ export class SalesOrderService {
       can_withdraw_from_collection: collectionActions.canWithdraw,
       collection_send_blocked_reason: collectionActions.sendBlockedReason,
       collection_withdraw_blocked_reason: collectionActions.withdrawBlockedReason,
-      advance_invoicing_enabled: Boolean(so.fiscal_configuration?.advance_invoicing_enabled),
+      advance_invoicing_enabled: advance.enabled,
       can_stamp_advance: advance.canStamp,
       can_apply_advance: advance.canApply,
       advance_invoice: advance.summary,
@@ -3768,11 +3769,18 @@ export class SalesOrderService {
     so: SalesOrder,
     tenantId: string,
   ): Promise<{
+    enabled: boolean;
     summary: AdvanceInvoiceSummary | null;
     canStamp: boolean;
     canApply: boolean;
   }> {
-    const enabled = Boolean(so.fiscal_configuration?.advance_invoicing_enabled);
+    // Nuevo anticipo: submódulo Anticipos + casilla de la razón social. Aplicar uno ya
+    // facturado solo pide la casilla, para no dejar anticipos cobrados sin aplicar.
+    const configured = Boolean(so.fiscal_configuration?.advance_invoicing_enabled);
+    const enabled = await isAdvanceInvoicingEnabled(
+      (sql, params) => this.dataSource.query(sql, params),
+      so.fiscal_configuration,
+    );
     let invoice = so.advance_invoice_id
       ? await this.electronicInvoiceService.findOne(so.advance_invoice_id, tenantId).catch(() => null)
       : null;
@@ -3783,11 +3791,12 @@ export class SalesOrderService {
     const vigente =
       !!summary && summary.sat_status !== 'Cancelado' && summary.stamp_status !== 'cancelled';
     return {
+      enabled,
       summary: vigente ? summary : null,
       canStamp:
         enabled && so.general_status !== 'Cancelada' && !vigente && !!so.customer?.fiscal_rfc,
       canApply:
-        enabled && so.general_status !== 'Cancelada' && !!summary && !summary.applied && vigente,
+        configured && so.general_status !== 'Cancelada' && !!summary && !summary.applied && vigente,
     };
   }
 

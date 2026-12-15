@@ -25,15 +25,19 @@ function seesAllBranches(user) {
 }
 const carta_porte_service_1 = require("./services/carta-porte.service");
 const carta_porte_pdf_service_1 = require("./services/carta-porte-pdf.service");
+const shipping_drivers_service_1 = require("./services/shipping-drivers.service");
+const create_driver_dto_1 = require("./dto/create-driver.dto");
 const shipping_dto_1 = require("./dto/shipping.dto");
 let ShippingsController = class ShippingsController {
     service;
     cartaPorte;
     cartaPortePdf;
-    constructor(service, cartaPorte, cartaPortePdf) {
+    drivers;
+    constructor(service, cartaPorte, cartaPortePdf, drivers) {
         this.service = service;
         this.cartaPorte = cartaPorte;
         this.cartaPortePdf = cartaPortePdf;
+        this.drivers = drivers;
     }
     preview(dto, req) {
         return this.service.preview(dto, req.user.tenant_id);
@@ -52,6 +56,9 @@ let ShippingsController = class ShippingsController {
     }
     listDrivers(query, req) {
         return this.service.listDrivers(req.user.tenant_id, req.user.id, query.billing_branch_id, seesAllBranches(req.user));
+    }
+    createDriver(dto, req) {
+        return this.drivers.createDriver(req.user.tenant_id, req.user.id, dto, seesAllBranches(req.user));
     }
     findOne(id, req) {
         return this.service.findOne(id, req.user.tenant_id);
@@ -151,6 +158,19 @@ __decorate([
     __metadata("design:paramtypes", [shipping_dto_1.QueryDriversDto, Object]),
     __metadata("design:returntype", void 0)
 ], ShippingsController.prototype, "listDrivers", null);
+__decorate([
+    (0, common_1.Post)('drivers'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Agregar chofer desde Logística',
+        description: 'Crea un usuario que solo es chofer (rol "Chofer": Portal del chofer). No puede ser administrador ni tener otro perfil.',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_driver_dto_1.CreateDriverDto, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "createDriver", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
@@ -267,6 +287,7 @@ exports.ShippingsController = ShippingsController = __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [shippings_service_1.ShippingsService,
         carta_porte_service_1.CartaPorteService,
-        carta_porte_pdf_service_1.CartaPortePdfService])
+        carta_porte_pdf_service_1.CartaPortePdfService,
+        shipping_drivers_service_1.ShippingDriversService])
 ], ShippingsController);
 //# sourceMappingURL=shippings.controller.js.map
