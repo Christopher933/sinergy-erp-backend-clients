@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.306:0.0.306-1796674300301",
-    "version": "0.0.306",
-    "buildId": "0.0.306-1796674300301",
-    "channel": "frontend",
-    "title": "Versión 0.0.306",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Correo único en todo el sistema. Si alguien tiene acceso a varias organizaciones, al entrar elige a cuál.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-12-07T20:11:40.301Z"
-  },
-  {
-    "releaseKey": "backend:0.0.277:0.0.277-backend-1796674338003",
-    "version": "0.0.277",
-    "buildId": "0.0.277-backend-1796674338003",
-    "channel": "backend",
-    "title": "Versión 0.0.277",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en usuarios"
-      }
-    ],
-    "releasedAt": "2026-12-07T20:12:18.003Z"
-  },
-  {
     "releaseKey": "frontend:0.0.307:0.0.307-1796674617351",
     "version": "0.0.307",
     "buildId": "0.0.307-1796674617351",
@@ -3555,5 +3521,61 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-15T23:22:11.841Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.410:0.0.410-1797378415900",
+    "version": "0.0.410",
+    "buildId": "0.0.410-1797378415900",
+    "channel": "frontend",
+    "title": "Versión 0.0.410",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS en tableta: el menú de sucursal y vendedor se ve ordenado (etiqueta arriba, valor abajo, botón Cambiar) y vuelve a mostrar la terminal.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "POS en tableta: se quitó el botón + de las tarjetas; se agrega el producto tocando la tarjeta.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Venta directa sin caja (configurable por organización): Registrar venta la cobra en efectivo e imprime el ticket; sin cortes ni caja. También se puede configurar si el POS abre en cuadrícula o en lista. Activado para La Góndola de la Veneci",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "POS: botones de categoría arriba de los productos (configurable por organización), el texto ya no se selecciona y en el carrito se puede deslizar a la izquierda para quitar un producto. La Góndola ya tiene sus bebidas por categoría y se qui",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-15T23:46:55.900Z"
+  },
+  {
+    "releaseKey": "backend:0.0.376:0.0.376-backend-1797378455329",
+    "version": "0.0.376",
+    "buildId": "0.0.376-backend-1797378455329",
+    "channel": "backend",
+    "title": "Versión 0.0.376",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-15T23:47:35.329Z"
   }
 ];

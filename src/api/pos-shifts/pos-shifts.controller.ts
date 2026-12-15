@@ -344,6 +344,30 @@ export class PosShiftsController {
     );
   }
 
+  @Post('sales/:salesOrderId/direct-collect')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Create' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'PosShift', action: 'Update' },
+  )
+  @ApiOperation({
+    summary: 'Venta directa: marcar pagada en efectivo',
+    description:
+      'Solo con el submódulo pos_direct_sale. La terminal de ventas cobra en efectivo el saldo completo, sin caja.',
+  })
+  async directCollectSale(
+    @Param('salesOrderId') salesOrderId: string,
+    @Body() body: { billing_branch_id?: string },
+    @Req() req: any,
+  ) {
+    return this.posShiftsService.directCollectSale(
+      req.user.tenant_id,
+      req.user.id,
+      salesOrderId,
+      typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined,
+    );
+  }
+
   @Post('sales/:salesOrderId/abono')
   @RequireAnyPermissions(
     { entityType: 'PosShift', action: 'Update' },

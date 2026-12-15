@@ -59,6 +59,7 @@ const fiscal_invoice_readiness_util_1 = require("../customers/utils/fiscal-invoi
 const quotation_service_1 = require("../quotations/services/quotation.service");
 const advance_cfdi_service_1 = require("../electronic-invoicing/services/advance-cfdi.service");
 const quotation_advance_pos_util_1 = require("./utils/quotation-advance-pos.util");
+const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
 const WALK_IN_FISCAL_NAME = 'VENTA DE MOSTRADOR';
 const WALK_IN_DISPLAY_NAME = 'Público en General';
 let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
@@ -166,7 +167,7 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         const dailyShift = shift
             ? await this.findDailyShiftById(shift.id, tenantId)
             : null;
-        const unclosedShiftAlert = (0, unclosed_shift_alert_1.buildUnclosedShiftAlert)(shift);
+        const unclosedShiftAlert = (await this.isDirectSale(tenantId)) ? null : (0, unclosed_shift_alert_1.buildUnclosedShiftAlert)(shift);
         const usdRate = await this.exchangeRateService.getDailyRate(tenantId);
         return {
             daily_shift: dailyShift,
@@ -196,6 +197,22 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             return { shift: null, queued: true };
         }
         return { shift, queued: false };
+    }
+    async isDirectSale(tenantId) {
+        return (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), tenantId, tenant_submodule_util_1.POS_DIRECT_SALE_SUBMODULE);
+    }
+    async autoOpenDirectSaleShift(tenantId, terminalUserId, billingBranchId) {
+        const saved = await this.dailyShiftRepo.save(this.dailyShiftRepo.create({
+            tenant_id: tenantId,
+            terminal_user_id: terminalUserId,
+            billing_branch_id: billingBranchId,
+            shift_date: (0, unclosed_shift_alert_1.getTodayDateString)(),
+            opening_cash_mxn: 0,
+            opening_cash_usd: 0,
+            status: pos_daily_shift_status_enum_1.PosDailyShiftStatus.OPEN,
+            notes: 'Abierto automáticamente (venta directa)',
+        }));
+        return (await this.getBranchOpenDailyShift(tenantId, billingBranchId)) ?? saved;
     }
     async getBranchOpenDailyShift(tenantId, billingBranchId) {
         return this.dailyShiftRepo
@@ -400,6 +417,10 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
         else {
             const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
             shift = await this.getBranchOpenDailyShift(tenantId, branchId);
+            if (await this.isDirectSale(tenantId)) {
+                shift = shift ?? (await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId));
+                return { shift, terminalUser, queued: false };
+            }
         }
         if (!shift) {
             if (!(0, pos_user_type_enum_1.canPosCollect)(terminalUser.pos_user_type)) {
@@ -721,8 +742,32 @@ let PosShiftsService = PosShiftsService_1 = class PosShiftsService {
             summary: this.buildCollectedSalesSummary(collections),
         };
     }
-    async collectSale(tenantId, cobranzaUserId, salesOrderId, dto) {
-        const cobranzaUser = await this.requireCobranzaTerminal(tenantId, cobranzaUserId);
+    async directCollectSale(tenantId, userId, salesOrderId, billingBranchId) {
+        const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.salesOrderRepo.query(sql, params), tenantId, tenant_submodule_util_1.POS_DIRECT_SALE_SUBMODULE);
+        if (!enabled) {
+            throw new common_1.ForbiddenException('La venta directa no está activada para esta organización');
+        }
+        const terminalUser = await this.requireVentasTerminal(tenantId, userId);
+        const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+        if (!(await this.getBranchOpenDailyShift(tenantId, branchId))) {
+            await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId);
+        }
+        const amountPending = await this.salesOrderService.getAmountPending(salesOrderId, tenantId);
+        if (amountPending <= 0) {
+            throw new common_1.BadRequestException('La orden ya no tiene saldo pendiente');
+        }
+        const amount = Math.round(amountPending * 100) / 100;
+        return this.collectSale(tenantId, userId, salesOrderId, {
+            billing_branch_id: branchId,
+            payment_method: pos_sale_payment_method_enum_1.PosSalePaymentMethod.CASH,
+            amount_cash_mxn: amount,
+            received_cash_mxn: amount,
+        }, { directSale: true });
+    }
+    async collectSale(tenantId, cobranzaUserId, salesOrderId, dto, options = {}) {
+        const cobranzaUser = options.directSale
+            ? await this.requireVentasTerminal(tenantId, cobranzaUserId)
+            : await this.requireCobranzaTerminal(tenantId, cobranzaUserId);
         const collector = await this.resolveCajaOperator(tenantId, cobranzaUser, dto.collected_by_user_id);
         const collectorId = collector.id;
         const order = await this.salesOrderRepo.findOne({

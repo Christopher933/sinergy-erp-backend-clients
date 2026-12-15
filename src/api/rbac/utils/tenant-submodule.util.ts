@@ -36,6 +36,8 @@ export const SPECIAL_ORDERS_SUBMODULE = 'special_orders';
 export const PRODUCT_SIZES_SUBMODULE = 'product_sizes';
 /** Vender sin inventario (hijo de Punto de venta): las ventas no revisan ni descuentan existencias. */
 export const POS_NO_INVENTORY_SUBMODULE = 'pos_no_inventory';
+/** Venta directa (hijo de Punto de venta): Registrar venta la marca pagada en efectivo e imprime, sin caja. */
+export const POS_DIRECT_SALE_SUBMODULE = 'pos_direct_sale';
 /** Anticipos (hijo de Cotizaciones): factura de anticipo, cobro y aplicación. */
 export const ADVANCE_PAYMENTS_SUBMODULE = 'advance_payments';
 

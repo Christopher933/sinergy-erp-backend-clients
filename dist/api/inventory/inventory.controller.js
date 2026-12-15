@@ -114,6 +114,9 @@ let InventoryController = class InventoryController {
     async getPosBranchStock(search, req) {
         return this.inventoryService.getPosBranchStock(req.user.tenant_id, search ?? '');
     }
+    getPosCategories(req) {
+        return this.inventoryService.getPosCategories(req.user.tenant_id);
+    }
     async getPosTerminalInventorySummary(filters, req) {
         const tenantId = req.user.tenant_id;
         return this.inventoryService.getPosTerminalInventorySummary(tenantId, req.user.id, filters);
@@ -367,6 +370,15 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], InventoryController.prototype, "getPosBranchStock", null);
+__decorate([
+    (0, common_1.Get)('pos/categories'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'inventory', action: 'read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Categorías para los botones del POS (activas y con productos activos)' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], InventoryController.prototype, "getPosCategories", null);
 __decorate([
     (0, common_1.Get)('pos/summary'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'inventory', action: 'read' }),

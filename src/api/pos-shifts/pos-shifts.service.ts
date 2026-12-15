@@ -116,6 +116,7 @@ import {
 import { SendQuotationToCajaDto } from './dto/send-quotation-to-caja.dto';
 import { QueryPosFolioQuotationsDto } from './dto/query-pos-folio-quotations.dto';
 import { UpdatePosCustomerDto } from './dto/update-pos-customer.dto';
+import { isSubmoduleEnabled, POS_DIRECT_SALE_SUBMODULE } from '../rbac/utils/tenant-submodule.util';
 
 const WALK_IN_FISCAL_NAME = 'VENTA DE MOSTRADOR';
 const WALK_IN_DISPLAY_NAME = 'Público en General';
@@ -272,7 +273,8 @@ export class PosShiftsService {
     const dailyShift = shift
       ? await this.findDailyShiftById(shift.id, tenantId)
       : null;
-    const unclosedShiftAlert = buildUnclosedShiftAlert(shift);
+    // Venta directa: los cortes se manejan solos; nunca se pide cerrar el anterior.
+    const unclosedShiftAlert = (await this.isDirectSale(tenantId)) ? null : buildUnclosedShiftAlert(shift);
     const usdRate = await this.exchangeRateService.getDailyRate(tenantId);
 
     return {
@@ -320,6 +322,32 @@ export class PosShiftsService {
       return { shift: null, queued: true };
     }
     return { shift, queued: false };
+  }
+
+  /** Submódulo Venta directa (pos_direct_sale) prendido para la organización. */
+  async isDirectSale(tenantId: string): Promise<boolean> {
+    return isSubmoduleEnabled(
+      (sql, params) => this.salesOrderRepo.query(sql, params),
+      tenantId,
+      POS_DIRECT_SALE_SUBMODULE,
+    );
+  }
+
+  /** Venta directa: abre el corte de la sucursal sin pedir nada (fondo en 0). */
+  private async autoOpenDirectSaleShift(tenantId: string, terminalUserId: string, billingBranchId: string) {
+    const saved = await this.dailyShiftRepo.save(
+      this.dailyShiftRepo.create({
+        tenant_id: tenantId,
+        terminal_user_id: terminalUserId,
+        billing_branch_id: billingBranchId,
+        shift_date: getTodayDateString(),
+        opening_cash_mxn: 0,
+        opening_cash_usd: 0,
+        status: PosDailyShiftStatus.OPEN,
+        notes: 'Abierto automáticamente (venta directa)',
+      }),
+    );
+    return (await this.getBranchOpenDailyShift(tenantId, billingBranchId)) ?? saved;
   }
 
   async getBranchOpenDailyShift(tenantId: string, billingBranchId: string) {
@@ -611,6 +639,12 @@ export class PosShiftsService {
     else {
       const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
       shift = await this.getBranchOpenDailyShift(tenantId, branchId);
+      // Venta directa: no hay cortes que abrir ni cerrar. Se usa el abierto (aunque sea de otro día)
+      // o se abre uno solo; la venta nunca queda en cola.
+      if (await this.isDirectSale(tenantId)) {
+        shift = shift ?? (await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId));
+        return { shift, terminalUser, queued: false };
+      }
     }
     if (!shift) {
       if (!canPosCollect(terminalUser.pos_user_type)) {
@@ -995,13 +1029,59 @@ export class PosShiftsService {
     };
   }
 
+  /**
+   * Venta directa (submódulo pos_direct_sale): la terminal de ventas marca la venta como pagada
+   * en efectivo por el saldo completo, sin pasar por caja. Usa el mismo cobro que caja, así el
+   * corte, el ticket y los reportes no cambian.
+   */
+  async directCollectSale(
+    tenantId: string,
+    userId: string,
+    salesOrderId: string,
+    billingBranchId?: string,
+  ) {
+    const enabled = await isSubmoduleEnabled(
+      (sql, params) => this.salesOrderRepo.query(sql, params),
+      tenantId,
+      POS_DIRECT_SALE_SUBMODULE,
+    );
+    if (!enabled) {
+      throw new ForbiddenException('La venta directa no está activada para esta organización');
+    }
+    const terminalUser = await this.requireVentasTerminal(tenantId, userId);
+    const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+    if (!(await this.getBranchOpenDailyShift(tenantId, branchId))) {
+      await this.autoOpenDirectSaleShift(tenantId, terminalUser.id, branchId);
+    }
+    const amountPending = await this.salesOrderService.getAmountPending(salesOrderId, tenantId);
+    if (amountPending <= 0) {
+      throw new BadRequestException('La orden ya no tiene saldo pendiente');
+    }
+    const amount = Math.round(amountPending * 100) / 100;
+    return this.collectSale(
+      tenantId,
+      userId,
+      salesOrderId,
+      {
+        billing_branch_id: branchId,
+        payment_method: PosSalePaymentMethod.CASH,
+        amount_cash_mxn: amount,
+        received_cash_mxn: amount,
+      } as CollectPosSaleDto,
+      { directSale: true },
+    );
+  }
+
   async collectSale(
     tenantId: string,
     cobranzaUserId: string,
     salesOrderId: string,
     dto: CollectPosSaleDto,
+    options: { directSale?: boolean } = {},
   ) {
-    const cobranzaUser = await this.requireCobranzaTerminal(tenantId, cobranzaUserId);
+    const cobranzaUser = options.directSale
+      ? await this.requireVentasTerminal(tenantId, cobranzaUserId)
+      : await this.requireCobranzaTerminal(tenantId, cobranzaUserId);
     const collector = await this.resolveCajaOperator(
       tenantId,
       cobranzaUser,

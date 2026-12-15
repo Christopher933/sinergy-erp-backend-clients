@@ -61,6 +61,13 @@ export declare class InventoryService {
     private mapLocationFields;
     private assertLocationHierarchy;
     getPosTerminalInventorySummary(tenantId: string, terminalUserId: string, filters: InventorySummaryFilterDto): Promise<PosSessionInventorySummaryResponseDto>;
+    getPosCategories(tenantId: string): Promise<{
+        data: {
+            id: string;
+            name: string;
+            products: number;
+        }[];
+    }>;
     getPosBranchStock(tenantId: string, search: string): Promise<PosBranchStockResponseDto>;
     private resolvePosInventoryBranchId;
     getBranchInventorySummary(tenantId: string, billingBranchId: string, filters: InventorySummaryFilterDto, options?: {

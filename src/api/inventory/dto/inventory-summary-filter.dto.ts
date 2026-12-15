@@ -41,6 +41,11 @@ export class InventorySummaryFilterDto {
   @IsUUID()
   product_id?: string;
 
+  @ApiProperty({ description: 'Categoría del producto (botones de categoría del POS)', required: false })
+  @IsOptional()
+  @IsUUID()
+  category_id?: string;
+
   @ApiProperty({ description: 'Show only products with available stock > 0', required: false, default: false })
   @IsOptional()
   @Type(() => Boolean)

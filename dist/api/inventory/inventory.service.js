@@ -349,6 +349,15 @@ let InventoryService = InventoryService_1 = class InventoryService {
             pageMax: 40,
         });
     }
+    async getPosCategories(tenantId) {
+        const rows = await this.productRepo.query(`SELECT c.id, c.name, COUNT(p.id) AS products
+         FROM categories c
+         JOIN products p ON p.category_id = c.id AND p.tenant_id = c.tenant_id AND p.is_active = 1
+        WHERE c.tenant_id = ? AND c.status = 'active'
+        GROUP BY c.id, c.name, c.display_order
+        ORDER BY c.display_order ASC, c.name ASC`, [tenantId]);
+        return { data: rows.map((row) => ({ id: row.id, name: row.name, products: Number(row.products) })) };
+    }
     async getPosBranchStock(tenantId, search) {
         const term = (search ?? '').trim().slice(0, 80);
         if ((0, product_search_rank_util_1.parseProductSearchTokens)(term).length === 0) {
@@ -614,6 +623,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
         (0, product_search_rank_util_1.applyProductSearchFilter)(qb, filters.search);
         if (filters.product_id) {
             qb.andWhere('product.id = :product_id', { product_id: filters.product_id });
+        }
+        if (filters.category_id) {
+            qb.andWhere('product.category_id = :category_id', { category_id: filters.category_id });
         }
         const ranked = (0, product_search_rank_util_1.applyProductSearchOrder)(qb, filters.search, false);
         if (!ranked) {

@@ -311,6 +311,8 @@ export declare class PosShiftsService {
         shift: PosDailyShift | null;
         queued: boolean;
     }>;
+    isDirectSale(tenantId: string): Promise<boolean>;
+    private autoOpenDirectSaleShift;
     getBranchOpenDailyShift(tenantId: string, billingBranchId: string): Promise<PosDailyShift | null>;
     private buildOpenShiftConflictMessage;
     openDailyShift(tenantId: string, terminalUserId: string, dto: OpenDailyShiftDto): Promise<{
@@ -993,11 +995,11 @@ export declare class PosShiftsService {
         }[];
     }>;
     resolvePosSaleContext(tenantId: string, terminalUserId: string, sellerUserId: string, dailyShiftId?: string, billingBranchId?: string): Promise<{
-        shift: null;
+        shift: PosDailyShift;
         terminalUser: User;
         queued: boolean;
     } | {
-        shift: PosDailyShift;
+        shift: null;
         terminalUser: User;
         queued: boolean;
     }>;
@@ -1337,7 +1339,96 @@ export declare class PosShiftsService {
             credit_mxn: number;
         };
     }>;
-    collectSale(tenantId: string, cobranzaUserId: string, salesOrderId: string, dto: CollectPosSaleDto): Promise<{
+    directCollectSale(tenantId: string, userId: string, salesOrderId: string, billingBranchId?: string): Promise<{
+        message: string;
+        collection: {
+            id: string;
+            sales_order_id: string;
+            pos_daily_shift_id: string;
+            customer_id: number;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                company_name: string;
+                fiscal_razon_social: string;
+                display_name: string | null;
+                is_walk_in: boolean;
+            } | null;
+            payment_method: PosSalePaymentMethod;
+            order_total_mxn: number;
+            amount_cash_mxn: number;
+            amount_cash_usd: number;
+            usd_exchange_rate: number | null;
+            amount_transfer_mxn: number;
+            transfer_reference: string | null;
+            transfer_payments: PosTransferPayment[];
+            transfer_payer_name: string | null;
+            transfer_payer_business_name: string | null;
+            amount_card_mxn: number;
+            amount_credit_mxn: number;
+            amount_check_mxn: number;
+            amount_check_usd: number;
+            check_reference: string | null;
+            check_payer_name: string | null;
+            check_payer_phone: string | null;
+            card_reference: string | null;
+            card_kind: "credit" | "debit" | null;
+            card_payer_name: string | null;
+            card_payer_phone: string | null;
+            card_payments: PosCardPayment[];
+            received_cash_mxn: number;
+            received_cash_usd: number;
+            change_cash_mxn: number;
+            change_cash_usd: number;
+            collected_by_user_id: string;
+            collected_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            notes: string | null;
+            collected_at: Date;
+            created_at: Date;
+        };
+        receipt: PosReceiptResult | null;
+        receipt_error: string | null;
+        invoice: {
+            requested: boolean;
+            fiscal_ready: boolean;
+            fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+            stamp_path: string | null;
+        };
+        sales_order: {
+            id: string;
+            folio: string;
+            payment_status: string;
+            is_credit: boolean;
+            invoice_requested: boolean;
+            collected_by_user_id: string;
+            customer_id: number;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                company_name: string;
+                fiscal_razon_social: string;
+                display_name: string | null;
+                is_walk_in: boolean;
+            } | null;
+            pos_daily_shift_id: string;
+            total: number;
+            currency: "USD" | "MXN";
+            exchange_rate: number | null;
+            amount_collected: number;
+            amount_on_credit: number;
+        };
+    }>;
+    collectSale(tenantId: string, cobranzaUserId: string, salesOrderId: string, dto: CollectPosSaleDto, options?: {
+        directSale?: boolean;
+    }): Promise<{
         message: string;
         collection: {
             id: string;

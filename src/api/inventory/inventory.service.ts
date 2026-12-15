@@ -474,6 +474,20 @@ export class InventoryService {
     });
   }
 
+  /** Categorías activas con productos activos, en orden (botones de categoría del POS). */
+  async getPosCategories(tenantId: string): Promise<{ data: { id: string; name: string; products: number }[] }> {
+    const rows: { id: string; name: string; products: string }[] = await this.productRepo.query(
+      `SELECT c.id, c.name, COUNT(p.id) AS products
+         FROM categories c
+         JOIN products p ON p.category_id = c.id AND p.tenant_id = c.tenant_id AND p.is_active = 1
+        WHERE c.tenant_id = ? AND c.status = 'active'
+        GROUP BY c.id, c.name, c.display_order
+        ORDER BY c.display_order ASC, c.name ASC`,
+      [tenantId],
+    );
+    return { data: rows.map((row) => ({ id: row.id, name: row.name, products: Number(row.products) })) };
+  }
+
   /** Existencias por sucursal para el POS. Solo cantidades, sin costos. */
   async getPosBranchStock(tenantId: string, search: string): Promise<PosBranchStockResponseDto> {
     const term = (search ?? '').trim().slice(0, 80);
@@ -845,6 +859,10 @@ export class InventoryService {
 
     if (filters.product_id) {
       qb.andWhere('product.id = :product_id', { product_id: filters.product_id });
+    }
+
+    if (filters.category_id) {
+      qb.andWhere('product.category_id = :category_id', { category_id: filters.category_id });
     }
 
     const ranked = applyProductSearchOrder(qb, filters.search, false);

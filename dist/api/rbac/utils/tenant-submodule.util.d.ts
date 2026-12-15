@@ -4,6 +4,7 @@ export declare function isSubmoduleEnabled(query: QueryFn, tenantId: string, cod
 export declare const SPECIAL_ORDERS_SUBMODULE = "special_orders";
 export declare const PRODUCT_SIZES_SUBMODULE = "product_sizes";
 export declare const POS_NO_INVENTORY_SUBMODULE = "pos_no_inventory";
+export declare const POS_DIRECT_SALE_SUBMODULE = "pos_direct_sale";
 export declare const ADVANCE_PAYMENTS_SUBMODULE = "advance_payments";
 export declare function isAdvanceInvoicingEnabled(query: QueryFn, fiscal: {
     tenant_id?: string | null;

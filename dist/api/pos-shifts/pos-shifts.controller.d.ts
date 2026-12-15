@@ -1496,6 +1496,95 @@ export declare class PosShiftsController {
             amount_on_credit: number;
         };
     }>;
+    directCollectSale(salesOrderId: string, body: {
+        billing_branch_id?: string;
+    }, req: any): Promise<{
+        message: string;
+        collection: {
+            id: string;
+            sales_order_id: string;
+            pos_daily_shift_id: string;
+            customer_id: number;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                company_name: string;
+                fiscal_razon_social: string;
+                display_name: string | null;
+                is_walk_in: boolean;
+            } | null;
+            payment_method: import("../../entities/pos/pos-sale-payment-method.enum").PosSalePaymentMethod;
+            order_total_mxn: number;
+            amount_cash_mxn: number;
+            amount_cash_usd: number;
+            usd_exchange_rate: number | null;
+            amount_transfer_mxn: number;
+            transfer_reference: string | null;
+            transfer_payments: import("./utils/pos-transfer-payments.util").PosTransferPayment[];
+            transfer_payer_name: string | null;
+            transfer_payer_business_name: string | null;
+            amount_card_mxn: number;
+            amount_credit_mxn: number;
+            amount_check_mxn: number;
+            amount_check_usd: number;
+            check_reference: string | null;
+            check_payer_name: string | null;
+            check_payer_phone: string | null;
+            card_reference: string | null;
+            card_kind: "credit" | "debit" | null;
+            card_payer_name: string | null;
+            card_payer_phone: string | null;
+            card_payments: import("./utils/pos-card-payments.util").PosCardPayment[];
+            received_cash_mxn: number;
+            received_cash_usd: number;
+            change_cash_mxn: number;
+            change_cash_usd: number;
+            collected_by_user_id: string;
+            collected_by_user: {
+                id: string;
+                first_name: string;
+                last_name: string;
+                pos_user_code: number | null;
+                pos_user_type: import("../../entities/users/pos-user-type.enum").PosUserType | null;
+            } | null;
+            notes: string | null;
+            collected_at: Date;
+            created_at: Date;
+        };
+        receipt: import("../sales-orders/services/sales-order-pos-receipt.service").PosReceiptResult | null;
+        receipt_error: string | null;
+        invoice: {
+            requested: boolean;
+            fiscal_ready: boolean;
+            fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+            stamp_path: string | null;
+        };
+        sales_order: {
+            id: string;
+            folio: string;
+            payment_status: string;
+            is_credit: boolean;
+            invoice_requested: boolean;
+            collected_by_user_id: string;
+            customer_id: number;
+            customer: {
+                id: number;
+                name: string;
+                lastname: string;
+                company_name: string;
+                fiscal_razon_social: string;
+                display_name: string | null;
+                is_walk_in: boolean;
+            } | null;
+            pos_daily_shift_id: string;
+            total: number;
+            currency: "USD" | "MXN";
+            exchange_rate: number | null;
+            amount_collected: number;
+            amount_on_credit: number;
+        };
+    }>;
     registerAbono(salesOrderId: string, dto: RegisterPosAbonoDto, req: any): Promise<{
         folio: string;
         abono_id: string;

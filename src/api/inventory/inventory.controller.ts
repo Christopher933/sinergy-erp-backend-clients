@@ -336,6 +336,13 @@ export class InventoryController {
     return this.inventoryService.getPosBranchStock(req.user.tenant_id, search ?? '');
   }
 
+  @Get('pos/categories')
+  @RequirePermissions({ entityType: 'inventory', action: 'read' })
+  @ApiOperation({ summary: 'Categorías para los botones del POS (activas y con productos activos)' })
+  getPosCategories(@Req() req: any) {
+    return this.inventoryService.getPosCategories(req.user.tenant_id);
+  }
+
   @Get('pos/summary')
   @RequirePermissions({ entityType: 'inventory', action: 'read' })
   @ApiOperation({

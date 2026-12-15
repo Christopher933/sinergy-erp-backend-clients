@@ -4,6 +4,7 @@ export declare class InventorySummaryFilterDto {
     billing_branch_id?: string;
     warehouse_id?: string;
     product_id?: string;
+    category_id?: string;
     only_available?: boolean;
     page?: number;
     limit?: number;

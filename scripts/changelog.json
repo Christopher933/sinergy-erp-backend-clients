@@ -6484,6 +6484,46 @@
       "version": "0.0.375",
       "shippedAt": "2026-12-15T15:22:33-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261215-152526",
+      "at": "2026-12-15T15:25:26-08:00",
+      "scope": "frontend",
+      "message": "POS en tableta: el menú de sucursal y vendedor se ve ordenado (etiqueta arriba, valor abajo, botón Cambiar) y vuelve a mostrar la terminal.",
+      "status": "shipped",
+      "version": "0.0.376",
+      "shippedAt": "2026-12-15T15:48:02-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-152618",
+      "at": "2026-12-15T15:26:18-08:00",
+      "scope": "frontend",
+      "message": "POS en tableta: se quitó el botón + de las tarjetas; se agrega el producto tocando la tarjeta.",
+      "status": "shipped",
+      "version": "0.0.376",
+      "shippedAt": "2026-12-15T15:48:02-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-153616",
+      "at": "2026-12-15T15:36:16-08:00",
+      "scope": "both",
+      "message": "Venta directa sin caja (configurable por organización): Registrar venta la cobra en efectivo e imprime el ticket; sin cortes ni caja. También se puede configurar si el POS abre en cuadrícula o en lista. Activado para La Góndola de la Veneci",
+      "status": "shipped",
+      "version": "0.0.376",
+      "shippedAt": "2026-12-15T15:48:02-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-154035",
+      "at": "2026-12-15T15:40:35-08:00",
+      "scope": "both",
+      "message": "POS: botones de categoría arriba de los productos (configurable por organización), el texto ya no se selecciona y en el carrito se puede deslizar a la izquierda para quitar un producto. La Góndola ya tiene sus bebidas por categoría y se qui",
+      "status": "shipped",
+      "version": "0.0.376",
+      "shippedAt": "2026-12-15T15:48:02-08:00",
+      "module": "pos"
     }
   ]
 }

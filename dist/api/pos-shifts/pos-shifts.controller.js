@@ -108,6 +108,9 @@ let PosShiftsController = class PosShiftsController {
     async collectSale(salesOrderId, dto, req) {
         return this.posShiftsService.collectSale(req.user.tenant_id, req.user.id, salesOrderId, dto);
     }
+    async directCollectSale(salesOrderId, body, req) {
+        return this.posShiftsService.directCollectSale(req.user.tenant_id, req.user.id, salesOrderId, typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined);
+    }
     async registerAbono(salesOrderId, dto, req) {
         return this.posShiftsService.registerAbono(req.user.tenant_id, req.user.id, salesOrderId, dto);
     }
@@ -356,6 +359,20 @@ __decorate([
     __metadata("design:paramtypes", [String, collect_pos_sale_dto_1.CollectPosSaleDto, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "collectSale", null);
+__decorate([
+    (0, common_1.Post)('sales/:salesOrderId/direct-collect'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Venta directa: marcar pagada en efectivo',
+        description: 'Solo con el submódulo pos_direct_sale. La terminal de ventas cobra en efectivo el saldo completo, sin caja.',
+    }),
+    __param(0, (0, common_1.Param)('salesOrderId')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "directCollectSale", null);
 __decorate([
     (0, common_1.Post)('sales/:salesOrderId/abono'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'PosShift', action: 'Update' }, { entityType: 'pos', action: 'Update' }),

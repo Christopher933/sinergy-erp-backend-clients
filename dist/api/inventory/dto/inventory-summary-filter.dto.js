@@ -19,6 +19,7 @@ class InventorySummaryFilterDto {
     billing_branch_id;
     warehouse_id;
     product_id;
+    category_id;
     only_available = false;
     page = 1;
     limit = 20;
@@ -68,6 +69,12 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], InventorySummaryFilterDto.prototype, "product_id", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Categoría del producto (botones de categoría del POS)', required: false }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], InventorySummaryFilterDto.prototype, "category_id", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ description: 'Show only products with available stock > 0', required: false, default: false }),
     (0, class_validator_1.IsOptional)(),
