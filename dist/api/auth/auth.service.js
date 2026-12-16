@@ -191,6 +191,7 @@ let AuthService = AuthService_1 = class AuthService {
             permissions_version: user.permissions_version,
             hasAdminRole: userRoles.some(role => role.name === 'Admin'),
             is_crm_admin: Boolean(user.is_crm_admin),
+            is_employee: Boolean(user.is_employee),
             permissionCount: userPermissions.length,
             iat: Math.floor(Date.now() / 1000),
         };

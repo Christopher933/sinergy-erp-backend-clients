@@ -2,6 +2,7 @@
 
 ## Historial
 
+- 2026-12-16: Rol **Empleado** (solo `EmployeePortal`: ViewMenu, Read, Update, RequestLeave) para que cada empleado vea únicamente lo suyo; creado en Divino. El token de sesión ahora incluye `is_employee` y un usuario cuyo único módulo es el portal entra directo a `/employee-portal` (antes salía "Tu cuenta no tiene módulos asignados").
 - 2026-10-29: Horario laboral semanal en `GET /me` (`work_schedule`) y `PUT /me/work-schedule`.
 - 2026-10-27: El empleado solicita horas extras en `GET/POST /me/overtime-requests` y puede corregir una pendiente con `PUT /me/overtime-requests/:requestId`.
 - 2026-10-26: Comprobantes de incapacidad médica en `POST/DELETE /me/leave-requests/:requestId/documents`. El perfil incluye `sick_leave`.

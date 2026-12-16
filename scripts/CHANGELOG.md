@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.387 · 16 dic
+
+- Empleados · Empleados con solo el rol Empleado ya entran directo a su portal (antes salía 'Tu cuenta no tiene módulos asignados').
+
 #### Versión 0.0.386 · 15 dic
 
 - Logística · Configuración › Inteligencia artificial: cada empresa pone su proveedor y llave de IA. En Agregar chofer, la IA llena nombre y licencia desde la foto.

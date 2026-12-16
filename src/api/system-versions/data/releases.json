@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.318:0.0.318-1796796079767",
-    "version": "0.0.318",
-    "buildId": "0.0.318-1796796079767",
-    "channel": "frontend",
-    "title": "Versión 0.0.318",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Sobre pedido ahora es un interruptor compacto debajo de Categoría y Subcategoría.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-09T06:01:19.767Z"
-  },
-  {
-    "releaseKey": "backend:0.0.287:0.0.287-backend-1796796115481",
-    "version": "0.0.287",
-    "buildId": "0.0.287-backend-1796796115481",
-    "channel": "backend",
-    "title": "Versión 0.0.287",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-09T06:01:55.481Z"
-  },
-  {
     "releaseKey": "frontend:0.0.319:0.0.319-1796798264002",
     "version": "0.0.319",
     "buildId": "0.0.319-1796798264002",
@@ -3380,5 +3350,39 @@
       }
     ],
     "releasedAt": "2026-12-16T02:07:49.759Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.421:0.0.421-1797453756192",
+    "version": "0.0.421",
+    "buildId": "0.0.421-1797453756192",
+    "channel": "frontend",
+    "title": "Versión 0.0.421",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Empleados con solo el rol Empleado ya entran directo a su portal (antes salía 'Tu cuenta no tiene módulos asignados').",
+        "module": "employees",
+        "moduleLabel": "Empleados"
+      }
+    ],
+    "releasedAt": "2026-12-16T20:42:36.192Z"
+  },
+  {
+    "releaseKey": "backend:0.0.387:0.0.387-backend-1797453790389",
+    "version": "0.0.387",
+    "buildId": "0.0.387-backend-1797453790389",
+    "channel": "backend",
+    "title": "Versión 0.0.387",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en empleados"
+      }
+    ],
+    "releasedAt": "2026-12-16T20:43:10.389Z"
   }
 ]

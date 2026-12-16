@@ -175,6 +175,8 @@ export class AuthService {
             permissions_version: user.permissions_version,
             hasAdminRole: userRoles.some(role => role.name === 'Admin'),
             is_crm_admin: Boolean(user.is_crm_admin),
+            // El frontend lee la sesión del token: sin esto un empleado sin módulos no llega a su portal
+            is_employee: Boolean(user.is_employee),
             permissionCount: userPermissions.length,
             iat: Math.floor(Date.now() / 1000),
         };

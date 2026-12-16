@@ -6644,6 +6644,16 @@
       "version": "0.0.386",
       "shippedAt": "2026-12-15T18:08:11-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261216-124225",
+      "at": "2026-12-16T12:42:25-08:00",
+      "scope": "both",
+      "message": "Empleados con solo el rol Empleado ya entran directo a su portal (antes salía 'Tu cuenta no tiene módulos asignados').",
+      "status": "shipped",
+      "version": "0.0.387",
+      "shippedAt": "2026-12-16T12:43:31-08:00",
+      "module": "employees"
     }
   ]
 }
