@@ -3,60 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.327:0.0.327-1796804872791",
-        "version": "0.0.327",
-        "buildId": "0.0.327-1796804872791",
-        "channel": "frontend",
-        "title": "Versión 0.0.327",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Menú: Almacén agrupa Existencias, Mermas y Mesa de Control; Planificador pasa a Logística.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Logística: Retorno de unidad ya va pegada arriba como Viajes.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Menú: en Almacén la opción se llama Inventario y se agrega Transferencias.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Menú: título Pólux más chico y botón de fijar más limpio.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            },
-            {
-                "scope": "frontend",
-                "message": "Menú: Logística muestra solo Viajes, Planificador y Retorno de unidad; el resto va en sus pestañas.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-09T08:27:52.791Z"
-    },
-    {
-        "releaseKey": "backend:0.0.296:0.0.296-backend-1796804908540",
-        "version": "0.0.296",
-        "buildId": "0.0.296-backend-1796804908540",
-        "channel": "backend",
-        "title": "Versión 0.0.296",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-09T08:28:28.540Z"
-    },
-    {
         "releaseKey": "frontend:0.0.328:0.0.328-1796839235197",
         "version": "0.0.328",
         "buildId": "0.0.328-1796839235197",
@@ -3317,6 +3263,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T22:45:06.597Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.430:0.0.430-1797461414239",
+        "version": "0.0.430",
+        "buildId": "0.0.430-1797461414239",
+        "channel": "frontend",
+        "title": "Versión 0.0.430",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Crear orden con IA: nota en cada renglón (pasa al alta) y unidad abreviada a la derecha de la cantidad. Alta de orden: Razón social a la derecha de Moneda.",
+                "module": "sales",
+                "moduleLabel": "Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T22:50:14.239Z"
+    },
+    {
+        "releaseKey": "backend:0.0.396:0.0.396-backend-1797461449023",
+        "version": "0.0.396",
+        "buildId": "0.0.396-backend-1797461449023",
+        "channel": "backend",
+        "title": "Versión 0.0.396",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-16T22:50:49.023Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -6744,6 +6744,16 @@
       "version": "0.0.395",
       "shippedAt": "2026-12-16T14:45:28-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-145012",
+      "at": "2026-12-16T14:50:12-08:00",
+      "scope": "frontend",
+      "message": "Crear orden con IA: nota en cada renglón (pasa al alta) y unidad abreviada a la derecha de la cantidad. Alta de orden: Razón social a la derecha de Moneda.",
+      "status": "shipped",
+      "version": "0.0.396",
+      "shippedAt": "2026-12-16T14:51:10-08:00",
+      "module": "sales"
     }
   ]
 }
