@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.384 · 15 dic
+
+- POS Ventas · Venta directa: la segunda copia del ticket se imprime con un toque al regresar de imprimir (cada una cortada); reimprimir desde Folios saca un solo ticket.
+
 #### Versión 0.0.383 · 15 dic
 
 - POS Ventas · Venta directa: cada uno de los 2 tickets sale cortado, y en Folios cada venta tiene botón para ver y reimprimir su ticket.

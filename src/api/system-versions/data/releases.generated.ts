@@ -9,106 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.315:0.0.315-1796793558989",
-    "version": "0.0.315",
-    "buildId": "0.0.315-1796793558989",
-    "channel": "frontend",
-    "title": "Versión 0.0.315",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "El SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cotizaciones, órdenes de venta y compras: notas por producto también en cotizaciones (pasan a la orden) y clonar abre el formulario con todo editable (cliente/proveedor, razón social, productos).",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Recepción de compras con merma por lote y motivo de faltante; pestaña Recepciones en la orden de compra; nuevo módulo Mermas con seguimiento al proveedor y reporte por producto.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Logística: portal del chofer (Mis entregas) con evidencia, módulo Retorno de unidad para aprobar entregas, regresar mercancía y liberar el camión; avance de entregas por ruta y por sucursal.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Sección Consumo estimado por producto (promedio semanal/mensual, frecuencia y próximo pedido) con permiso nuevo de reporte.",
-        "module": "customers",
-        "moduleLabel": "Clientes"
-      },
-      {
-        "scope": "frontend",
-        "message": "El campo Clave SAT se ve como input normal y muestra «clave: descripción»; al editarlo queda solo la clave para buscar.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-09T05:19:18.989Z"
-  },
-  {
-    "releaseKey": "backend:0.0.284:0.0.284-backend-1796793596596",
-    "version": "0.0.284",
-    "buildId": "0.0.284-backend-1796793596596",
-    "channel": "backend",
-    "title": "Versión 0.0.284",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "feat(contracts): corte mensual de cuotas HOA (GET tenant/contracts/hoa-monthly)"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en driver portal"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en unit returns"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en waste"
-      }
-    ],
-    "releasedAt": "2026-12-09T05:19:56.596Z"
-  },
-  {
     "releaseKey": "frontend:0.0.316:0.0.316-1796794792493",
     "version": "0.0.316",
     "buildId": "0.0.316-1796794792493",
@@ -3487,5 +3387,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T00:53:57.090Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.418:0.0.418-1797382771983",
+    "version": "0.0.418",
+    "buildId": "0.0.418-1797382771983",
+    "channel": "frontend",
+    "title": "Versión 0.0.418",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Venta directa: la segunda copia del ticket se imprime con un toque al regresar de imprimir (cada una cortada); reimprimir desde Folios saca un solo ticket.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T00:59:31.983Z"
+  },
+  {
+    "releaseKey": "backend:0.0.384:0.0.384-backend-1797382812264",
+    "version": "0.0.384",
+    "buildId": "0.0.384-backend-1797382812264",
+    "channel": "backend",
+    "title": "Versión 0.0.384",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T01:00:12.264Z"
   }
 ];

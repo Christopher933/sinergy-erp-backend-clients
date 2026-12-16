@@ -6614,6 +6614,16 @@
       "version": "0.0.383",
       "shippedAt": "2026-12-15T16:54:20-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-165842",
+      "at": "2026-12-15T16:58:42-08:00",
+      "scope": "frontend",
+      "message": "Venta directa: la segunda copia del ticket se imprime con un toque al regresar de imprimir (cada una cortada); reimprimir desde Folios saca un solo ticket.",
+      "status": "shipped",
+      "version": "0.0.384",
+      "shippedAt": "2026-12-15T17:00:37-08:00",
+      "module": "pos"
     }
   ]
 }
