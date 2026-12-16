@@ -6734,6 +6734,16 @@
       "version": "0.0.394",
       "shippedAt": "2026-12-16T14:31:37-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-144430",
+      "at": "2026-12-16T14:44:30-08:00",
+      "scope": "both",
+      "message": "Crear orden con IA: cliente y datos de la orden en una sola línea con controles del mismo tamaño, productos con nombre legible y su stock, y la fecha se pone sola si el pedido dice para cuándo.",
+      "status": "shipped",
+      "version": "0.0.395",
+      "shippedAt": "2026-12-16T14:45:28-08:00",
+      "module": "sales"
     }
   ]
 }

@@ -76,7 +76,7 @@ export declare class AiController {
     }>;
     readDriverLicense(file: Express.Multer.File, req: any): Promise<import("./utils/driver-license.util").DriverLicenseReading>;
     salesOrderTurn(dto: SalesOrderAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/sales-order-assistant.service").AssistantTurnResult>;
-    salesOrderProducts(search: string, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProduct[]>;
+    salesOrderProducts(search: string, branchId: string, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProduct[]>;
     salesOrderLearn(dto: SalesOrderAssistantLearnDto, req: any): Promise<{
         saved: number;
     }>;

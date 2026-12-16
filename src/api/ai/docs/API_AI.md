@@ -1,5 +1,10 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-16 — Asistente de órdenes: stock y fecha de entrega
+
+- Productos del asistente (renglón, opciones y `GET sales-order/products`) traen `stock` y `stock_uom`: suma de `available_quantity` de los lotes; con `billing_branch_id` solo en los almacenes de esa sucursal.
+- `turn` acepta `billing_branch_id` y responde `delivery_date` (AAAA-MM-DD o null) cuando el pedido dice para cuándo; la IA recibe la fecha de hoy (Tijuana).
+
 ## 2026-12-16 — Asistente de órdenes: PDF, Excel y cliente por nombre
 
 - `sales-order/turn` acepta además de fotos: **PDF** (bloque `document`, máx. 10 MB) y **Excel/CSV** (`xlsx`, `xls`, `xlsm`, `csv`, `ods`; máx. 5 MB; se convierte a CSV por hoja, hasta 60 000 caracteres). Máx. 6 archivos.

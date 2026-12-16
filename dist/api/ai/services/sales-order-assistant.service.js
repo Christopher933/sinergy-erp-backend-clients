@@ -94,10 +94,13 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             : await this.resolveCustomer(tenantId, extracted?.customer_hint ?? null);
         const customerId = customerResult.status === 'found' ? customerResult.selected?.id ?? null : null;
         const lines = await this.resolveLines(tenantId, customerId, rawLines, input.lines);
+        await this.attachStock(tenantId, input.billing_branch_id ?? null, lines.flatMap((line) => [line.product, ...line.options]).filter((p) => !!p));
+        const date = String(extracted?.delivery_date ?? '').trim();
         return {
             reply: String(extracted?.reply ?? '').trim() || 'Listo, revisa la tabla.',
             customer: customerResult,
             lines,
+            delivery_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
         };
     }
     async learn(tenantId, customerId, items) {
@@ -120,16 +123,35 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
         }
         return { saved };
     }
-    async searchProducts(tenantId, search) {
+    async searchProducts(tenantId, search, branchId = null) {
         const term = String(search ?? '').trim();
         if (term.length < 2)
             return [];
         const rows = await this.findProductRows(tenantId, term, 60);
-        return rows
+        const products = rows
             .map((row) => ({ row, score: (0, order_match_util_1.matchScore)(term, row) }))
             .sort((a, b) => b.score - a.score || a.row.name.localeCompare(b.row.name, 'es'))
             .slice(0, 20)
             .map(({ row, score }) => ({ id: row.id, name: row.name, sku: row.sku, score }));
+        await this.attachStock(tenantId, branchId, products);
+        return products;
+    }
+    async attachStock(tenantId, branchId, products) {
+        const ids = Array.from(new Set(products.map((p) => p.id)));
+        if (!ids.length)
+            return;
+        const rows = await this.dataSource.query(`SELECT b.product_id, COALESCE(SUM(b.available_quantity), 0) AS qty, MAX(u.name) AS uom
+       FROM inv_s_batches b
+       JOIN warehouses w ON w.id = b.warehouse_id
+       LEFT JOIN uom_catalog u ON u.id = b.uom_id
+       WHERE b.tenant_id = ? AND b.product_id IN (?) ${branchId ? 'AND w.billing_branch_id = ?' : ''}
+       GROUP BY b.product_id`, branchId ? [tenantId, ids, branchId] : [tenantId, ids]);
+        const byId = new Map(rows.map((row) => [row.product_id, row]));
+        for (const product of products) {
+            const row = byId.get(product.id);
+            product.stock = row ? Math.max(0, Number(row.qty) || 0) : 0;
+            product.stock_uom = row?.uom ?? null;
+        }
     }
     async loadCustomer(tenantId, customerId) {
         const rows = await this.dataSource.query(`SELECT id, name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ? AND id = ? LIMIT 1`, [tenantId, customerId]);
@@ -346,7 +368,16 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             quantity: line.quantity,
             unit: line.unit,
         }));
+        const today = new Intl.DateTimeFormat('es-MX', {
+            timeZone: 'America/Tijuana',
+            weekday: 'long',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        }).format(new Date());
+        const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Tijuana' }).format(new Date());
         return [
+            `Hoy es ${today} (${todayIso}).`,
             customer ? `Cliente ya elegido: ${customer.name}` : 'Cliente: aún no elegido.',
             history ? `Conversación hasta ahora:\n${history}` : '',
             `Pedido actual (renglones): ${JSON.stringify(draft)}`,

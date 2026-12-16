@@ -57,10 +57,11 @@ let AiController = class AiController {
             history: parseJsonArray(dto.history),
             lines: parseJsonArray(dto.lines),
             customer_id: dto.customer_id?.trim() || null,
+            billing_branch_id: dto.billing_branch_id?.trim() || null,
         }, files ?? []);
     }
-    salesOrderProducts(search, req) {
-        return this.orderAssistant.searchProducts(this.tenantId(req), search);
+    salesOrderProducts(search, branchId, req) {
+        return this.orderAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
     }
     salesOrderLearn(dto, req) {
         return this.orderAssistant.learn(this.tenantId(req), dto.customer_id?.trim() || null, dto.items ?? []);
@@ -141,9 +142,10 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'sales_orders', action: 'Create' }),
     (0, swagger_1.ApiOperation)({ summary: 'Crear orden con IA: buscar un producto a mano' }),
     __param(0, (0, common_1.Query)('search')),
-    __param(1, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('billing_branch_id')),
+    __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", void 0)
 ], AiController.prototype, "salesOrderProducts", null);
 __decorate([

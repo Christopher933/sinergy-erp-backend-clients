@@ -41,6 +41,8 @@ export interface AssistantTurnInput {
   history: AssistantHistoryItem[];
   lines: AssistantDraftLine[];
   customer_id: string | null;
+  /** Sucursal elegida en el borrador: el stock se cuenta en sus almacenes. */
+  billing_branch_id?: string | null;
 }
 
 export interface AssistantProduct {
@@ -48,6 +50,10 @@ export interface AssistantProduct {
   name: string;
   sku: string | null;
   score?: number;
+  /** Existencia disponible (en la sucursal si se indicó; si no, en todos los almacenes). */
+  stock?: number;
+  /** Unidad de la existencia (p. ej. "Kilo"). */
+  stock_uom?: string | null;
 }
 
 export interface AssistantCustomer {
@@ -79,11 +85,14 @@ export interface AssistantTurnResult {
     options: AssistantCustomer[];
   };
   lines: AssistantLine[];
+  /** Fecha de entrega que pidió el usuario ("para mañana"), AAAA-MM-DD; null si no la dijo. */
+  delivery_date: string | null;
 }
 
 interface ExtractResult {
   reply: string;
   customer_hint: string | null;
+  delivery_date?: string | null;
   lines: { ref: string; quantity: number | null; unit: string | null; note: string | null }[];
 }
 
@@ -138,10 +147,17 @@ export class SalesOrderAssistantService {
     const customerId = customerResult.status === 'found' ? customerResult.selected?.id ?? null : null;
 
     const lines = await this.resolveLines(tenantId, customerId, rawLines, input.lines);
+    await this.attachStock(
+      tenantId,
+      input.billing_branch_id ?? null,
+      lines.flatMap((line) => [line.product, ...line.options]).filter((p): p is AssistantProduct => !!p),
+    );
+    const date = String(extracted?.delivery_date ?? '').trim();
     return {
       reply: String(extracted?.reply ?? '').trim() || 'Listo, revisa la tabla.',
       customer: customerResult,
       lines,
+      delivery_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
     };
   }
 
@@ -172,15 +188,38 @@ export class SalesOrderAssistantService {
   }
 
   /** Búsqueda manual de productos para la tabla (cuando la IA no lo encontró). */
-  async searchProducts(tenantId: string, search: string): Promise<AssistantProduct[]> {
+  async searchProducts(tenantId: string, search: string, branchId: string | null = null): Promise<AssistantProduct[]> {
     const term = String(search ?? '').trim();
     if (term.length < 2) return [];
     const rows = await this.findProductRows(tenantId, term, 60);
-    return rows
+    const products: AssistantProduct[] = rows
       .map((row) => ({ row, score: matchScore(term, row) }))
       .sort((a, b) => b.score - a.score || a.row.name.localeCompare(b.row.name, 'es'))
       .slice(0, 20)
       .map(({ row, score }) => ({ id: row.id, name: row.name, sku: row.sku, score }));
+    await this.attachStock(tenantId, branchId, products);
+    return products;
+  }
+
+  /** Pone la existencia disponible a cada producto (suma de lotes; por sucursal si se indica). */
+  private async attachStock(tenantId: string, branchId: string | null, products: AssistantProduct[]): Promise<void> {
+    const ids = Array.from(new Set(products.map((p) => p.id)));
+    if (!ids.length) return;
+    const rows: { product_id: string; qty: string; uom: string | null }[] = await this.dataSource.query(
+      `SELECT b.product_id, COALESCE(SUM(b.available_quantity), 0) AS qty, MAX(u.name) AS uom
+       FROM inv_s_batches b
+       JOIN warehouses w ON w.id = b.warehouse_id
+       LEFT JOIN uom_catalog u ON u.id = b.uom_id
+       WHERE b.tenant_id = ? AND b.product_id IN (?) ${branchId ? 'AND w.billing_branch_id = ?' : ''}
+       GROUP BY b.product_id`,
+      branchId ? [tenantId, ids, branchId] : [tenantId, ids],
+    );
+    const byId = new Map(rows.map((row) => [row.product_id, row]));
+    for (const product of products) {
+      const row = byId.get(product.id);
+      product.stock = row ? Math.max(0, Number(row.qty) || 0) : 0;
+      product.stock_uom = row?.uom ?? null;
+    }
   }
 
   // ---------- Clientes ----------
@@ -432,7 +471,16 @@ export class SalesOrderAssistantService {
       quantity: line.quantity,
       unit: line.unit,
     }));
+    const today = new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Tijuana',
+      weekday: 'long',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Tijuana' }).format(new Date());
     return [
+      `Hoy es ${today} (${todayIso}).`,
       customer ? `Cliente ya elegido: ${customer.name}` : 'Cliente: aún no elegido.',
       history ? `Conversación hasta ahora:\n${history}` : '',
       `Pedido actual (renglones): ${JSON.stringify(draft)}`,

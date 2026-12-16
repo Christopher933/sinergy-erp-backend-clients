@@ -15,12 +15,15 @@ export interface AssistantTurnInput {
     history: AssistantHistoryItem[];
     lines: AssistantDraftLine[];
     customer_id: string | null;
+    billing_branch_id?: string | null;
 }
 export interface AssistantProduct {
     id: string;
     name: string;
     sku: string | null;
     score?: number;
+    stock?: number;
+    stock_uom?: string | null;
 }
 export interface AssistantCustomer {
     id: string;
@@ -46,6 +49,7 @@ export interface AssistantTurnResult {
         options: AssistantCustomer[];
     };
     lines: AssistantLine[];
+    delivery_date: string | null;
 }
 export declare class SalesOrderAssistantService {
     private readonly ai;
@@ -58,7 +62,8 @@ export declare class SalesOrderAssistantService {
     }[]): Promise<{
         saved: number;
     }>;
-    searchProducts(tenantId: string, search: string): Promise<AssistantProduct[]>;
+    searchProducts(tenantId: string, search: string, branchId?: string | null): Promise<AssistantProduct[]>;
+    private attachStock;
     private loadCustomer;
     private resolveCustomer;
     private resolveLines;

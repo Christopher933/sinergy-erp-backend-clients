@@ -93,6 +93,7 @@ export class AiController {
         history: parseJsonArray<AssistantHistoryItem>(dto.history),
         lines: parseJsonArray<AssistantDraftLine>(dto.lines),
         customer_id: dto.customer_id?.trim() || null,
+        billing_branch_id: dto.billing_branch_id?.trim() || null,
       },
       files ?? [],
     );
@@ -101,8 +102,8 @@ export class AiController {
   @Get('sales-order/products')
   @RequirePermissions({ entityType: 'sales_orders', action: 'Create' })
   @ApiOperation({ summary: 'Crear orden con IA: buscar un producto a mano' })
-  salesOrderProducts(@Query('search') search: string, @Req() req) {
-    return this.orderAssistant.searchProducts(this.tenantId(req), search);
+  salesOrderProducts(@Query('search') search: string, @Query('billing_branch_id') branchId: string, @Req() req) {
+    return this.orderAssistant.searchProducts(this.tenantId(req), search, branchId?.trim() || null);
   }
 
   @Post('sales-order/learn')

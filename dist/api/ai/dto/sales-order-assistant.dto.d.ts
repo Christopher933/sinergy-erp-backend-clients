@@ -3,6 +3,7 @@ export declare class SalesOrderAssistantTurnDto {
     history?: string;
     lines?: string;
     customer_id?: string;
+    billing_branch_id?: string;
 }
 export declare class AssistantLearnItemDto {
     ref: string;

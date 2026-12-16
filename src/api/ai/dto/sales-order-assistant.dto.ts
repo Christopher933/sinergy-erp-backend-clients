@@ -27,6 +27,12 @@ export class SalesOrderAssistantTurnDto {
   @IsString()
   @MaxLength(64)
   customer_id?: string;
+
+  /** Sucursal del borrador (para contar el stock en sus almacenes). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(36)
+  billing_branch_id?: string;
 }
 
 export class AssistantLearnItemDto {

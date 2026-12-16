@@ -9,78 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.326:0.0.326-1796803865438",
-    "version": "0.0.326",
-    "buildId": "0.0.326-1796803865438",
-    "channel": "frontend",
-    "title": "Versión 0.0.326",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Razón social: la pestaña Impuestos ahora se llama Configuraciones (impuestos, transferencias y predeterminada).",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "El estado Armada ahora es Lista para envío y el filtro sigue el flujo (Creada, Reservada, En selección, Lista para envío, En camino, Cancelada). Cancelar un viaje suelta sus órdenes.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Menú lateral reorganizado en grupos que se expanden (Ventas, Compras, Punto de venta, Inventario, Almacén, Logística, Catálogo, Contabilidad, Reportes) con buscador Ctrl K.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Pestaña Pagos y diálogo Registrar pago rediseñados: mosaicos de saldo, pagos en tarjetas, método con íconos y botón Saldo completo.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Logística: Viajes abre en calendario e Instrucciones explica cada pestaña y los estados de la orden.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Producto: el aviso de SKU bloqueado ahora es un ícono con tooltip; clic para ver la explicación y duplicar.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-09T08:11:05.438Z"
-  },
-  {
-    "releaseKey": "backend:0.0.295:0.0.295-backend-1796803916199",
-    "version": "0.0.295",
-    "buildId": "0.0.295-backend-1796803916199",
-    "channel": "backend",
-    "title": "Versión 0.0.295",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-09T08:11:56.199Z"
-  },
-  {
     "releaseKey": "frontend:0.0.327:0.0.327-1796804872791",
     "version": "0.0.327",
     "buildId": "0.0.327-1796804872791",
@@ -3361,5 +3289,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T22:31:15.591Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.429:0.0.429-1797461072430",
+    "version": "0.0.429",
+    "buildId": "0.0.429-1797461072430",
+    "channel": "frontend",
+    "title": "Versión 0.0.429",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear orden con IA: cliente y datos de la orden en una sola línea con controles del mismo tamaño, productos con nombre legible y su stock, y la fecha se pone sola si el pedido dice para cuándo.",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:44:32.430Z"
+  },
+  {
+    "releaseKey": "backend:0.0.395:0.0.395-backend-1797461106597",
+    "version": "0.0.395",
+    "buildId": "0.0.395-backend-1797461106597",
+    "channel": "backend",
+    "title": "Versión 0.0.395",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ai"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:45:06.597Z"
   }
 ];
