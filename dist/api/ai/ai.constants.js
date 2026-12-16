@@ -1,0 +1,39 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AI_CONFIG_CATEGORY = exports.AI_FEATURES = exports.AI_PROVIDERS = void 0;
+exports.findAiProvider = findAiProvider;
+exports.AI_PROVIDERS = [
+    {
+        code: 'anthropic',
+        label: 'Claude (Anthropic)',
+        description: 'Lee fotos y documentos (licencias, identificaciones) y extrae los datos.',
+        fields: [
+            {
+                key: 'api_key',
+                label: 'API key',
+                placeholder: 'sk-ant-…',
+                secret: true,
+                help: 'Créala en console.anthropic.com › API keys. Se guarda cifrada.',
+            },
+        ],
+        models: [
+            { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 (recomendado)' },
+            { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (más económico)' },
+            { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (el más económico)' },
+        ],
+        default_model: 'claude-opus-5-5',
+        key_url: 'https://console.anthropic.com/settings/keys',
+    },
+];
+exports.AI_FEATURES = [
+    {
+        code: 'driver_license_read',
+        label: 'Leer licencia del chofer',
+        description: 'En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.',
+    },
+];
+exports.AI_CONFIG_CATEGORY = 'ai';
+function findAiProvider(code) {
+    return exports.AI_PROVIDERS.find((provider) => provider.code === code);
+}
+//# sourceMappingURL=ai.constants.js.map

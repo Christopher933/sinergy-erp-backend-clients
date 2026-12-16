@@ -1,6 +1,6 @@
 {
   "name": "sinergy-erp-backend-clients",
-  "version": "0.0.385",
+  "version": "0.0.386",
   "description": "",
   "author": "",
   "private": true,
@@ -57,6 +57,7 @@
     "seed:import-mzn-catsat": "ts-node -r tsconfig-paths/register src/database/seeds/import-mzn-art-maestro-catsat.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@aws-sdk/client-s3": "^3.994.0",
     "@aws-sdk/client-ses": "^3.994.0",
     "@aws-sdk/s3-request-presigner": "^3.994.0",

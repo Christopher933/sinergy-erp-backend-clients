@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.386 · 15 dic
+
+- Logística · Configuración › Inteligencia artificial: cada empresa pone su proveedor y llave de IA. En Agregar chofer, la IA llena nombre y licencia desde la foto.
+
 #### Versión 0.0.385 · 15 dic
 
 - POS Ventas · Folios (venta directa): la tarjeta de cada venta lleva «Ver ticket» y «Copiar a carrito» juntos a la derecha.

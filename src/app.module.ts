@@ -45,6 +45,7 @@ import { ShippingsModule } from './api/shippings/shippings.module';
 import { DriverPortalModule } from './api/driver-portal/driver-portal.module';
 import { UnitReturnsModule } from './api/unit-returns/unit-returns.module';
 import { GpsTrackingModule } from './api/gps-tracking/gps-tracking.module';
+import { AiModule } from './api/ai/ai.module';
 import { WarehouseControlModule } from './api/warehouse-control/warehouse-control.module';
 import { PlannerModule } from './api/planner/planner.module';
 import { RealtimeModule } from './api/realtime/realtime.module';
@@ -107,6 +108,7 @@ import { PermissionVersionGuard } from './api/auth/guards/permission-version.gua
     DriverPortalModule,
     UnitReturnsModule,
     GpsTrackingModule,
+    AiModule,
     WarehouseControlModule,
     PlannerModule,
     RealtimeModule,

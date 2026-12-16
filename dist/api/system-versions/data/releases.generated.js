@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.317:0.0.317-1796795569013",
-        "version": "0.0.317",
-        "buildId": "0.0.317-1796795569013",
-        "channel": "frontend",
-        "title": "Versión 0.0.317",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "La pestaña Tamaños ahora es un submódulo; solo aparece en organizaciones que venden por tamaño (Madereria).",
-                "module": "products",
-                "moduleLabel": "Productos"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:52:49.013Z"
-    },
-    {
-        "releaseKey": "backend:0.0.286:0.0.286-backend-1796795605903",
-        "version": "0.0.286",
-        "buildId": "0.0.286-backend-1796795605903",
-        "channel": "backend",
-        "title": "Versión 0.0.286",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en productos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en accesos y permisos"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:53:25.903Z"
-    },
-    {
         "releaseKey": "frontend:0.0.318:0.0.318-1796796079767",
         "version": "0.0.318",
         "buildId": "0.0.318-1796796079767",
@@ -3387,6 +3353,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T01:07:07.751Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.420:0.0.420-1797386832969",
+        "version": "0.0.420",
+        "buildId": "0.0.420-1797386832969",
+        "channel": "frontend",
+        "title": "Versión 0.0.420",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Configuración › Inteligencia artificial: cada empresa pone su proveedor y llave de IA. En Agregar chofer, la IA llena nombre y licencia desde la foto.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-16T02:07:12.969Z"
+    },
+    {
+        "releaseKey": "backend:0.0.386:0.0.386-backend-1797386869759",
+        "version": "0.0.386",
+        "buildId": "0.0.386-backend-1797386869759",
+        "channel": "backend",
+        "title": "Versión 0.0.386",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ai"
+            }
+        ],
+        "releasedAt": "2026-12-16T02:07:49.759Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

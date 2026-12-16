@@ -6634,6 +6634,16 @@
       "version": "0.0.385",
       "shippedAt": "2026-12-15T17:07:30-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-180652",
+      "at": "2026-12-15T18:06:52-08:00",
+      "scope": "both",
+      "message": "Configuración › Inteligencia artificial: cada empresa pone su proveedor y llave de IA. En Agregar chofer, la IA llena nombre y licencia desde la foto.",
+      "status": "shipped",
+      "version": "0.0.386",
+      "shippedAt": "2026-12-15T18:08:11-08:00",
+      "module": "logistics"
     }
   ]
 }

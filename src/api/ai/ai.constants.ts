@@ -1,0 +1,69 @@
+/**
+ * Proveedores de IA que cada organización puede configurar con su propia llave.
+ * Para sumar un proveedor: agregarlo aquí y su cliente en AiClientService.
+ */
+export type AiProviderCode = 'anthropic';
+
+export interface AiProviderField {
+  key: 'api_key';
+  label: string;
+  placeholder: string;
+  secret: boolean;
+  help: string;
+}
+
+export interface AiProviderModel {
+  id: string;
+  label: string;
+}
+
+export interface AiProviderDefinition {
+  code: AiProviderCode;
+  label: string;
+  description: string;
+  fields: AiProviderField[];
+  models: AiProviderModel[];
+  default_model: string;
+  /** Dónde sacar la llave (se muestra en Configuración › IA). */
+  key_url: string;
+}
+
+export const AI_PROVIDERS: AiProviderDefinition[] = [
+  {
+    code: 'anthropic',
+    label: 'Claude (Anthropic)',
+    description: 'Lee fotos y documentos (licencias, identificaciones) y extrae los datos.',
+    fields: [
+      {
+        key: 'api_key',
+        label: 'API key',
+        placeholder: 'sk-ant-…',
+        secret: true,
+        help: 'Créala en console.anthropic.com › API keys. Se guarda cifrada.',
+      },
+    ],
+    models: [
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 (recomendado)' },
+      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (más económico)' },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (el más económico)' },
+    ],
+    default_model: 'claude-opus-5-5',
+    key_url: 'https://console.anthropic.com/settings/keys',
+  },
+];
+
+/** Funciones del sistema que usan la IA de la organización. */
+export const AI_FEATURES = [
+  {
+    code: 'driver_license_read',
+    label: 'Leer licencia del chofer',
+    description: 'En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.',
+  },
+] as const;
+
+/** Las filas de IA en third_party_configs llevan esta categoría en metadata. */
+export const AI_CONFIG_CATEGORY = 'ai';
+
+export function findAiProvider(code: string | null | undefined): AiProviderDefinition | undefined {
+  return AI_PROVIDERS.find((provider) => provider.code === code);
+}

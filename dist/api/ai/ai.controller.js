@@ -1,0 +1,116 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AiController = void 0;
+const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
+const swagger_1 = require("@nestjs/swagger");
+const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const permission_guard_1 = require("../rbac/guards/permission.guard");
+const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
+const ai_settings_service_1 = require("./services/ai-settings.service");
+const ai_client_service_1 = require("./services/ai-client.service");
+const driver_license_reader_service_1 = require("./services/driver-license-reader.service");
+const update_ai_settings_dto_1 = require("./dto/update-ai-settings.dto");
+let AiController = class AiController {
+    settings;
+    client;
+    driverLicense;
+    constructor(settings, client, driverLicense) {
+        this.settings = settings;
+        this.client = client;
+        this.driverLicense = driverLicense;
+    }
+    getSettings(req) {
+        return this.settings.get(this.tenantId(req));
+    }
+    updateSettings(dto, req) {
+        return this.settings.update(this.tenantId(req), req.user?.id ?? req.user?.user_id ?? null, dto);
+    }
+    removeSettings(req) {
+        return this.settings.remove(this.tenantId(req));
+    }
+    test(req) {
+        return this.client.testConnection(this.tenantId(req));
+    }
+    readDriverLicense(file, req) {
+        return this.driverLicense.read(this.tenantId(req), file);
+    }
+    tenantId(req) {
+        return req.user.tenant_id ?? req.user.tenantId;
+    }
+};
+exports.AiController = AiController;
+__decorate([
+    (0, common_1.Get)('settings'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Configuración de IA (proveedor, modelo, últimos 4 de la llave)' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "getSettings", null);
+__decorate([
+    (0, common_1.Put)('settings'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Guardar proveedor, modelo y llave de IA (la llave se cifra)' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [update_ai_settings_dto_1.UpdateAiSettingsDto, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "updateSettings", null);
+__decorate([
+    (0, common_1.Delete)('settings'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar la IA de la organización' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "removeSettings", null);
+__decorate([
+    (0, common_1.Post)('settings/test'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Probar la llave y el modelo de IA' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "test", null);
+__decorate([
+    (0, common_1.Post)('driver-license/read'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', { limits: { fileSize: 6 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } }),
+    (0, swagger_1.ApiOperation)({ summary: 'Leer la foto de la licencia del chofer con la IA de la organización' }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "readDriverLicense", null);
+exports.AiController = AiController = __decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
+    (0, common_1.Controller)('tenant/ai'),
+    (0, swagger_1.ApiTags)('AI'),
+    (0, swagger_1.ApiBearerAuth)(),
+    __metadata("design:paramtypes", [ai_settings_service_1.AiSettingsService,
+        ai_client_service_1.AiClientService,
+        driver_license_reader_service_1.DriverLicenseReaderService])
+], AiController);
+//# sourceMappingURL=ai.controller.js.map
