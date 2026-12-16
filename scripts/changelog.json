@@ -6764,6 +6764,16 @@
       "version": "0.0.397",
       "shippedAt": "2026-12-16T15:15:31-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-153906",
+      "at": "2026-12-16T15:39:06-08:00",
+      "scope": "both",
+      "message": "Listas de precio por razón social (configurable por empresa; encendido en La Verdulería): al vender solo salen las listas de la razón social de la orden. Nuevo botón Duplicar lista con todos sus precios.",
+      "status": "shipped",
+      "version": "0.0.398",
+      "shippedAt": "2026-12-16T15:40:17-08:00",
+      "module": "products"
     }
   ]
 }

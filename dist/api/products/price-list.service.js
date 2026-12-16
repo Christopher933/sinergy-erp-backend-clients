@@ -12,17 +12,36 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PriceListService = void 0;
+exports.PriceListService = exports.PRICE_LISTS_BY_FISCAL_SUBMODULE = void 0;
 const common_1 = require("@nestjs/common");
+const uuid_1 = require("uuid");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const price_list_entity_1 = require("../../entities/products/price-list.entity");
+const tenant_submodule_util_1 = require("../rbac/utils/tenant-submodule.util");
+exports.PRICE_LISTS_BY_FISCAL_SUBMODULE = 'price_lists_by_fiscal';
 let PriceListService = class PriceListService {
     priceListRepository;
     constructor(priceListRepository) {
         this.priceListRepository = priceListRepository;
     }
+    async byFiscalEnabled(tenantId) {
+        return (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.priceListRepository.manager.query(sql, params), tenantId, exports.PRICE_LISTS_BY_FISCAL_SUBMODULE);
+    }
+    async resolveFiscal(tenantId, fiscalId) {
+        const id = String(fiscalId ?? '').trim();
+        if (!id)
+            return null;
+        const rows = await this.priceListRepository.manager.query('SELECT id FROM fiscal_configurations WHERE id = ? AND tenant_id = ? LIMIT 1', [id, tenantId]);
+        if (!rows.length)
+            throw new common_1.BadRequestException('La razón social no pertenece a la organización');
+        return id;
+    }
     async create(dto, tenantId) {
+        const fiscalId = await this.resolveFiscal(tenantId, dto.fiscal_configuration_id);
+        if (!fiscalId && (await this.byFiscalEnabled(tenantId))) {
+            throw new common_1.BadRequestException('Elige la razón social de la lista');
+        }
         const existing = await this.priceListRepository.findOne({
             where: { tenant_id: tenantId, name: dto.name },
         });
@@ -42,16 +61,26 @@ let PriceListService = class PriceListService {
                 tenant_id: tenantId,
                 is_active: true,
                 is_margin_default: dto.is_margin_default === true,
+                fiscal_configuration_id: fiscalId,
             }));
             await this.placeAt(manager, tenantId, priceList.id, dto.list_number ?? null);
             return this.normalize(await repo.findOneOrFail({ where: { id: priceList.id } }));
         });
     }
-    async findAll(tenantId) {
+    async findAll(tenantId, fiscalId) {
         const rows = await this.priceListRepository.find({
             where: { tenant_id: tenantId },
         });
-        return rows.map((row) => this.normalize(row)).sort((a, b) => {
+        const names = await this.fiscalNames(tenantId);
+        const filtered = fiscalId
+            ? rows.filter((row) => !row.fiscal_configuration_id || row.fiscal_configuration_id === fiscalId)
+            : rows;
+        return filtered
+            .map((row) => ({
+            ...this.normalize(row),
+            razon_social: row.fiscal_configuration_id ? names.get(row.fiscal_configuration_id) ?? null : null,
+        }))
+            .sort((a, b) => {
             const aNumber = a.list_number == null ? Number.MAX_SAFE_INTEGER : a.list_number;
             const bNumber = b.list_number == null ? Number.MAX_SAFE_INTEGER : b.list_number;
             if (aNumber !== bNumber)
@@ -86,6 +115,13 @@ let PriceListService = class PriceListService {
             priceList.margin_percent = dto.margin_percent;
         if (dto.is_margin_default !== undefined) {
             priceList.is_margin_default = dto.is_margin_default === true;
+        }
+        if (dto.fiscal_configuration_id !== undefined) {
+            const fiscalId = await this.resolveFiscal(tenantId, dto.fiscal_configuration_id);
+            if (!fiscalId && (await this.byFiscalEnabled(tenantId))) {
+                throw new common_1.BadRequestException('Elige la razón social de la lista');
+            }
+            priceList.fiscal_configuration_id = fiscalId;
         }
         return this.priceListRepository.manager.transaction(async (manager) => {
             const repo = manager.getRepository(price_list_entity_1.PriceList);
@@ -128,6 +164,52 @@ let PriceListService = class PriceListService {
                 await repo.update({ id: row.id, tenant_id: tenantId }, { list_number: number });
             }
         }
+    }
+    async duplicate(id, tenantId, input) {
+        const source = await this.findOne(id, tenantId);
+        const name = String(input.name ?? '').trim();
+        if (!name)
+            throw new common_1.BadRequestException('Escribe el nombre de la lista nueva');
+        const taken = await this.priceListRepository.findOne({ where: { tenant_id: tenantId, name } });
+        if (taken)
+            throw new common_1.ConflictException(`Lista de precios "${name}" ya existe`);
+        const fiscalId = input.fiscal_configuration_id === undefined
+            ? source.fiscal_configuration_id ?? null
+            : await this.resolveFiscal(tenantId, input.fiscal_configuration_id);
+        if (!fiscalId && (await this.byFiscalEnabled(tenantId))) {
+            throw new common_1.BadRequestException('Elige la razón social de la lista nueva');
+        }
+        const created = await this.priceListRepository.manager.transaction(async (manager) => {
+            const repo = manager.getRepository(price_list_entity_1.PriceList);
+            const copy = await repo.save(repo.create({
+                name,
+                description: source.description,
+                list_number: null,
+                margin_percent: source.margin_percent ?? null,
+                tenant_id: tenantId,
+                is_active: true,
+                is_margin_default: false,
+                fiscal_configuration_id: fiscalId,
+            }));
+            const columns = await manager.query('SHOW COLUMNS FROM product_prices');
+            const fields = columns.map((column) => column.Field).filter((field) => !['id', 'price_list_id', 'created_at', 'updated_at'].includes(field));
+            const rows = await manager.query(`SELECT ${fields.map((field) => `\`${field}\``).join(', ')} FROM product_prices WHERE price_list_id = ?`, [source.id]);
+            for (let index = 0; index < rows.length; index += 200) {
+                const chunk = rows.slice(index, index + 200);
+                const placeholders = chunk.map(() => `(${['?', '?', ...fields.map(() => '?'), 'NOW()', 'NOW()'].join(', ')})`).join(', ');
+                const params = chunk.flatMap((row) => [(0, uuid_1.v4)(), copy.id, ...fields.map((field) => row[field])]);
+                await manager.query(`INSERT INTO product_prices (id, price_list_id, ${fields.map((field) => `\`${field}\``).join(', ')}, created_at, updated_at) VALUES ${placeholders}`, params);
+            }
+            await this.placeAt(manager, tenantId, copy.id, null);
+            return copy.id;
+        });
+        const names = await this.fiscalNames(tenantId);
+        const saved = this.normalize(await this.priceListRepository.findOneOrFail({ where: { id: created } }));
+        return { ...saved, razon_social: saved.fiscal_configuration_id ? names.get(saved.fiscal_configuration_id) ?? null : null };
+    }
+    async fiscalNames(tenantId) {
+        const rows = await this.priceListRepository.manager.query('SELECT id, razon_social FROM fiscal_configurations WHERE tenant_id = ?', [tenantId]);
+        return new Map(rows.map((row) => [row.id, row.razon_social]));
     }
     normalize(list) {
         list.list_number = list.list_number == null ? null : Number(list.list_number);

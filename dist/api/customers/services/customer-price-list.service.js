@@ -89,6 +89,7 @@ let CustomerPriceListService = class CustomerPriceListService {
             list_number: row.price_list?.list_number ?? null,
             is_default: row.is_default === true,
             is_active: row.price_list?.is_active !== false,
+            fiscal_configuration_id: row.price_list?.fiscal_configuration_id ?? null,
         }));
     }
 };

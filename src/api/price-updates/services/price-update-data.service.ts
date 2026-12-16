@@ -12,6 +12,9 @@ export interface PriceListView {
   margin_percent: number | null;
   label: string;
   is_active: boolean;
+  /** Razón social de la lista (null = todas). */
+  fiscal_configuration_id: string | null;
+  razon_social: string | null;
 }
 
 export interface ProductUomView {
@@ -44,17 +47,19 @@ export class PriceUpdateDataService {
     options: { ids?: string[] | null; activeOnly?: boolean } = {},
     db: Queryable = this.dataSource,
   ): Promise<PriceListView[]> {
-    const where = ['tenant_id = ?'];
+    const where = ['pl.tenant_id = ?'];
     const params: unknown[] = [tenantId];
-    if (options.activeOnly) where.push('is_active = 1');
+    if (options.activeOnly) where.push('pl.is_active = 1');
     if (options.ids) {
       if (!options.ids.length) return [];
-      where.push('id IN (?)');
+      where.push('pl.id IN (?)');
       params.push(options.ids);
     }
     const rows = (await db.query(
-      `SELECT id, name, list_number, margin_percent, is_active
-       FROM product_price_lists
+      `SELECT pl.id, pl.name, pl.list_number, pl.margin_percent, pl.is_active,
+              pl.fiscal_configuration_id, fc.razon_social
+       FROM product_price_lists pl
+       LEFT JOIN fiscal_configurations fc ON fc.id = pl.fiscal_configuration_id
        WHERE ${where.join(' AND ')}`,
       params,
     )) as Array<{
@@ -63,6 +68,8 @@ export class PriceUpdateDataService {
       list_number: number | string | null;
       margin_percent: number | string | null;
       is_active: number | boolean;
+      fiscal_configuration_id: string | null;
+      razon_social: string | null;
     }>;
 
     return rows
@@ -76,6 +83,8 @@ export class PriceUpdateDataService {
           margin_percent: margin,
           label: priceListLabel(listNumber, row.name),
           is_active: row.is_active === 1 || row.is_active === true,
+          fiscal_configuration_id: row.fiscal_configuration_id ?? null,
+          razon_social: row.razon_social ?? null,
         };
       })
       .sort(compareLists);

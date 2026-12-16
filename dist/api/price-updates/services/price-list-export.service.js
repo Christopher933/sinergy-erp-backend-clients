@@ -145,7 +145,7 @@ let PriceListExportService = class PriceListExportService {
                 valid_to: record.valid_to ? String(record.valid_to).slice(0, 10) : null,
             },
             list: { id: list.id, name: list.name, label: list.label },
-            company: await this.loadCompany(tenantId, withLogo),
+            company: await this.loadCompany(tenantId, withLogo, list.fiscal_configuration_id),
             rows: mapped,
             has_taxes: hasTaxes,
         };
@@ -376,12 +376,12 @@ let PriceListExportService = class PriceListExportService {
             buffer,
         };
     }
-    async loadCompany(tenantId, withLogo) {
+    async loadCompany(tenantId, withLogo, fiscalId = null) {
         const rows = await this.dataSource.query(`SELECT razon_social, logo
        FROM fiscal_configurations
        WHERE tenant_id = ?
-       ORDER BY use_as_system_logo DESC, (logo IS NULL), (status = 'active') DESC, created_at ASC
-       LIMIT 1`, [tenantId]);
+       ORDER BY (id = ?) DESC, use_as_system_logo DESC, (logo IS NULL), (status = 'active') DESC, created_at ASC
+       LIMIT 1`, [tenantId, fiscalId ?? '']);
         const row = rows[0];
         let name = row?.razon_social?.trim() || '';
         if (!name) {

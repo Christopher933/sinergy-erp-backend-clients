@@ -147,7 +147,7 @@ export class PriceListExportService {
         valid_to: record.valid_to ? String(record.valid_to).slice(0, 10) : null,
       },
       list: { id: list.id, name: list.name, label: list.label },
-      company: await this.loadCompany(tenantId, withLogo),
+      company: await this.loadCompany(tenantId, withLogo, list.fiscal_configuration_id),
       rows: mapped,
       has_taxes: hasTaxes,
     };
@@ -404,14 +404,19 @@ export class PriceListExportService {
   // Empresa
   // ---------------------------------------------------------------------------
 
-  private async loadCompany(tenantId: string, withLogo: boolean): Promise<{ name: string; logo: string | null }> {
+  /** Empresa del encabezado: la razón social de la lista si tiene; si no, la del logo del sistema. */
+  private async loadCompany(
+    tenantId: string,
+    withLogo: boolean,
+    fiscalId: string | null = null,
+  ): Promise<{ name: string; logo: string | null }> {
     const rows: Array<{ razon_social: string; logo: string | null }> = await this.dataSource.query(
       `SELECT razon_social, logo
        FROM fiscal_configurations
        WHERE tenant_id = ?
-       ORDER BY use_as_system_logo DESC, (logo IS NULL), (status = 'active') DESC, created_at ASC
+       ORDER BY (id = ?) DESC, use_as_system_logo DESC, (logo IS NULL), (status = 'active') DESC, created_at ASC
        LIMIT 1`,
-      [tenantId],
+      [tenantId, fiscalId ?? ''],
     );
     const row = rows[0];
     let name = row?.razon_social?.trim() || '';

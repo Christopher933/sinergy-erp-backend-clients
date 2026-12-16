@@ -39,6 +39,13 @@ export class PriceList {
   @Column({ default: true })
   is_active: boolean;
 
+  /**
+   * Razón social de la lista. NULL = aplica a todas (lo de siempre). Con valor, sus precios solo
+   * salen al vender con esa razón social (submódulo «Listas por razón social»).
+   */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  fiscal_configuration_id: string | null;
+
   /** Precio de referencia de los márgenes. Una sola lista a la vez. */
   @Column({ default: false })
   is_margin_default: boolean;

@@ -10,6 +10,7 @@ export interface CustomerPriceListView {
     list_number: number | null;
     is_default: boolean;
     is_active: boolean;
+    fiscal_configuration_id: string | null;
 }
 export declare class CustomerPriceListService {
     private readonly assignmentRepo;

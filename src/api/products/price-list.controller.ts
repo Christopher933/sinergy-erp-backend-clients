@@ -8,10 +8,11 @@ import {
   Delete,
   UseGuards,
   Request,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PriceListService } from './price-list.service';
-import { CreatePriceListDto } from './dto/create-price-list.dto';
+import { CreatePriceListDto, DuplicatePriceListDto } from './dto/create-price-list.dto';
 import { UpdatePriceListDto } from './dto/update-price-list.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
@@ -36,8 +37,15 @@ export class PriceListController {
   @RequirePermission('Product', 'Read')
   @ApiOperation({ summary: 'Listar listas de precios' })
   @ApiResponse({ status: 200, description: 'Listas obtenidas' })
-  findAll(@Request() req) {
-    return this.priceListService.findAll(req.user.tenant_id);
+  findAll(@Request() req, @Query('fiscal_configuration_id') fiscalId?: string) {
+    return this.priceListService.findAll(req.user.tenant_id, fiscalId?.trim() || null);
+  }
+
+  @Post(':id/duplicate')
+  @RequirePermission('Product', 'Create')
+  @ApiOperation({ summary: 'Duplicar lista con todos sus precios (p. ej. para otra razón social)' })
+  duplicate(@Param('id') id: string, @Body() dto: DuplicatePriceListDto, @Request() req) {
+    return this.priceListService.duplicate(id, req.user.tenant_id, dto);
   }
 
   @Get(':id')

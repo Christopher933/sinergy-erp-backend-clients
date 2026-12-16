@@ -57,4 +57,30 @@ export class CreatePriceListDto {
   @IsOptional()
   @IsBoolean()
   is_margin_default?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Razón social de la lista. Vacío = todas. Con el submódulo «Listas por razón social» es obligatoria al crear.',
+    nullable: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsString()
+  fiscal_configuration_id?: string | null;
+}
+
+export class DuplicatePriceListDto {
+  @ApiProperty({ description: 'Nombre de la lista nueva (único en la organización).' })
+  @IsNotEmpty()
+  @IsString()
+  @Length(1, 255)
+  name: string;
+
+  @ApiPropertyOptional({ description: 'Razón social de la copia. Vacío = todas.', nullable: true })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsString()
+  fiscal_configuration_id?: string | null;
 }

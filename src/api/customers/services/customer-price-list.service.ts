@@ -19,6 +19,8 @@ export interface CustomerPriceListView {
   list_number: number | null;
   is_default: boolean;
   is_active: boolean;
+  /** Razón social de la lista (null = todas). Al vender solo cuentan las de la razón de la venta. */
+  fiscal_configuration_id: string | null;
 }
 
 @Injectable()
@@ -117,6 +119,7 @@ export class CustomerPriceListService {
       list_number: row.price_list?.list_number ?? null,
       is_default: row.is_default === true,
       is_active: row.price_list?.is_active !== false,
+      fiscal_configuration_id: row.price_list?.fiscal_configuration_id ?? null,
     }));
   }
 }

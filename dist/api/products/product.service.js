@@ -351,7 +351,7 @@ let ProductService = class ProductService {
         const productIds = products.map((product) => product.id);
         const [baseUoms, prices, discounts] = await Promise.all([
             this.loadBaseUoms(productIds),
-            this.loadActivePrices(tenantId, productIds),
+            this.loadActivePrices(tenantId, productIds, query.fiscal_configuration_id ?? null),
             this.loadActiveDiscounts(productIds),
         ]);
         const data = products.map((product) => {
@@ -429,7 +429,7 @@ let ProductService = class ProductService {
         }
         return map;
     }
-    async loadActivePrices(tenantId, productIds) {
+    async loadActivePrices(tenantId, productIds, fiscalConfigurationId = null) {
         const map = new Map();
         if (productIds.length === 0) {
             return map;
@@ -439,6 +439,9 @@ let ProductService = class ProductService {
             .leftJoinAndSelect('pp.price_list', 'price_list')
             .where('pp.product_id IN (:...productIds)', { productIds })
             .andWhere('price_list.is_active = :isActive', { isActive: true })
+            .andWhere(fiscalConfigurationId
+            ? '(price_list.fiscal_configuration_id IS NULL OR price_list.fiscal_configuration_id = :priceFiscalId)'
+            : '1 = 1', fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {})
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();

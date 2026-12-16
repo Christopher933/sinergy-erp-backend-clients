@@ -4,4 +4,9 @@ export declare class CreatePriceListDto {
     margin_percent?: number | null;
     description?: string;
     is_margin_default?: boolean;
+    fiscal_configuration_id?: string | null;
+}
+export declare class DuplicatePriceListDto {
+    name: string;
+    fiscal_configuration_id?: string | null;
 }

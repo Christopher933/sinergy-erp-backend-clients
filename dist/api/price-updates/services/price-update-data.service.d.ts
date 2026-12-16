@@ -7,6 +7,8 @@ export interface PriceListView {
     margin_percent: number | null;
     label: string;
     is_active: boolean;
+    fiscal_configuration_id: string | null;
+    razon_social: string | null;
 }
 export interface ProductUomView {
     id: string;

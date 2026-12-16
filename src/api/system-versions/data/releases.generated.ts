@@ -9,42 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.329:0.0.329-1796840991406",
-    "version": "0.0.329",
-    "buildId": "0.0.329-1796840991406",
-    "channel": "frontend",
-    "title": "Versión 0.0.329",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Logística: Planificador como pestaña a la derecha de Viajes y Rastreo GPS con los mismos márgenes que Viajes.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      },
-      {
-        "scope": "frontend",
-        "message": "Producto › Precios: 'Usar en márgenes' pasa a la columna de acciones, ya no junto al nombre de la lista.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-09T18:29:51.406Z"
-  },
-  {
-    "releaseKey": "backend:0.0.298:0.0.298-backend-1796841032236",
-    "version": "0.0.298",
-    "buildId": "0.0.298-backend-1796841032236",
-    "channel": "backend",
-    "title": "Versión 0.0.298",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-09T18:30:32.236Z"
-  },
-  {
     "releaseKey": "frontend:0.0.330:0.0.330-1796842349737",
     "version": "0.0.330",
     "buildId": "0.0.330-1796842349737",
@@ -3289,5 +3253,51 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T23:15:09.979Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.432:0.0.432-1797464358768",
+    "version": "0.0.432",
+    "buildId": "0.0.432-1797464358768",
+    "channel": "frontend",
+    "title": "Versión 0.0.432",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Listas de precio por razón social (configurable por empresa; encendido en La Verdulería): al vender solo salen las listas de la razón social de la orden. Nuevo botón Duplicar lista con todos sus precios.",
+        "module": "products",
+        "moduleLabel": "Productos"
+      }
+    ],
+    "releasedAt": "2026-12-16T23:39:18.768Z"
+  },
+  {
+    "releaseKey": "backend:0.0.398:0.0.398-backend-1797464395074",
+    "version": "0.0.398",
+    "buildId": "0.0.398-backend-1797464395074",
+    "channel": "backend",
+    "title": "Versión 0.0.398",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en inventario"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en price updates"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en productos"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      }
+    ],
+    "releasedAt": "2026-12-16T23:39:55.074Z"
   }
 ];

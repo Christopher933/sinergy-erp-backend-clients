@@ -554,7 +554,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
         const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
         const [batchesByGroup, priceMap, productUomMap, discountsByProductId, photoMap] = await Promise.all([
             this.loadBranchSummaryBatches(tenantId, targetWarehouseIds, groups, filters.only_available),
-            this.buildPriceMap(tenantId, productIds, uomIds),
+            this.buildPriceMap(tenantId, productIds, uomIds, options?.fiscalConfigurationId ?? filters.fiscal_configuration_id ?? branch.fiscal_configuration_id ?? null),
             this.buildProductUomMap(productIds, uomIds),
             this.buildDiscountsByProductMap(productIds),
             this.signPhotoMap(groups.map((row) => row.product_photo)),
@@ -754,7 +754,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             return 0;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
-    async buildPriceMap(tenantId, productIds, uomIds) {
+    async buildPriceMap(tenantId, productIds, uomIds, fiscalConfigurationId) {
         const priceMap = new Map();
         if (productIds.length === 0 || uomIds.length === 0) {
             return priceMap;
@@ -766,6 +766,9 @@ let InventoryService = InventoryService_1 = class InventoryService {
             .where('pp.product_id IN (:...productIds)', { productIds })
             .andWhere('product_uom.uom_catalog_id IN (:...uomIds)', { uomIds })
             .andWhere('price_list.is_active = :isActive', { isActive: true })
+            .andWhere(fiscalConfigurationId
+            ? '(price_list.fiscal_configuration_id IS NULL OR price_list.fiscal_configuration_id = :priceFiscalId)'
+            : '1 = 1', fiscalConfigurationId ? { priceFiscalId: fiscalConfigurationId } : {})
             .orderBy('price_list.created_at', 'ASC')
             .addOrderBy('pp.created_at', 'ASC')
             .getMany();
@@ -1203,7 +1206,7 @@ let InventoryService = InventoryService_1 = class InventoryService {
             const productIds = Array.from(new Set(groups.map((row) => row.product_id)));
             const uomIds = Array.from(new Set(groups.map((row) => row.uom_id).filter(Boolean)));
             const [priceMap, photoMap, configLines] = await Promise.all([
-                this.buildPriceMap(tenantId, productIds, uomIds),
+                this.buildPriceMap(tenantId, productIds, uomIds, filters.fiscal_configuration_id ?? null),
                 this.signPhotoMap(groups.map((row) => row.product_photo)),
                 this.loadMarginConfigLines(productIds),
             ]);

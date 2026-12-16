@@ -21,6 +21,7 @@ let PriceList = class PriceList {
     margin_percent;
     description;
     is_active;
+    fiscal_configuration_id;
     is_margin_default;
     created_at;
     updated_at;
@@ -59,6 +60,10 @@ __decorate([
     (0, typeorm_1.Column)({ default: true }),
     __metadata("design:type", Boolean)
 ], PriceList.prototype, "is_active", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], PriceList.prototype, "fiscal_configuration_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ default: false }),
     __metadata("design:type", Boolean)

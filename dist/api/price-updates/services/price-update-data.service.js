@@ -23,18 +23,20 @@ let PriceUpdateDataService = class PriceUpdateDataService {
         this.dataSource = dataSource;
     }
     async loadLists(tenantId, options = {}, db = this.dataSource) {
-        const where = ['tenant_id = ?'];
+        const where = ['pl.tenant_id = ?'];
         const params = [tenantId];
         if (options.activeOnly)
-            where.push('is_active = 1');
+            where.push('pl.is_active = 1');
         if (options.ids) {
             if (!options.ids.length)
                 return [];
-            where.push('id IN (?)');
+            where.push('pl.id IN (?)');
             params.push(options.ids);
         }
-        const rows = (await db.query(`SELECT id, name, list_number, margin_percent, is_active
-       FROM product_price_lists
+        const rows = (await db.query(`SELECT pl.id, pl.name, pl.list_number, pl.margin_percent, pl.is_active,
+              pl.fiscal_configuration_id, fc.razon_social
+       FROM product_price_lists pl
+       LEFT JOIN fiscal_configurations fc ON fc.id = pl.fiscal_configuration_id
        WHERE ${where.join(' AND ')}`, params));
         return rows
             .map((row) => {
@@ -47,6 +49,8 @@ let PriceUpdateDataService = class PriceUpdateDataService {
                 margin_percent: margin,
                 label: (0, price_update_util_1.priceListLabel)(listNumber, row.name),
                 is_active: row.is_active === 1 || row.is_active === true,
+                fiscal_configuration_id: row.fiscal_configuration_id ?? null,
+                razon_social: row.razon_social ?? null,
             };
         })
             .sort(compareLists);

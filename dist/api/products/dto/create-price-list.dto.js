@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreatePriceListDto = void 0;
+exports.DuplicatePriceListDto = exports.CreatePriceListDto = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
@@ -27,6 +27,7 @@ class CreatePriceListDto {
     margin_percent;
     description;
     is_margin_default;
+    fiscal_configuration_id;
 }
 exports.CreatePriceListDto = CreatePriceListDto;
 __decorate([
@@ -71,4 +72,35 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], CreatePriceListDto.prototype, "is_margin_default", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Razón social de la lista. Vacío = todas. Con el submódulo «Listas por razón social» es obligatoria al crear.',
+        nullable: true,
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], CreatePriceListDto.prototype, "fiscal_configuration_id", void 0);
+class DuplicatePriceListDto {
+    name;
+    fiscal_configuration_id;
+}
+exports.DuplicatePriceListDto = DuplicatePriceListDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Nombre de la lista nueva (único en la organización).' }),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(1, 255),
+    __metadata("design:type", String)
+], DuplicatePriceListDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Razón social de la copia. Vacío = todas.', nullable: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], DuplicatePriceListDto.prototype, "fiscal_configuration_id", void 0);
 //# sourceMappingURL=create-price-list.dto.js.map

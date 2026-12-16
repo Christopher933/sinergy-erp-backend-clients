@@ -1,5 +1,17 @@
 # UI — Listas de precio
 
+## 2026-12-16 — Listas por razón social y Duplicar
+
+Cada lista puede ser de una razón social. Así una empresa con dos razones sociales maneja precios distintos para cada una.
+
+- `product_price_lists.fiscal_configuration_id`: NULL = la lista aplica a todas las razones (lo de siempre). Migración `1799230000000-price-lists-by-fiscal`.
+- Submódulo `price_lists_by_fiscal` (hijo de Productos, «Listas por razón social»). Con él prendido la razón social es obligatoria al crear, editar o duplicar. Prendido solo para La Verdulería; la maderería y las demás siguen con listas para todas.
+- Al vender solo salen los precios de las listas de la razón social de la venta o de todas. Lo filtran `InventoryService.buildPriceMap` (resumen de sucursal: alta de orden, IA, punto de venta; resumen de inventario con `fiscal_configuration_id`) y `ProductService.loadActivePrices` (catálogo sin existencias y servicios).
+- `GET /api/tenant/price-lists?fiscal_configuration_id=` filtra; cada lista trae `fiscal_configuration_id` y `razon_social`.
+- `POST /api/tenant/price-lists/:id/duplicate` `{ name, fiscal_configuration_id }`: copia la lista con todos sus precios (producto, unidad, impuestos, moneda) al final de la numeración.
+- Listas del cliente (`GET /customers/:id/price-lists`) traen `fiscal_configuration_id` de la lista.
+- Actualización de precio: cada lista trae `razon_social`; el PDF/Excel de la lista sale con la razón social de la lista (nombre y logo).
+
 ## 2026-11-04
 
 Cada lista puede llevar un número y un porcentaje de margen. Los dos son opcionales.
