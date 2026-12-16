@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.379 · 15 dic
+
+- POS Ventas · Tableta: el botón de sesión del POS muestra solo la sucursal; el vendedor sigue en el menú.
+- POS Ventas · Tickets: hora de 12 h (am/pm) y, en tableta, el precio de cada producto en un solo renglón. La Góndola: encabezado «La Góndola de Venecia».
+
 #### Versión 0.0.378 · 15 dic
 
 - POS Ventas · La Góndola: IVA 0% en el punto de venta (cobra el precio de lista). Venta directa ya no pide el código de vendedor después de imprimir ni avisa del corte; el menú entra directo a Ventas. Tickets en Android con precios en un solo renglón.

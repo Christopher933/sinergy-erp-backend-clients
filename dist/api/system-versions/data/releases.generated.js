@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.309:0.0.309-1796686906286",
-        "version": "0.0.309",
-        "buildId": "0.0.309-1796686906286",
-        "channel": "frontend",
-        "title": "Versión 0.0.309",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Impresoras: enlace 'Instalar QZ Tray y certificado' dentro del diálogo, para el aviso de permiso o Allow gris",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-07T23:41:46.286Z"
-    },
-    {
-        "releaseKey": "backend:0.0.280:0.0.280-backend-1796686944130",
-        "version": "0.0.280",
-        "buildId": "0.0.280-backend-1796686944130",
-        "channel": "backend",
-        "title": "Versión 0.0.280",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-07T23:42:24.130Z"
-    },
-    {
         "releaseKey": "frontend:0.0.310:0.0.310-1796688356741",
         "version": "0.0.310",
         "buildId": "0.0.310-1796688356741",
@@ -3571,6 +3541,42 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T00:03:26.644Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.413:0.0.413-1797379852989",
+        "version": "0.0.413",
+        "buildId": "0.0.413-1797379852989",
+        "channel": "frontend",
+        "title": "Versión 0.0.413",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Tableta: el botón de sesión del POS muestra solo la sucursal; el vendedor sigue en el menú.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Tickets: hora de 12 h (am/pm) y, en tableta, el precio de cada producto en un solo renglón. La Góndola: encabezado «La Góndola de Venecia».",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T00:10:52.989Z"
+    },
+    {
+        "releaseKey": "backend:0.0.379:0.0.379-backend-1797379891518",
+        "version": "0.0.379",
+        "buildId": "0.0.379-backend-1797379891518",
+        "channel": "backend",
+        "title": "Versión 0.0.379",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T00:11:31.518Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

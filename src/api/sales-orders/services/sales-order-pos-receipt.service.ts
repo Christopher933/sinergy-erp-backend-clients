@@ -994,17 +994,21 @@ export class SalesOrderPosReceiptService {
     return [user.first_name, user.last_name].filter(Boolean).join(' ').trim().toUpperCase() || 'N/A';
   }
 
+  /** Fecha del ticket con hora de 12 h: «15 dic 2026, 4:06 pm». */
   private formatDateTime(date: Date): string {
-    return new Intl.DateTimeFormat('es-MX', {
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Tijuana',
-      day: '2-digit',
-      month: 'short',
+      day: 'numeric',
+      month: 'numeric',
       year: 'numeric',
-      hour: '2-digit',
+      hour: 'numeric',
       minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    }).format(new Date(date));
+      hour12: true,
+    }).formatToParts(new Date(date));
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const month = months[Number(get('month')) - 1] ?? '';
+    return `${get('day')} ${month} ${get('year')}, ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`;
   }
 
   private formatQuantity(value: number): string {
