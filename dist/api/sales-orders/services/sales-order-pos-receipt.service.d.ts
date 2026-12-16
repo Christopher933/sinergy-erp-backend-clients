@@ -64,6 +64,7 @@ export declare class SalesOrderPosReceiptService {
     private loadTicketOptions;
     private buildPlainTextReceipt;
     private pushFooterLines;
+    buildCorteTicketBase64(tenantId: string, fiscalConfigurationId: string | null, billingBranchId: string | null, bodyLines: string[], fallbackName: string): Promise<string>;
     private buildEscPosReceipt;
     private parseStyleLine;
     private stripStyleMarkers;

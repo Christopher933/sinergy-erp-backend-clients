@@ -2212,4 +2212,57 @@ export declare class PosShiftsService {
         created_at: Date;
     }>;
     private mapPartialShift;
+    private requireDirectSaleBranch;
+    private directCorteNumber;
+    private directCorteSales;
+    private directCorteSummary;
+    listDirectSaleCortes(tenantId: string, userId: string, billingBranchId?: string, date?: string): Promise<{
+        date: string;
+        billing_branch_id: string;
+        cortes: {
+            id: string;
+            number: number;
+            status: PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        }[];
+    }>;
+    openDirectSaleCorte(tenantId: string, userId: string, billingBranchId?: string): Promise<{
+        corte: {
+            id: string;
+            number: number;
+            status: PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        };
+    }>;
+    closeDirectSaleCorte(tenantId: string, userId: string, shiftId: string): Promise<{
+        corte: {
+            id: string;
+            number: number;
+            status: PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        };
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+    }>;
+    getDirectSaleCorteTicket(tenantId: string, userId: string, shiftId: string): Promise<{
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+    }>;
+    private buildDirectCorteTicket;
 }

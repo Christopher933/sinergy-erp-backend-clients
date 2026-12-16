@@ -344,6 +344,61 @@ export class PosShiftsController {
     );
   }
 
+  @Get('direct-cortes')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Create' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'PosShift', action: 'Read' },
+  )
+  @ApiOperation({
+    summary: 'Venta directa: cortes del día',
+    description: 'Lista los cortes de la sucursal en la fecha (hoy por defecto) más el abierto, con ventas y total.',
+  })
+  async listDirectSaleCortes(
+    @Query('billing_branch_id') billingBranchId: string | undefined,
+    @Query('date') date: string | undefined,
+    @Req() req: any,
+  ) {
+    return this.posShiftsService.listDirectSaleCortes(req.user.tenant_id, req.user.id, billingBranchId, date);
+  }
+
+  @Post('direct-cortes/open')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Create' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'PosShift', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Venta directa: iniciar corte (falla si ya hay uno abierto)' })
+  async openDirectSaleCorte(@Body() body: { billing_branch_id?: string }, @Req() req: any) {
+    return this.posShiftsService.openDirectSaleCorte(
+      req.user.tenant_id,
+      req.user.id,
+      typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined,
+    );
+  }
+
+  @Post('direct-cortes/:id/close')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Create' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'PosShift', action: 'Update' },
+  )
+  @ApiOperation({ summary: 'Venta directa: cerrar corte; regresa el ticket con todas sus ventas' })
+  async closeDirectSaleCorte(@Param('id') id: string, @Req() req: any) {
+    return this.posShiftsService.closeDirectSaleCorte(req.user.tenant_id, req.user.id, id);
+  }
+
+  @Get('direct-cortes/:id/ticket')
+  @RequireAnyPermissions(
+    { entityType: 'pos', action: 'Create' },
+    { entityType: 'pos', action: 'Update' },
+    { entityType: 'PosShift', action: 'Read' },
+  )
+  @ApiOperation({ summary: 'Venta directa: ticket de un corte para reimprimir' })
+  async getDirectSaleCorteTicket(@Param('id') id: string, @Req() req: any) {
+    return this.posShiftsService.getDirectSaleCorteTicket(req.user.tenant_id, req.user.id, id);
+  }
+
   @Post('sales/:salesOrderId/direct-collect')
   @RequireAnyPermissions(
     { entityType: 'pos', action: 'Create' },

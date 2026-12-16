@@ -41,6 +41,7 @@ import { RegisterPosAbonoDto } from './dto/register-pos-abono.dto';
 import { ReplacePosSaleCartDto } from './dto/replace-pos-sale-cart.dto';
 import { JwtPermissionUser } from '../rbac/utils/jwt-permission.util';
 import { assertPosPriceDiscountAllowed } from './utils/pos-price-discount.util';
+import { buildDirectCorteTicketLines } from './utils/direct-sale-corte-ticket.util';
 import { PosCajaRecallHub, PosCajaRecallKind } from './pos-caja-recall.hub';
 import { resolvePosDocumentCurrency } from '../sales-orders/utils/sales-order-currency.util';
 import {
@@ -3753,5 +3754,171 @@ export class PosShiftsService {
         : null,
       denominations,
     };
+  }
+
+  // ===== Cortes de venta directa (botón «Cortes» del POS Ventas) =====
+  // Cada corte es un pos_daily_shifts: se inicia, las ventas cobradas se ligan a él y al cerrarlo se
+  // imprime un ticket con todas. Puede haber varios en el día (uno después de otro).
+
+  private async requireDirectSaleBranch(tenantId: string, userId: string, billingBranchId?: string) {
+    if (!(await this.isDirectSale(tenantId))) {
+      throw new ForbiddenException('La venta directa no está activada para esta organización');
+    }
+    const terminalUser = await this.requireVentasTerminal(tenantId, userId);
+    const branchId = await this.resolveAccessibleBranchId(terminalUser, billingBranchId);
+    return { terminalUser, branchId };
+  }
+
+  /** Número del corte dentro de su día y sucursal (1, 2, 3…). */
+  private async directCorteNumber(shift: PosDailyShift): Promise<number> {
+    const [row] = await this.dailyShiftRepo.query(
+      `SELECT COUNT(*) AS n FROM pos_daily_shifts
+       WHERE tenant_id = ? AND billing_branch_id = ? AND shift_date = ? AND created_at <= ?`,
+      [shift.tenant_id, shift.billing_branch_id, shift.shift_date, shift.created_at],
+    );
+    return Math.max(1, Number(row?.n ?? 1));
+  }
+
+  private async directCorteSales(tenantId: string, shiftId: string) {
+    const rows: Array<{ folio: string; created_at: Date; total: string }> = await this.salesOrderRepo.query(
+      `SELECT folio, created_at, total FROM inv_s_sales_orders
+       WHERE tenant_id = ? AND pos_daily_shift_id = ? AND payment_status = 'Pagado' AND general_status <> 'Cancelada'
+       ORDER BY created_at ASC`,
+      [tenantId, shiftId],
+    );
+    return rows.map((row) => ({ folio: row.folio, created_at: row.created_at, total: Number(row.total || 0) }));
+  }
+
+  private async directCorteSummary(shift: PosDailyShift, number?: number) {
+    const sales = await this.directCorteSales(shift.tenant_id, shift.id);
+    return {
+      id: shift.id,
+      number: number ?? (await this.directCorteNumber(shift)),
+      status: shift.status,
+      shift_date: shift.shift_date,
+      opened_at: shift.created_at,
+      closed_at: shift.closed_at ?? null,
+      sales_count: sales.length,
+      total: roundPosMoney(sales.reduce((sum, sale) => sum + sale.total, 0)),
+    };
+  }
+
+  /** Cortes del día (y el abierto, aunque sea de otro día), del más viejo al más nuevo. */
+  async listDirectSaleCortes(tenantId: string, userId: string, billingBranchId?: string, date?: string) {
+    const { branchId } = await this.requireDirectSaleBranch(tenantId, userId, billingBranchId);
+    const shiftDate = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? String(date) : getTodayDateString();
+    const shifts = await this.dailyShiftRepo
+      .createQueryBuilder('shift')
+      .where('shift.tenant_id = :tenantId', { tenantId })
+      .andWhere('shift.billing_branch_id = :branchId', { branchId })
+      .andWhere('(shift.shift_date = :shiftDate OR shift.status = :open)', {
+        shiftDate,
+        open: PosDailyShiftStatus.OPEN,
+      })
+      .orderBy('shift.created_at', 'ASC')
+      .getMany();
+    const cortes: Array<Awaited<ReturnType<PosShiftsService['directCorteSummary']>>> = [];
+    for (const shift of shifts) cortes.push(await this.directCorteSummary(shift));
+    return { date: shiftDate, billing_branch_id: branchId, cortes };
+  }
+
+  async openDirectSaleCorte(tenantId: string, userId: string, billingBranchId?: string) {
+    const { terminalUser, branchId } = await this.requireDirectSaleBranch(tenantId, userId, billingBranchId);
+    if (await this.getBranchOpenDailyShift(tenantId, branchId)) {
+      throw new BadRequestException('Ya hay un corte abierto. Ciérralo antes de iniciar otro.');
+    }
+    const saved = await this.dailyShiftRepo.save(
+      this.dailyShiftRepo.create({
+        tenant_id: tenantId,
+        terminal_user_id: terminalUser.id,
+        billing_branch_id: branchId,
+        shift_date: getTodayDateString(),
+        opening_cash_mxn: 0,
+        opening_cash_usd: 0,
+        status: PosDailyShiftStatus.OPEN,
+        notes: 'Corte iniciado (venta directa)',
+      }),
+    );
+    return { corte: await this.directCorteSummary(saved) };
+  }
+
+  async closeDirectSaleCorte(tenantId: string, userId: string, shiftId: string) {
+    await this.requireDirectSaleBranch(tenantId, userId);
+    const shift = await this.dailyShiftRepo.findOne({ where: { id: shiftId, tenant_id: tenantId } });
+    if (!shift) throw new NotFoundException('Corte no encontrado');
+    if (shift.status !== PosDailyShiftStatus.OPEN) {
+      throw new BadRequestException('Este corte ya está cerrado.');
+    }
+    const sales = await this.directCorteSales(tenantId, shift.id);
+    const total = roundPosMoney(sales.reduce((sum, sale) => sum + sale.total, 0));
+    // Todo se cobra en efectivo: lo esperado es lo contado y no hay diferencia.
+    shift.status = PosDailyShiftStatus.CLOSED;
+    shift.closed_at = new Date();
+    shift.closing_cash_mxn = total;
+    shift.closing_cash_usd = 0;
+    shift.expected_cash_mxn = total;
+    shift.expected_cash_usd = 0;
+    shift.cash_difference_mxn = 0;
+    shift.cash_difference_usd = 0;
+    const saved = await this.dailyShiftRepo.save(shift);
+    const number = await this.directCorteNumber(saved);
+    return {
+      corte: await this.directCorteSummary(saved, number),
+      ticket: await this.buildDirectCorteTicket(saved, number, sales),
+    };
+  }
+
+  async getDirectSaleCorteTicket(tenantId: string, userId: string, shiftId: string) {
+    await this.requireDirectSaleBranch(tenantId, userId);
+    const shift = await this.dailyShiftRepo.findOne({ where: { id: shiftId, tenant_id: tenantId } });
+    if (!shift) throw new NotFoundException('Corte no encontrado');
+    const number = await this.directCorteNumber(shift);
+    return { ticket: await this.buildDirectCorteTicket(shift, number) };
+  }
+
+  private async buildDirectCorteTicket(
+    shift: PosDailyShift,
+    number: number,
+    sales?: Array<{ folio: string; created_at: Date; total: number }>,
+  ) {
+    const saleRows = sales ?? (await this.directCorteSales(shift.tenant_id, shift.id));
+    const products: Array<{ name: string; quantity: string; total: string }> = await this.salesOrderRepo.query(
+      `SELECT COALESCE(NULLIF(TRIM(d.custom_description), ''), p.name, 'Producto') AS name,
+              SUM(d.quantity) AS quantity,
+              SUM(d.quantity * (d.unit_price - COALESCE(d.discount_unit, 0) + COALESCE(d.iva_unit, 0) + COALESCE(d.ieps_unit, 0))) AS total
+       FROM inv_s_sales_order_details d
+       JOIN inv_s_sales_orders o ON o.id = d.sales_order_id
+       LEFT JOIN products p ON p.id = d.product_id
+       WHERE o.tenant_id = ? AND o.pos_daily_shift_id = ? AND o.payment_status = 'Pagado' AND o.general_status <> 'Cancelada'
+       GROUP BY name
+       ORDER BY total DESC`,
+      [shift.tenant_id, shift.id],
+    );
+    const [branch] = await this.dailyShiftRepo.query(
+      `SELECT b.fiscal_configuration_id, fc.razon_social
+       FROM billing_branches b LEFT JOIN fiscal_configurations fc ON fc.id = b.fiscal_configuration_id
+       WHERE b.id = ? LIMIT 1`,
+      [shift.billing_branch_id],
+    );
+    const body = buildDirectCorteTicketLines({
+      number,
+      shiftDate: String(shift.shift_date),
+      openedAt: shift.created_at,
+      closedAt: shift.closed_at ?? null,
+      sales: saleRows,
+      products: products.map((row) => ({
+        name: row.name,
+        quantity: Number(row.quantity || 0),
+        total: roundPosMoney(Number(row.total || 0)),
+      })),
+    });
+    const escposBase64 = await this.posReceiptService.buildCorteTicketBase64(
+      shift.tenant_id,
+      branch?.fiscal_configuration_id ?? null,
+      shift.billing_branch_id,
+      body,
+      branch?.razon_social ?? '',
+    );
+    return { escpos_base64: escposBase64, print_mode: 'raw_escpos_base64' as const };
   }
 }

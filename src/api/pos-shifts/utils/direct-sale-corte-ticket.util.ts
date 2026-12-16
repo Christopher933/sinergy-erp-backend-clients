@@ -24,6 +24,13 @@ export interface DirectCorteTicketInput {
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
+/** La base regresa «2026-12-16 00:40:24» (UTC, sin zona): se lee como UTC y no como hora local. */
+function toUtcDate(value: Date | string): Date {
+  if (value instanceof Date) return value;
+  const text = String(value).trim();
+  return new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(text) ? text : `${text.replace(' ', 'T')}Z`);
+}
+
 /** Hora de 12 h en la zona del POS: «4:06 pm». */
 export function formatCorteTime(value: Date | string): string {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -31,7 +38,7 @@ export function formatCorteTime(value: Date | string): string {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
-  }).formatToParts(new Date(value));
+  }).formatToParts(toUtcDate(value));
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   return `${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`;
 }
@@ -53,7 +60,7 @@ function formatQuantity(value: number): string {
 export function buildDirectCorteTicketLines(input: DirectCorteTicketInput): string[] {
   const total = input.sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
   const lines: string[] = [
-    `!CB!CORTE ${input.number} · ${formatCorteDate(input.shiftDate)}`,
+    `!CB!CORTE ${input.number} - ${formatCorteDate(input.shiftDate)}`,
     `!C!${formatCorteTime(input.openedAt)} a ${input.closedAt ? formatCorteTime(input.closedAt) : 'abierto'}`,
     '',
     `!N!${compactMoneyLine('VENTA', 'TOTAL')}`,

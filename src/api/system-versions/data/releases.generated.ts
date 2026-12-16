@@ -9,88 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.312:0.0.312-1796770242465",
-    "version": "0.0.312",
-    "buildId": "0.0.312-1796770242465",
-    "channel": "frontend",
-    "title": "Versión 0.0.312",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de precio: en el engrane Listas ya se cambia nombre y margen de cada lista y se agregan listas (existentes o nuevas) al borrador.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Casilla Sobre pedido, descripción en factura y buscador/validación de clave SAT con el catálogo oficial del SAT.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Cotizaciones y órdenes de venta: si la lista del cliente no tiene precio se toma la siguiente lista (Precio de L3); los productos Sobre pedido se marcan y avisan a Compras, con la lista en Órdenes de Compra.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-08T22:50:42.465Z"
-  },
-  {
-    "releaseKey": "backend:0.0.283:0.0.283-backend-1796770280411",
-    "version": "0.0.283",
-    "buildId": "0.0.283-backend-1796770280411",
-    "channel": "backend",
-    "title": "Versión 0.0.283",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "docs(public-leads): orígenes de ejemplo con el dominio vexiag.com"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en contabilidad"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en catálogos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en clientes"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en price updates"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en compras"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en cotizaciones"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en autofactura"
-      }
-    ],
-    "releasedAt": "2026-12-08T22:51:20.411Z"
-  },
-  {
     "releaseKey": "frontend:0.0.313:0.0.313-1796793233650",
     "version": "0.0.313",
     "buildId": "0.0.313-1796793233650",
@@ -3583,5 +3501,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T00:35:21.974Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.416:0.0.416-1797381997552",
+    "version": "0.0.416",
+    "buildId": "0.0.416-1797381997552",
+    "channel": "frontend",
+    "title": "Versión 0.0.416",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Venta directa: botón Cortes junto a Folios. Inicia un corte, las ventas se suman a él y al cerrarlo se imprime un ticket con todas; puede haber varios cortes en el día y los cerrados se pueden reimprimir.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      },
+      {
+        "scope": "frontend",
+        "message": "Venta directa: Registrar venta imprime siempre 2 tickets.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T00:46:37.552Z"
+  },
+  {
+    "releaseKey": "backend:0.0.382:0.0.382-backend-1797382036740",
+    "version": "0.0.382",
+    "buildId": "0.0.382-backend-1797382036740",
+    "channel": "backend",
+    "title": "Versión 0.0.382",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T00:47:16.740Z"
   }
 ];

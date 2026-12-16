@@ -597,6 +597,15 @@ let SalesOrderPosReceiptService = SalesOrderPosReceiptService_1 = class SalesOrd
             lines.push(`!N!${part}`);
         }
     }
+    async buildCorteTicketBase64(tenantId, fiscalConfigurationId, billingBranchId, bodyLines, fallbackName) {
+        const opts = await this.loadTicketOptions(tenantId, fiscalConfigurationId, billingBranchId);
+        const businessName = opts.header_text.trim() || fallbackName || 'EMPRESA';
+        const lines = [
+            ...(0, escpos_util_1.wrapLines)(businessName.toUpperCase(), Math.floor(escpos_util_1.ESCPOS_CHARS_PER_LINE / 2)).map((line) => `!H!${line}`),
+            ...bodyLines,
+        ];
+        return this.buildEscPosReceipt(lines.join('\n'), opts).toString('base64');
+    }
     buildEscPosReceipt(plainText, opts = pos_ticket_options_util_1.FULL_TICKET_OPTIONS) {
         const builder = new escpos_util_1.EscPosBuilder().initialize();
         for (const rawLine of plainText.split('\n')) {

@@ -1496,6 +1496,56 @@ export declare class PosShiftsController {
             amount_on_credit: number;
         };
     }>;
+    listDirectSaleCortes(billingBranchId: string | undefined, date: string | undefined, req: any): Promise<{
+        date: string;
+        billing_branch_id: string;
+        cortes: {
+            id: string;
+            number: number;
+            status: import("../../entities/pos/pos-daily-shift-status.enum").PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        }[];
+    }>;
+    openDirectSaleCorte(body: {
+        billing_branch_id?: string;
+    }, req: any): Promise<{
+        corte: {
+            id: string;
+            number: number;
+            status: import("../../entities/pos/pos-daily-shift-status.enum").PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        };
+    }>;
+    closeDirectSaleCorte(id: string, req: any): Promise<{
+        corte: {
+            id: string;
+            number: number;
+            status: import("../../entities/pos/pos-daily-shift-status.enum").PosDailyShiftStatus;
+            shift_date: string;
+            opened_at: Date;
+            closed_at: Date | null;
+            sales_count: number;
+            total: number;
+        };
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+    }>;
+    getDirectSaleCorteTicket(id: string, req: any): Promise<{
+        ticket: {
+            escpos_base64: string;
+            print_mode: "raw_escpos_base64";
+        };
+    }>;
     directCollectSale(salesOrderId: string, body: {
         billing_branch_id?: string;
     }, req: any): Promise<{

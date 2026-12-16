@@ -108,6 +108,18 @@ let PosShiftsController = class PosShiftsController {
     async collectSale(salesOrderId, dto, req) {
         return this.posShiftsService.collectSale(req.user.tenant_id, req.user.id, salesOrderId, dto);
     }
+    async listDirectSaleCortes(billingBranchId, date, req) {
+        return this.posShiftsService.listDirectSaleCortes(req.user.tenant_id, req.user.id, billingBranchId, date);
+    }
+    async openDirectSaleCorte(body, req) {
+        return this.posShiftsService.openDirectSaleCorte(req.user.tenant_id, req.user.id, typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined);
+    }
+    async closeDirectSaleCorte(id, req) {
+        return this.posShiftsService.closeDirectSaleCorte(req.user.tenant_id, req.user.id, id);
+    }
+    async getDirectSaleCorteTicket(id, req) {
+        return this.posShiftsService.getDirectSaleCorteTicket(req.user.tenant_id, req.user.id, id);
+    }
     async directCollectSale(salesOrderId, body, req) {
         return this.posShiftsService.directCollectSale(req.user.tenant_id, req.user.id, salesOrderId, typeof body?.billing_branch_id === 'string' ? body.billing_branch_id : undefined);
     }
@@ -359,6 +371,50 @@ __decorate([
     __metadata("design:paramtypes", [String, collect_pos_sale_dto_1.CollectPosSaleDto, Object]),
     __metadata("design:returntype", Promise)
 ], PosShiftsController.prototype, "collectSale", null);
+__decorate([
+    (0, common_1.Get)('direct-cortes'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Venta directa: cortes del día',
+        description: 'Lista los cortes de la sucursal en la fecha (hoy por defecto) más el abierto, con ventas y total.',
+    }),
+    __param(0, (0, common_1.Query)('billing_branch_id')),
+    __param(1, (0, common_1.Query)('date')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "listDirectSaleCortes", null);
+__decorate([
+    (0, common_1.Post)('direct-cortes/open'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Venta directa: iniciar corte (falla si ya hay uno abierto)' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "openDirectSaleCorte", null);
+__decorate([
+    (0, common_1.Post)('direct-cortes/:id/close'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Venta directa: cerrar corte; regresa el ticket con todas sus ventas' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "closeDirectSaleCorte", null);
+__decorate([
+    (0, common_1.Get)('direct-cortes/:id/ticket'),
+    (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Venta directa: ticket de un corte para reimprimir' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PosShiftsController.prototype, "getDirectSaleCorteTicket", null);
 __decorate([
     (0, common_1.Post)('sales/:salesOrderId/direct-collect'),
     (0, require_permissions_decorator_1.RequireAnyPermissions)({ entityType: 'pos', action: 'Create' }, { entityType: 'pos', action: 'Update' }, { entityType: 'PosShift', action: 'Update' }),

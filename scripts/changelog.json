@@ -6584,6 +6584,26 @@
       "version": "0.0.381",
       "shippedAt": "2026-12-15T16:35:46-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-164509",
+      "at": "2026-12-15T16:45:09-08:00",
+      "scope": "both",
+      "message": "Venta directa: botón Cortes junto a Folios. Inicia un corte, las ventas se suman a él y al cerrarlo se imprime un ticket con todas; puede haber varios cortes en el día y los cerrados se pueden reimprimir.",
+      "status": "shipped",
+      "version": "0.0.382",
+      "shippedAt": "2026-12-15T16:47:40-08:00",
+      "module": "pos"
+    },
+    {
+      "id": "20261215-164635",
+      "at": "2026-12-15T16:46:35-08:00",
+      "scope": "frontend",
+      "message": "Venta directa: Registrar venta imprime siempre 2 tickets.",
+      "status": "shipped",
+      "version": "0.0.382",
+      "shippedAt": "2026-12-15T16:47:40-08:00",
+      "module": "pos"
     }
   ]
 }

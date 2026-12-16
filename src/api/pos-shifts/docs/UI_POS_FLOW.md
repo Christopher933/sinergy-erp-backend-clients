@@ -1,5 +1,13 @@
 # Flujo POS — Guía para UI
 
+## 2026-12-15 — Cortes de venta directa
+
+- Con `pos_direct_sale`, cada corte es un `pos_daily_shifts` de la sucursal; puede haber varios en el día, uno abierto a la vez.
+- `GET tenant/pos/direct-cortes?billing_branch_id&date` (hoy por defecto, más el abierto), `POST direct-cortes/open`, `POST direct-cortes/:id/close` (regresa `ticket.escpos_base64`), `GET direct-cortes/:id/ticket` (reimprimir).
+- El ticket lista cada venta pagada (folio, hora 12 h, total), el resumen por producto y el total en efectivo. Al cerrar, lo esperado = lo contado (todo es efectivo).
+- Si se vende sin corte abierto, `direct-collect` abre uno solo, como antes.
+
+
 **2026-12-12 — Abonos a crédito fuera del corte.**
 - Los abonos se guardan aparte: ya no suman al efectivo cobrado, al esperado ni a tarjeta/transferencia del corte (`getShiftCashTotals`). Tampoco entran a `movements` ni a `segments`.
 - Detalle del corte: `abonos` (lista) y `abonos_totals` `{ cash_mxn, other_mxn, total_mxn }`. Los cortes ya cerrados guardan su esperado anterior.

@@ -786,6 +786,26 @@ export class SalesOrderPosReceiptService {
     }
   }
 
+  /**
+   * Ticket de corte de venta directa: encabezado de la configuración de tickets (nombre del negocio)
+   * y el cuerpo ya armado con marcas de estilo. Devuelve el ESC/POS en base64.
+   */
+  async buildCorteTicketBase64(
+    tenantId: string,
+    fiscalConfigurationId: string | null,
+    billingBranchId: string | null,
+    bodyLines: string[],
+    fallbackName: string,
+  ): Promise<string> {
+    const opts = await this.loadTicketOptions(tenantId, fiscalConfigurationId, billingBranchId);
+    const businessName = opts.header_text.trim() || fallbackName || 'EMPRESA';
+    const lines = [
+      ...wrapLines(businessName.toUpperCase(), Math.floor(ESCPOS_CHARS_PER_LINE / 2)).map((line) => `!H!${line}`),
+      ...bodyLines,
+    ];
+    return this.buildEscPosReceipt(lines.join('\n'), opts).toString('base64');
+  }
+
   private buildEscPosReceipt(
     plainText: string,
     opts: Pick<PosTicketOptions, 'text_bold' | 'text_tall'> = FULL_TICKET_OPTIONS,
