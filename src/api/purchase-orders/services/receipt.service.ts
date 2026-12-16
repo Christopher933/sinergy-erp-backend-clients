@@ -1,7 +1,6 @@
 import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
-import { SalesOrderService } from '../../sales-orders/services/sales-order.service';
+import { SalesOrderStockWaitService } from '../../sales-orders/services/sales-order-stock-wait.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { PurchaseOrderBatch } from '../../../entities/purchase-orders/purchase-order-batch.entity';
@@ -76,21 +75,24 @@ export class ReceiptService {
   ) {}
 
   /**
-   * Llegó inventario: con «Faltantes en otra orden» encendido, las órdenes por faltante que esperan
-   * esos productos se apartan solas (y entran a Mesa de Control si ya alcanza todo).
+   * Llegó inventario: el proceso «Surtir órdenes en espera» aparta para las órdenes que lo necesitan
+   * (sin stock o por faltante) y lo deja en la bitácora de procesos en segundo plano.
    */
-  private async holdWaitingBackorders(tenantId: string, userId: string, productIds: string[]): Promise<void> {
+  private async holdWaitingBackorders(
+    tenantId: string,
+    userId: string,
+    productIds: string[],
+    sourceLabel?: string | null,
+  ): Promise<void> {
     try {
-      const settings = this.moduleRef.get(ControlDeskSettingsService, { strict: false });
-      if (!(await settings.get(tenantId)).backorder_on_shortage) return;
-      const salesOrders = this.moduleRef.get(SalesOrderService, { strict: false });
-      const reserved = await salesOrders.holdWaitingBackorders(tenantId, userId, productIds);
-      if (reserved.length) {
-        this.logger.log(`Órdenes por faltante apartadas al recibir: ${reserved.join(', ')}`);
+      const stockWait = this.moduleRef.get(SalesOrderStockWaitService, { strict: false });
+      const result = await stockWait.run(tenantId, { trigger: 'receipt', userId, productIds, sourceLabel });
+      if (result.reserved.length) {
+        this.logger.log(`Órdenes en espera completas al recibir: ${result.reserved.join(', ')}`);
       }
     } catch (error) {
-      // La recepción ya quedó; el apartado se puede hacer con «Reservar ahora».
-      this.logger.warn(`No se pudieron apartar órdenes por faltante: ${(error as Error).message}`);
+      // La recepción ya quedó; el proceso vuelve a intentar cada 10 minutos.
+      this.logger.warn(`No se pudieron apartar órdenes en espera: ${(error as Error).message}`);
     }
   }
 
@@ -418,6 +420,7 @@ export class ReceiptService {
         tenantId,
         userId,
         [...new Set(dto.received_items.map((item) => item.product_id))],
+        purchaseOrder?.folio ? `Recepción ${purchaseOrder.folio}` : 'Recepción de compra',
       );
 
       return this.loadReceivedPurchaseOrder(id);

@@ -27,6 +27,10 @@ export class SalesOrderCreationSettings {
   @Column({ type: 'json' })
   fields: Record<string, unknown>;
 
+  /** Se pueden crear órdenes sin stock: quedan «Creada» y el proceso en segundo plano las surte al llegar inventario. */
+  @Column({ type: 'boolean', default: false })
+  allow_out_of_stock: boolean;
+
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'updated_by' })
   updater: User | null;

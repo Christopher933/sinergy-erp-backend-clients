@@ -5,6 +5,7 @@ export declare class SalesOrderCreationSettings {
     tenant: RBACTenant;
     tenant_id: string;
     fields: Record<string, unknown>;
+    allow_out_of_stock: boolean;
     updater: User | null;
     updated_by: string | null;
     created_at: Date;

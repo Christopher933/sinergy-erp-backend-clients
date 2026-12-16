@@ -3066,7 +3066,14 @@ export class SalesOrderService {
     id: string,
     tenantId: string,
     userId: string,
-  ): Promise<{ id: string; folio: string; general_status: string; fully_held: boolean }> {
+  ): Promise<{
+    id: string;
+    folio: string;
+    general_status: string;
+    fully_held: boolean;
+    /** Lo que se apartó en esta pasada, por renglón (en unidad base). */
+    lines: { product_id: string; added: number; needed: number; held: number; base_uom_id: string | null }[];
+  }> {
     const so = await this.findOne(id, tenantId);
     if (so.general_status !== 'Creada') {
       throw new BadRequestException(`La orden ${so.folio} ya está ${so.general_status.toLowerCase()}.`);
@@ -3081,6 +3088,7 @@ export class SalesOrderService {
       const details = await qr.manager.find(SalesOrderDetail, { where: { sales_order_id: so.id } });
       const goods = await this.filterGoodsDetails(qr, details);
       let fullyHeld = true;
+      const lines: { product_id: string; added: number; needed: number; held: number; base_uom_id: string | null }[] = [];
       for (const detail of goods) {
         const rows: { held: string | number | null }[] = await qr.manager.query(
           `SELECT COALESCE(SUM(quantity_allocated), 0) AS held
@@ -3103,6 +3111,13 @@ export class SalesOrderService {
           added = allocations.reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0);
         }
         if (held + added + 0.001 < needed) fullyHeld = false;
+        lines.push({
+          product_id: detail.product_id,
+          added: parseFloat(added.toFixed(3)),
+          needed,
+          held: parseFloat((held + added).toFixed(3)),
+          base_uom_id: detail.base_uom_id ?? null,
+        });
       }
       const ready = goods.length === 0 || fullyHeld;
       if (ready) {
@@ -3120,7 +3135,7 @@ export class SalesOrderService {
         });
       }
       await qr.commitTransaction();
-      return { id: so.id, folio: so.folio, general_status: ready ? 'Reservada' : 'Creada', fully_held: ready };
+      return { id: so.id, folio: so.folio, general_status: ready ? 'Reservada' : 'Creada', fully_held: ready, lines };
     } catch (error) {
       await qr.rollbackTransaction();
       throw error;

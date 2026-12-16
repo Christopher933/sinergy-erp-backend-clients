@@ -18,6 +18,7 @@ let SalesOrderCreationSettings = class SalesOrderCreationSettings {
     tenant;
     tenant_id;
     fields;
+    allow_out_of_stock;
     updater;
     updated_by;
     created_at;
@@ -41,6 +42,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'json' }),
     __metadata("design:type", Object)
 ], SalesOrderCreationSettings.prototype, "fields", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], SalesOrderCreationSettings.prototype, "allow_out_of_stock", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { onDelete: 'SET NULL', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'updated_by' }),

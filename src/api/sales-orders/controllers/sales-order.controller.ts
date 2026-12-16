@@ -49,6 +49,8 @@ import {
   UpdateSalesOrderCreationSettingsDto,
 } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
+import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 
 @ApiTags('Sales Orders')
@@ -67,6 +69,7 @@ export class SalesOrderController {
     private readonly invoiceEmailService: SalesOrderInvoiceEmailService,
     private readonly shippingsService: ShippingsService,
     private readonly creationSettings: SalesOrderCreationSettingsService,
+    private readonly stockWait: SalesOrderStockWaitService,
   ) {}
 
   @Get('sales-trend')
@@ -107,6 +110,19 @@ export class SalesOrderController {
     return this.creationSettings.update(req.user.tenant_id, req.user.id, dto.fields);
   }
 
+  @Put('creation-settings/stock-policy')
+  @ApiOperation({
+    summary: 'Órdenes sin stock',
+    description:
+      'Encendido: el alta deja agregar productos sin existencia; la orden queda Creada y se surte sola al llegar inventario.',
+  })
+  updateStockPolicy(@Body() dto: UpdateSalesOrderStockPolicyDto, @Req() req: any) {
+    if (!userHasJwtPermission(req.user, 'sales_orders', 'Update')) {
+      throw new ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+    }
+    return this.creationSettings.updateStockPolicy(req.user.tenant_id, req.user.id, dto.allow_out_of_stock);
+  }
+
   @Put('creation-settings/manual-caja')
   @ApiOperation({
     summary: 'Órdenes manuales a caja, por razón social',
@@ -131,7 +147,14 @@ export class SalesOrderController {
       assertPosPriceDiscountAllowed(req.user, dto.line_items);
     }
     // Con Sobre pedido, los productos marcados así se separan en otra orden.
-    return this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
+    const order = await this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
+    // Sin stock completo: queda en espera y se anota en la bitácora de procesos.
+    if (order?.general_status === 'Creada' && order.requires_selection_assembly) {
+      void this.stockWait
+        .logWaiting(req.user.tenant_id, req.user.id, { id: order.id, folio: order.folio })
+        .catch(() => undefined);
+    }
+    return order;
   }
 
   @Get('special-orders/pending')
@@ -769,11 +792,13 @@ export class SalesOrderController {
   ) {
     // Con Sobre pedido también salen productos sin existencia: los Sobre pedido se venden sin stock
     // (la pantalla solo deja agregar sin stock a los marcados Sobre pedido).
+    // Con «Órdenes sin stock» (Configuración › Órdenes de venta) también: la orden queda en espera.
     const specialOrders = Array.isArray(req.user?.features) && req.user.features.includes('special_orders');
+    const outOfStock = specialOrders || (await this.creationSettings.isOutOfStockAllowed(req.user.tenant_id));
     return this.productsPicker.getSummary(
       req.user.tenant_id,
       query,
-      specialOrders ? { includeOutOfStock: true } : undefined,
+      outOfStock ? { includeOutOfStock: true } : undefined,
     );
   }
 
@@ -1020,7 +1045,7 @@ export class SalesOrderController {
       'Pasa a Cancelada y libera lotes asignados. Bloqueado si hay factura CFDI vigente.',
   })
   async cancelPost(@Param('id') id: string, @Req() req: any) {
-    return this.salesOrderService.cancel(id, req.user.tenant_id, req.user.id);
+    return this.cancelAndOfferStock(id, req);
   }
 
   @Post(':id/control-desk')
@@ -1066,7 +1091,26 @@ export class SalesOrderController {
       'Pasa a Cancelada y libera lotes asignados. Bloqueado si hay factura CFDI vigente.',
   })
   async cancel(@Param('id') id: string, @Req() req: any) {
-    return this.salesOrderService.cancel(id, req.user.tenant_id, req.user.id);
+    return this.cancelAndOfferStock(id, req);
+  }
+
+  /**
+   * Cancela y, si tenía mercancía apartada, la ofrece a las órdenes en espera
+   * (proceso «Surtir órdenes en espera»; queda en la bitácora).
+   */
+  private async cancelAndOfferStock(id: string, req: any) {
+    const tenantId = req.user.tenant_id;
+    const before = await this.salesOrderService.findOne(id, tenantId);
+    const released = (before.line_items ?? []).map((line) => ({
+      product_id: line.product_id,
+      base_uom_id: line.base_uom_id ?? null,
+      quantity: (line.batch_allocations ?? []).reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0),
+    }));
+    const result = await this.salesOrderService.cancel(id, tenantId, req.user.id);
+    void this.stockWait
+      .afterRelease(tenantId, req.user.id, { id: before.id, folio: before.folio }, released)
+      .catch(() => undefined);
+    return result;
   }
 
   private assertCanViewSalesStats(user: JwtPermissionUser): void {

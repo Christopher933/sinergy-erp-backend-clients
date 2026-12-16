@@ -33,6 +33,7 @@ export class SalesOrderCreationSettingsService {
     routes_enabled: boolean;
     routes: { id: string; name: string; code: string }[];
     manual_caja: FiscalOrderDefaults[];
+    allow_out_of_stock: boolean;
   }> {
     const fields = await this.readFields(tenantId);
     const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
@@ -44,7 +45,47 @@ export class SalesOrderCreationSettingsService {
         }))
       : [];
     const manualCaja = await this.getManualCaja(tenantId);
-    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja };
+    const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
+    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock };
+  }
+
+  /** ¿La organización puede crear órdenes sin stock? (quedan «Creada» y esperan inventario). */
+  async isOutOfStockAllowed(tenantId: string): Promise<boolean> {
+    try {
+      const rows: { flag: number | string | null }[] = await this.repo.manager.query(
+        `SELECT allow_out_of_stock AS flag FROM sales_order_creation_settings WHERE tenant_id = ? LIMIT 1`,
+        [tenantId],
+      );
+      return Number(rows[0]?.flag ?? 0) === 1;
+    } catch {
+      return false;
+    }
+  }
+
+  async updateStockPolicy(tenantId: string, userId: string, allow: boolean): Promise<{ allow_out_of_stock: boolean }> {
+    try {
+      const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
+      if (existing) {
+        existing.allow_out_of_stock = allow;
+        existing.updated_by = userId;
+        await this.repo.save(existing);
+      } else {
+        await this.repo.save(
+          this.repo.create({
+            tenant_id: tenantId,
+            fields: normalizeSalesOrderCreationFields(undefined),
+            allow_out_of_stock: allow,
+            updated_by: userId,
+          }),
+        );
+      }
+      return { allow_out_of_stock: allow };
+    } catch (error) {
+      if (this.isMissingTable(error)) {
+        throw new BadRequestException(MISSING_TABLE_MESSAGE);
+      }
+      throw error;
+    }
   }
 
   /** Razones sociales de la organización con su interruptor «órdenes manuales a caja». */

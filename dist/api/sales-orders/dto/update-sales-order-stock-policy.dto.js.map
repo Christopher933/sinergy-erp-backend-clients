@@ -1,0 +1,1 @@
+{"version":3,"file":"update-sales-order-stock-policy.dto.js","sourceRoot":"","sources":["../../../../src/api/sales-orders/dto/update-sales-order-stock-policy.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;AAAA,6CAA8C;AAC9C,qDAA4C;AAE5C,MAAa,8BAA8B;IAMzC,kBAAkB,CAAU;CAC7B;AAPD,wEAOC;AADC;IALC,IAAA,qBAAW,EAAC;QACX,WAAW,EACT,wIAAwI;KAC3I,CAAC;IACD,IAAA,2BAAS,GAAE;;0EACgB"}

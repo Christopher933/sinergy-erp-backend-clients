@@ -1133,6 +1133,13 @@ export declare class SalesOrderService {
         folio: string;
         general_status: string;
         fully_held: boolean;
+        lines: {
+            product_id: string;
+            added: number;
+            needed: number;
+            held: number;
+            base_uom_id: string | null;
+        }[];
     }>;
     holdWaitingBackorders(tenantId: string, userId: string, productIds?: string[]): Promise<string[]>;
     backorderLinks(id: string, tenantId: string): Promise<{

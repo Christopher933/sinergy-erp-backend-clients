@@ -15,6 +15,8 @@ import { InventoryService } from '../../inventory/inventory.service';
 import { SalesOrderProductsPickerService } from '../services/sales-order-products-picker.service';
 import { CreateSalesOrderDto, CreateSalesOrderLineItemDto, CloneSalesOrderDto, UpdateSalesOrderLineItemDto, QuerySalesOrderDto, QuerySalesOrderProductsSummaryDto, FulfillSalesOrderDto, RegenerateDocumentDto, UpdateSalesOrderNotesDto, UpdateSalesOrderForShippingDto, QuerySalesOrderHeaderExportDto, QuerySalesOrderDetailExportDto, CreateSalesOrderPaymentDto, UpdateSalesOrderSellerDto, UpdateSalesOrderAssignedSellerDto, SendSalesOrderInvoiceEmailDto, SendSalesOrderInvoiceWhatsappDto, UpdateInvoiceEmailTemplateDto, UpdateSalesOrderCreationSettingsDto } from '../dto';
 import { SalesOrderCreationSettingsService } from '../services/sales-order-creation-settings.service';
+import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
+import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 export declare class SalesOrderController {
     private readonly salesOrderService;
@@ -27,7 +29,8 @@ export declare class SalesOrderController {
     private readonly invoiceEmailService;
     private readonly shippingsService;
     private readonly creationSettings;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService);
+    private readonly stockWait;
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -45,9 +48,13 @@ export declare class SalesOrderController {
             code: string;
         }[];
         manual_caja: import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[];
+        allow_out_of_stock: boolean;
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
+    }>;
+    updateStockPolicy(dto: UpdateSalesOrderStockPolicyDto, req: any): Promise<{
+        allow_out_of_stock: boolean;
     }>;
     updateManualCajaSettings(dto: UpdateManualCajaSettingsDto, req: any): Promise<import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[]>;
     create(dto: CreateSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder & {
@@ -3979,6 +3986,13 @@ export declare class SalesOrderController {
         folio: string;
         general_status: string;
         fully_held: boolean;
+        lines: {
+            product_id: string;
+            added: number;
+            needed: number;
+            held: number;
+            base_uom_id: string | null;
+        }[];
     }>;
     fulfill(id: string, dto: FulfillSalesOrderDto, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     cancelPost(id: string, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
@@ -3988,5 +4002,6 @@ export declare class SalesOrderController {
     sendToCollection(id: string, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     withdrawFromCollection(id: string, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
     cancel(id: string, req: any): Promise<import("../../../entities/sales-orders").SalesOrder>;
+    private cancelAndOfferStock;
     private assertCanViewSalesStats;
 }

@@ -9,54 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.328:0.0.328-1796839235197",
-    "version": "0.0.328",
-    "buildId": "0.0.328-1796839235197",
-    "channel": "frontend",
-    "title": "Versión 0.0.328",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Planificador: el envío con unidad y chofer crea el viaje en Viajes con sus órdenes; columnas de día con ancho ajustable. Una unidad o chofer puede tener varios viajes Creado; solo uno En ruta.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Actualización de precio: clic en el producto abre su configuración; las celdas sin precio muestran el precio actual del catálogo.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-09T18:00:35.197Z"
-  },
-  {
-    "releaseKey": "backend:0.0.297:0.0.297-backend-1796839271061",
-    "version": "0.0.297",
-    "buildId": "0.0.297-backend-1796839271061",
-    "channel": "backend",
-    "title": "Versión 0.0.297",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en price updates"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T18:01:11.061Z"
-  },
-  {
     "releaseKey": "frontend:0.0.329:0.0.329-1796840991406",
     "version": "0.0.329",
     "buildId": "0.0.329-1796840991406",
@@ -3299,5 +3251,43 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T22:50:49.023Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.431:0.0.431-1797462874559",
+    "version": "0.0.431",
+    "buildId": "0.0.431-1797462874559",
+    "channel": "frontend",
+    "title": "Versión 0.0.431",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Órdenes sin stock configurables por empresa (Verdulería encendido): la orden queda Creada y el nuevo proceso en segundo plano «Surtir órdenes en espera» le aparta inventario en orden al llegar (recepción, cancelación de otra orden o cada 10",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T23:14:34.559Z"
+  },
+  {
+    "releaseKey": "backend:0.0.397:0.0.397-backend-1797462909979",
+    "version": "0.0.397",
+    "buildId": "0.0.397-backend-1797462909979",
+    "channel": "backend",
+    "title": "Versión 0.0.397",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en compras"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en background processes"
+      }
+    ],
+    "releasedAt": "2026-12-16T23:15:09.979Z"
   }
 ];

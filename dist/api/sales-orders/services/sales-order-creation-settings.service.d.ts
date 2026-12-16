@@ -22,6 +22,11 @@ export declare class SalesOrderCreationSettingsService {
             code: string;
         }[];
         manual_caja: FiscalOrderDefaults[];
+        allow_out_of_stock: boolean;
+    }>;
+    isOutOfStockAllowed(tenantId: string): Promise<boolean>;
+    updateStockPolicy(tenantId: string, userId: string, allow: boolean): Promise<{
+        allow_out_of_stock: boolean;
     }>;
     getManualCaja(tenantId: string): Promise<FiscalOrderDefaults[]>;
     updateManualCaja(tenantId: string, items: {

@@ -37,6 +37,8 @@ const inventory_service_1 = require("../../inventory/inventory.service");
 const sales_order_products_picker_service_1 = require("../services/sales-order-products-picker.service");
 const dto_1 = require("../dto");
 const sales_order_creation_settings_service_1 = require("../services/sales-order-creation-settings.service");
+const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
+const update_sales_order_stock_policy_dto_1 = require("../dto/update-sales-order-stock-policy.dto");
 const update_manual_caja_settings_dto_1 = require("../dto/update-manual-caja-settings.dto");
 let SalesOrderController = class SalesOrderController {
     salesOrderService;
@@ -49,7 +51,8 @@ let SalesOrderController = class SalesOrderController {
     invoiceEmailService;
     shippingsService;
     creationSettings;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings) {
+    stockWait;
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -60,6 +63,7 @@ let SalesOrderController = class SalesOrderController {
         this.invoiceEmailService = invoiceEmailService;
         this.shippingsService = shippingsService;
         this.creationSettings = creationSettings;
+        this.stockWait = stockWait;
     }
     async getSalesTrend(filters, req) {
         this.assertCanViewSalesStats(req.user);
@@ -74,6 +78,12 @@ let SalesOrderController = class SalesOrderController {
         }
         return this.creationSettings.update(req.user.tenant_id, req.user.id, dto.fields);
     }
+    updateStockPolicy(dto, req) {
+        if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'Update')) {
+            throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
+        }
+        return this.creationSettings.updateStockPolicy(req.user.tenant_id, req.user.id, dto.allow_out_of_stock);
+    }
     updateManualCajaSettings(dto, req) {
         if (!(0, jwt_permission_util_1.userHasJwtPermission)(req.user, 'sales_orders', 'Update')) {
             throw new common_1.ForbiddenException('No puedes cambiar la configuración de órdenes de venta');
@@ -84,7 +94,13 @@ let SalesOrderController = class SalesOrderController {
         if (dto.sales_order_type === 'POS') {
             (0, pos_price_discount_util_1.assertPosPriceDiscountAllowed)(req.user, dto.line_items);
         }
-        return this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
+        const order = await this.salesOrderService.createWithSpecialOrders(dto, req.user.tenant_id, req.user.id);
+        if (order?.general_status === 'Creada' && order.requires_selection_assembly) {
+            void this.stockWait
+                .logWaiting(req.user.tenant_id, req.user.id, { id: order.id, folio: order.folio })
+                .catch(() => undefined);
+        }
+        return order;
     }
     async pendingSpecialOrderSales(req) {
         return this.salesOrderService.pendingSpecialOrderSales(req.user.tenant_id);
@@ -237,7 +253,8 @@ let SalesOrderController = class SalesOrderController {
     }
     async getProductsSummary(query, req) {
         const specialOrders = Array.isArray(req.user?.features) && req.user.features.includes('special_orders');
-        return this.productsPicker.getSummary(req.user.tenant_id, query, specialOrders ? { includeOutOfStock: true } : undefined);
+        const outOfStock = specialOrders || (await this.creationSettings.isOutOfStockAllowed(req.user.tenant_id));
+        return this.productsPicker.getSummary(req.user.tenant_id, query, outOfStock ? { includeOutOfStock: true } : undefined);
     }
     async getInvoiceEmailTemplate(req) {
         return this.invoiceEmailService.getTemplate(req.user.tenant_id);
@@ -343,7 +360,7 @@ let SalesOrderController = class SalesOrderController {
         return this.salesOrderService.fulfill(id, dto, req.user.tenant_id, req.user.id);
     }
     async cancelPost(id, req) {
-        return this.salesOrderService.cancel(id, req.user.tenant_id, req.user.id);
+        return this.cancelAndOfferStock(id, req);
     }
     async setControlDesk(id, body, req) {
         return this.salesOrderService.setControlDesk(id, body?.enabled !== false, req.user.tenant_id, req.user.id);
@@ -355,7 +372,21 @@ let SalesOrderController = class SalesOrderController {
         return this.salesOrderService.withdrawFromCollection(id, req.user.tenant_id, req.user.id);
     }
     async cancel(id, req) {
-        return this.salesOrderService.cancel(id, req.user.tenant_id, req.user.id);
+        return this.cancelAndOfferStock(id, req);
+    }
+    async cancelAndOfferStock(id, req) {
+        const tenantId = req.user.tenant_id;
+        const before = await this.salesOrderService.findOne(id, tenantId);
+        const released = (before.line_items ?? []).map((line) => ({
+            product_id: line.product_id,
+            base_uom_id: line.base_uom_id ?? null,
+            quantity: (line.batch_allocations ?? []).reduce((sum, row) => sum + Number(row.quantity_allocated || 0), 0),
+        }));
+        const result = await this.salesOrderService.cancel(id, tenantId, req.user.id);
+        void this.stockWait
+            .afterRelease(tenantId, req.user.id, { id: before.id, folio: before.folio }, released)
+            .catch(() => undefined);
+        return result;
     }
     assertCanViewSalesStats(user) {
         if (!(0, jwt_permission_util_1.userHasJwtPermission)(user, 'sales_orders', 'ViewStats')) {
@@ -399,6 +430,18 @@ __decorate([
     __metadata("design:paramtypes", [dto_1.UpdateSalesOrderCreationSettingsDto, Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "updateCreationSettings", null);
+__decorate([
+    (0, common_1.Put)('creation-settings/stock-policy'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Órdenes sin stock',
+        description: 'Encendido: el alta deja agregar productos sin existencia; la orden queda Creada y se surte sola al llegar inventario.',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [update_sales_order_stock_policy_dto_1.UpdateSalesOrderStockPolicyDto, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "updateStockPolicy", null);
 __decorate([
     (0, common_1.Put)('creation-settings/manual-caja'),
     (0, swagger_1.ApiOperation)({
@@ -1130,6 +1173,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_invoicing_service_1.SalesOrderInvoicingService,
         sales_order_invoice_email_service_1.SalesOrderInvoiceEmailService,
         shippings_service_1.ShippingsService,
-        sales_order_creation_settings_service_1.SalesOrderCreationSettingsService])
+        sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
+        sales_order_stock_wait_service_1.SalesOrderStockWaitService])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map

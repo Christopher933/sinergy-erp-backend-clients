@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.397 · 16 dic
+
+- Ventas · Órdenes sin stock configurables por empresa (Verdulería encendido): la orden queda Creada y el nuevo proceso en segundo plano «Surtir órdenes en espera» le aparta inventario en orden al llegar (recepción, cancelación de otra orden o cada 10
+
 #### Versión 0.0.396 · 16 dic
 
 - Ventas · Crear orden con IA: nota en cada renglón (pasa al alta) y unidad abreviada a la derecha de la cantidad. Alta de orden: Razón social a la derecha de Moneda.

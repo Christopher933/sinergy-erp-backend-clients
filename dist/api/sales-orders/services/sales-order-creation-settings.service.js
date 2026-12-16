@@ -38,7 +38,42 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             }))
             : [];
         const manualCaja = await this.getManualCaja(tenantId);
-        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja };
+        const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
+        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock };
+    }
+    async isOutOfStockAllowed(tenantId) {
+        try {
+            const rows = await this.repo.manager.query(`SELECT allow_out_of_stock AS flag FROM sales_order_creation_settings WHERE tenant_id = ? LIMIT 1`, [tenantId]);
+            return Number(rows[0]?.flag ?? 0) === 1;
+        }
+        catch {
+            return false;
+        }
+    }
+    async updateStockPolicy(tenantId, userId, allow) {
+        try {
+            const existing = await this.repo.findOne({ where: { tenant_id: tenantId } });
+            if (existing) {
+                existing.allow_out_of_stock = allow;
+                existing.updated_by = userId;
+                await this.repo.save(existing);
+            }
+            else {
+                await this.repo.save(this.repo.create({
+                    tenant_id: tenantId,
+                    fields: (0, sales_order_creation_settings_util_1.normalizeSalesOrderCreationFields)(undefined),
+                    allow_out_of_stock: allow,
+                    updated_by: userId,
+                }));
+            }
+            return { allow_out_of_stock: allow };
+        }
+        catch (error) {
+            if (this.isMissingTable(error)) {
+                throw new common_1.BadRequestException(MISSING_TABLE_MESSAGE);
+            }
+            throw error;
+        }
     }
     async getManualCaja(tenantId) {
         const rows = await this.repo.manager.query(`SELECT id, razon_social, manual_orders_to_caja AS flag,

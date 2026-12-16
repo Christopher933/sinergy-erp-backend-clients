@@ -2119,6 +2119,7 @@ let SalesOrderService = class SalesOrderService {
             const details = await qr.manager.find(sales_order_detail_entity_1.SalesOrderDetail, { where: { sales_order_id: so.id } });
             const goods = await this.filterGoodsDetails(qr, details);
             let fullyHeld = true;
+            const lines = [];
             for (const detail of goods) {
                 const rows = await qr.manager.query(`SELECT COALESCE(SUM(quantity_allocated), 0) AS held
              FROM inv_s_sales_order_batch_allocations WHERE sales_order_detail_id = ?`, [detail.id]);
@@ -2132,6 +2133,13 @@ let SalesOrderService = class SalesOrderService {
                 }
                 if (held + added + 0.001 < needed)
                     fullyHeld = false;
+                lines.push({
+                    product_id: detail.product_id,
+                    added: parseFloat(added.toFixed(3)),
+                    needed,
+                    held: parseFloat((held + added).toFixed(3)),
+                    base_uom_id: detail.base_uom_id ?? null,
+                });
             }
             const ready = goods.length === 0 || fullyHeld;
             if (ready) {
@@ -2145,7 +2153,7 @@ let SalesOrderService = class SalesOrderService {
                 });
             }
             await qr.commitTransaction();
-            return { id: so.id, folio: so.folio, general_status: ready ? 'Reservada' : 'Creada', fully_held: ready };
+            return { id: so.id, folio: so.folio, general_status: ready ? 'Reservada' : 'Creada', fully_held: ready, lines };
         }
         catch (error) {
             await qr.rollbackTransaction();

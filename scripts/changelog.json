@@ -6754,6 +6754,16 @@
       "version": "0.0.396",
       "shippedAt": "2026-12-16T14:51:10-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-151421",
+      "at": "2026-12-16T15:14:21-08:00",
+      "scope": "both",
+      "message": "Órdenes sin stock configurables por empresa (Verdulería encendido): la orden queda Creada y el nuevo proceso en segundo plano «Surtir órdenes en espera» le aparta inventario en orden al llegar (recepción, cancelación de otra orden o cada 10",
+      "status": "shipped",
+      "version": "0.0.397",
+      "shippedAt": "2026-12-16T15:15:31-08:00",
+      "module": "sales"
     }
   ]
 }

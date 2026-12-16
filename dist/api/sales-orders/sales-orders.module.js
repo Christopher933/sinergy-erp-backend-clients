@@ -48,6 +48,8 @@ const exchange_rate_module_1 = require("../exchange-rate/exchange-rate.module");
 const whatsapp_module_1 = require("../whatsapp/whatsapp.module");
 const customers_module_1 = require("../customers/customers.module");
 const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.module");
+const background_processes_module_1 = require("../background-processes/background-processes.module");
+const sales_order_stock_wait_service_1 = require("./services/sales-order-stock-wait.service");
 let SalesOrdersModule = class SalesOrdersModule {
 };
 exports.SalesOrdersModule = SalesOrdersModule;
@@ -90,6 +92,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             whatsapp_module_1.WhatsappModule,
             customers_module_1.CustomersModule,
             logistics_routes_module_1.LogisticsRoutesModule,
+            background_processes_module_1.BackgroundProcessesModule,
         ],
         controllers: [sales_order_controller_1.SalesOrderController],
         providers: [
@@ -104,6 +107,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_products_picker_service_1.SalesOrderProductsPickerService,
             sales_order_invoice_email_service_1.SalesOrderInvoiceEmailService,
             sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
+            sales_order_stock_wait_service_1.SalesOrderStockWaitService,
             s3_service_1.S3Service,
         ],
         exports: [
@@ -113,6 +117,8 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_fulfillment_service_1.SalesOrderFulfillmentService,
             sales_order_pdf_service_1.SalesOrderPdfService,
             sales_order_products_picker_service_1.SalesOrderProductsPickerService,
+            sales_order_stock_wait_service_1.SalesOrderStockWaitService,
+            sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
         ],
     })
 ], SalesOrdersModule);

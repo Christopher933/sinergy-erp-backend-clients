@@ -1,5 +1,13 @@
 # UI — Configuración del alta de órdenes de venta
 
+## 2026-12-16 — Órdenes sin stock (por organización)
+
+- Columna `sales_order_creation_settings.allow_out_of_stock` (migración `1799220000000`). `GET creation-settings` la devuelve; `PUT creation-settings/stock-policy { allow_out_of_stock }` (sales_orders:Update) la cambia.
+- Encendido: `products-summary` incluye productos sin existencia (como Sobre pedido) y el alta deja agregarlos. La orden con Mesa de Control queda **Creada** (no Reservada) apartando lo que sí haya.
+- El proceso `stock_waiting_orders` (`SalesOrderStockWaitService`) le aparta inventario al llegar: recepción de compra, cancelación de otra orden y cada 10 minutos (ajustes, traspasos, importaciones). Orden: fecha de entrega más próxima y luego la más antigua. Completa → Reservada + Mesa de Control.
+- Todo queda en `background_process_logs` (en espera, apartado, completa, liberado, error).
+- Verdulería: encendido. Sin Mesa de Control la orden sigue pidiendo stock completo.
+
 ## 2026-12-11 — Valores iniciales por razón social
 
 - `fiscal_configurations.so_default_selection_assembly` y `so_default_for_shipping` (TINYINT NULL; NULL = valor general). Migración `1799110000000-fiscal-sales-order-defaults`.

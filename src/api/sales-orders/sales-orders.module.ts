@@ -49,6 +49,8 @@ import { ExchangeRateModule } from '../exchange-rate/exchange-rate.module';
 import { WhatsappModule } from '../whatsapp/whatsapp.module';
 import { CustomersModule } from '../customers/customers.module';
 import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.module';
+import { BackgroundProcessesModule } from '../background-processes/background-processes.module';
+import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.service';
 
 @Module({
   imports: [
@@ -88,6 +90,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
     WhatsappModule,
     CustomersModule,
     LogisticsRoutesModule,
+    BackgroundProcessesModule,
   ],
   controllers: [SalesOrderController],
   providers: [
@@ -102,6 +105,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
     SalesOrderProductsPickerService,
     SalesOrderInvoiceEmailService,
     SalesOrderCreationSettingsService,
+    SalesOrderStockWaitService,
     S3Service,
   ],
   exports: [
@@ -111,6 +115,8 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
     SalesOrderFulfillmentService,
     SalesOrderPdfService,
     SalesOrderProductsPickerService,
+    SalesOrderStockWaitService,
+    SalesOrderCreationSettingsService,
   ],
 })
 export class SalesOrdersModule {}
