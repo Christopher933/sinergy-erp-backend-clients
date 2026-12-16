@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.321:0.0.321-1796798877945",
-    "version": "0.0.321",
-    "buildId": "0.0.321-1796798877945",
-    "channel": "frontend",
-    "title": "Versión 0.0.321",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control: las posiciones se acomodan arrastrándolas en la vista previa; ya no se piden fila, columna ni orden.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T06:47:57.945Z"
-  },
-  {
-    "releaseKey": "backend:0.0.290:0.0.290-backend-1796798914741",
-    "version": "0.0.290",
-    "buildId": "0.0.290-backend-1796798914741",
-    "channel": "backend",
-    "title": "Versión 0.0.290",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-09T06:48:34.741Z"
-  },
-  {
     "releaseKey": "frontend:0.0.322:0.0.322-1796799755616",
     "version": "0.0.322",
     "buildId": "0.0.322-1796799755616",
@@ -3375,5 +3345,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T21:23:22.814Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.424:0.0.424-1797456292361",
+    "version": "0.0.424",
+    "buildId": "0.0.424-1797456292361",
+    "channel": "frontend",
+    "title": "Versión 0.0.424",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La primera pantalla del alta de orden de venta y cotización quedó en una sola tarjeta, en el orden de captura (fecha, cliente, razón social, sucursal, opciones, notas). Cada empresa sigue decidiendo qué campos ve en Configuración › Órdenes",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-16T21:24:52.361Z"
+  },
+  {
+    "releaseKey": "backend:0.0.390:0.0.390-backend-1797456324354",
+    "version": "0.0.390",
+    "buildId": "0.0.390-backend-1797456324354",
+    "channel": "backend",
+    "title": "Versión 0.0.390",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T21:25:24.354Z"
   }
 ];

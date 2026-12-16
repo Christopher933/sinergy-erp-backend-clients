@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.390 · 16 dic
+
+- Cotizaciones · La primera pantalla del alta de orden de venta y cotización quedó en una sola tarjeta, en el orden de captura (fecha, cliente, razón social, sucursal, opciones, notas). Cada empresa sigue decidiendo qué campos ve en Configuración › Órdenes
+
 #### Versión 0.0.389 · 16 dic
 
 - Plataforma · Menú lateral cerrado más angosto (64px) para monitores grandes.

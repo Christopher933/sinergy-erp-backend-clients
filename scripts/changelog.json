@@ -6674,6 +6674,16 @@
       "version": "0.0.389",
       "shippedAt": "2026-12-16T13:23:43-08:00",
       "module": "platform"
+    },
+    {
+      "id": "20261216-132450",
+      "at": "2026-12-16T13:24:50-08:00",
+      "scope": "frontend",
+      "message": "La primera pantalla del alta de orden de venta y cotización quedó en una sola tarjeta, en el orden de captura (fecha, cliente, razón social, sucursal, opciones, notas). Cada empresa sigue decidiendo qué campos ve en Configuración › Órdenes",
+      "status": "shipped",
+      "version": "0.0.390",
+      "shippedAt": "2026-12-16T13:25:44-08:00",
+      "module": "quotations"
     }
   ]
 }
