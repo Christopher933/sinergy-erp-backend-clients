@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.383 · 15 dic
+
+- POS Ventas · Venta directa: cada uno de los 2 tickets sale cortado, y en Folios cada venta tiene botón para ver y reimprimir su ticket.
+
 #### Versión 0.0.382 · 15 dic
 
 - POS Ventas · Venta directa: botón Cortes junto a Folios. Inicia un corte, las ventas se suman a él y al cerrarlo se imprime un ticket con todas; puede haber varios cortes en el día y los cerrados se pueden reimprimir.

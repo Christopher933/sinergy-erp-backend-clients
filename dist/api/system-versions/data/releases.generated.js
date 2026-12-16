@@ -3,86 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.313:0.0.313-1796793233650",
-        "version": "0.0.313",
-        "buildId": "0.0.313-1796793233650",
-        "channel": "frontend",
-        "title": "Versión 0.0.313",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cotizaciones, órdenes de venta y compras: notas por producto también en cotizaciones (pasan a la orden) y clonar abre el formulario con todo editable (cliente/proveedor, razón social, productos).",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Recepción de compras con merma por lote y motivo de faltante; pestaña Recepciones en la orden de compra; nuevo módulo Mermas con seguimiento al proveedor y reporte por producto.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Logística: portal del chofer (Mis entregas) con evidencia, módulo Retorno de unidad para aprobar entregas, regresar mercancía y liberar el camión; avance de entregas por ruta y por sucursal.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Sección Consumo estimado por producto (promedio semanal/mensual, frecuencia y próximo pedido) con permiso nuevo de reporte.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:13:53.650Z"
-    },
-    {
-        "releaseKey": "frontend:0.0.314:0.0.314-1796793349218",
-        "version": "0.0.314",
-        "buildId": "0.0.314-1796793349218",
-        "channel": "frontend",
-        "title": "Versión 0.0.314",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "El SKU se bloquea si el producto ya tiene movimientos (con opción Duplicar con otro SKU); se corrigió el alta, edición y borrado de unidades de medida; nueva pestaña Análisis con margen objetivo vs costo promedio y precio recomen",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Cotizaciones, órdenes de venta y compras: notas por producto también en cotizaciones (pasan a la orden) y clonar abre el formulario con todo editable (cliente/proveedor, razón social, productos).",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Recepción de compras con merma por lote y motivo de faltante; pestaña Recepciones en la orden de compra; nuevo módulo Mermas con seguimiento al proveedor y reporte por producto.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Logística: portal del chofer (Mis entregas) con evidencia, módulo Retorno de unidad para aprobar entregas, regresar mercancía y liberar el camión; avance de entregas por ruta y por sucursal.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            },
-            {
-                "scope": "frontend",
-                "message": "Sección Consumo estimado por producto (promedio semanal/mensual, frecuencia y próximo pedido) con permiso nuevo de reporte.",
-                "module": "customers",
-                "moduleLabel": "Clientes"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:15:49.218Z"
-    },
-    {
         "releaseKey": "frontend:0.0.315:0.0.315-1796793558989",
         "version": "0.0.315",
         "buildId": "0.0.315-1796793558989",
@@ -3531,6 +3451,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T00:47:16.740Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.417:0.0.417-1797382396722",
+        "version": "0.0.417",
+        "buildId": "0.0.417-1797382396722",
+        "channel": "frontend",
+        "title": "Versión 0.0.417",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Venta directa: cada uno de los 2 tickets sale cortado, y en Folios cada venta tiene botón para ver y reimprimir su ticket.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T00:53:16.722Z"
+    },
+    {
+        "releaseKey": "backend:0.0.383:0.0.383-backend-1797382437090",
+        "version": "0.0.383",
+        "buildId": "0.0.383-backend-1797382437090",
+        "channel": "backend",
+        "title": "Versión 0.0.383",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-16T00:53:57.090Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
