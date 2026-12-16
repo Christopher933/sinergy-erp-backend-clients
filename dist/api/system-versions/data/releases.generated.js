@@ -3,60 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.316:0.0.316-1796794792493",
-        "version": "0.0.316",
-        "buildId": "0.0.316-1796794792493",
-        "channel": "frontend",
-        "title": "Versión 0.0.316",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Sobre pedido ahora es un módulo que se prende por organización (solo Verdulería por ahora); en las demás no aparece la casilla, la etiqueta ni los avisos.",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "La pestaña Fotos se rediseñó (arrastrar y soltar, ver/cambiar foto y recomendaciones).",
-                "module": "products",
-                "moduleLabel": "Productos"
-            },
-            {
-                "scope": "frontend",
-                "message": "Submódulos: una función puede ser hija de un módulo (ej. Sobre pedido dentro de Productos) y se prende por organización sin crear permisos nuevos.",
-                "module": "platform",
-                "moduleLabel": "Plataforma"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:39:52.493Z"
-    },
-    {
-        "releaseKey": "backend:0.0.285:0.0.285-backend-1796794833580",
-        "version": "0.0.285",
-        "buildId": "0.0.285-backend-1796794833580",
-        "channel": "backend",
-        "title": "Versión 0.0.285",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en accesos y permisos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en productos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en compras"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-09T05:40:33.580Z"
-    },
-    {
         "releaseKey": "frontend:0.0.317:0.0.317-1796795569013",
         "version": "0.0.317",
         "buildId": "0.0.317-1796795569013",
@@ -3411,6 +3357,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T01:00:12.264Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.419:0.0.419-1797383190840",
+        "version": "0.0.419",
+        "buildId": "0.0.419-1797383190840",
+        "channel": "frontend",
+        "title": "Versión 0.0.419",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Folios (venta directa): la tarjeta de cada venta lleva «Ver ticket» y «Copiar a carrito» juntos a la derecha.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T01:06:30.840Z"
+    },
+    {
+        "releaseKey": "backend:0.0.385:0.0.385-backend-1797383227751",
+        "version": "0.0.385",
+        "buildId": "0.0.385-backend-1797383227751",
+        "channel": "backend",
+        "title": "Versión 0.0.385",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-16T01:07:07.751Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

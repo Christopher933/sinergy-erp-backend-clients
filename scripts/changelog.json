@@ -6624,6 +6624,16 @@
       "version": "0.0.384",
       "shippedAt": "2026-12-15T17:00:37-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-170617",
+      "at": "2026-12-15T17:06:17-08:00",
+      "scope": "frontend",
+      "message": "Folios (venta directa): la tarjeta de cada venta lleva «Ver ticket» y «Copiar a carrito» juntos a la derecha.",
+      "status": "shipped",
+      "version": "0.0.385",
+      "shippedAt": "2026-12-15T17:07:30-08:00",
+      "module": "pos"
     }
   ]
 }
