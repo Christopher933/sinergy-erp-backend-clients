@@ -31,6 +31,11 @@ exports.AI_FEATURES = [
         label: 'Leer licencia del chofer',
         description: 'En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.',
     },
+    {
+        code: 'sales_order_assistant',
+        label: 'Crear orden con IA',
+        description: 'En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.',
+    },
 ];
 exports.AI_CONFIG_CATEGORY = 'ai';
 function findAiProvider(code) {

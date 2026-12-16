@@ -2,11 +2,14 @@ import { AiSettingsService } from './services/ai-settings.service';
 import { AiClientService } from './services/ai-client.service';
 import { DriverLicenseReaderService } from './services/driver-license-reader.service';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
+import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
+import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
 export declare class AiController {
     private readonly settings;
     private readonly client;
     private readonly driverLicense;
-    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService);
+    private readonly orderAssistant;
+    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, orderAssistant: SalesOrderAssistantService);
     getSettings(req: any): Promise<{
         provider: string | null;
         model: string | null;
@@ -21,6 +24,10 @@ export declare class AiController {
             readonly code: "driver_license_read";
             readonly label: "Leer licencia del chofer";
             readonly description: "En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.";
+        }, {
+            readonly code: "sales_order_assistant";
+            readonly label: "Crear orden con IA";
+            readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }];
     }>;
     updateSettings(dto: UpdateAiSettingsDto, req: any): Promise<{
@@ -37,6 +44,10 @@ export declare class AiController {
             readonly code: "driver_license_read";
             readonly label: "Leer licencia del chofer";
             readonly description: "En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.";
+        }, {
+            readonly code: "sales_order_assistant";
+            readonly label: "Crear orden con IA";
+            readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }];
     }>;
     removeSettings(req: any): Promise<{
@@ -53,6 +64,10 @@ export declare class AiController {
             readonly code: "driver_license_read";
             readonly label: "Leer licencia del chofer";
             readonly description: "En Logística › Agregar chofer, llena nombre y número de licencia desde la foto.";
+        }, {
+            readonly code: "sales_order_assistant";
+            readonly label: "Crear orden con IA";
+            readonly description: "En Órdenes de venta › Crear orden con IA: chat con voz y capturas; arma los renglones, los busca en el catálogo y pregunta cuando hay dudas.";
         }];
     }>;
     test(req: any): Promise<{
@@ -60,5 +75,10 @@ export declare class AiController {
         model: string;
     }>;
     readDriverLicense(file: Express.Multer.File, req: any): Promise<import("./utils/driver-license.util").DriverLicenseReading>;
+    salesOrderTurn(dto: SalesOrderAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/sales-order-assistant.service").AssistantTurnResult>;
+    salesOrderProducts(search: string, req: any): Promise<import("./services/sales-order-assistant.service").AssistantProduct[]>;
+    salesOrderLearn(dto: SalesOrderAssistantLearnDto, req: any): Promise<{
+        saved: number;
+    }>;
     private tenantId;
 }

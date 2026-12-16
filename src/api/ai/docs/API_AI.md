@@ -1,5 +1,27 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-16 — Crear orden de venta con IA (chat)
+
+**Qué cambió:** nueva función `sales_order_assistant`. Un chat recibe texto e imágenes (orden de compra del cliente) y devuelve el borrador con cada renglón buscado en el catálogo.
+**Por qué:** cada cliente manda su pedido en otro formato; capturarlo a mano es lento y la IA sola puede confundir productos parecidos.
+
+### Endpoints (`tenant/ai`, permiso `sales_orders:Create`)
+- `POST sales-order/turn` (multipart): `message`, `files[]` (máx. 6 imágenes, 5 MB c/u), `history` (JSON `[{role,text}]`), `lines` (JSON del borrador con `product_id` ya elegido), `customer_id` opcional. Responde `{ reply, customer: {status, hint, selected, options}, lines: [{ref, quantity, unit, note, status: found|ambiguous|not_found, source, product, options}] }`.
+- `GET sales-order/products?search=`: búsqueda manual (top 20 por parecido).
+- `POST sales-order/learn` `{ customer_id, items: [{ref, product_id}] }`: recuerda el producto de cada referencia del cliente.
+
+### Cómo decide
+1. La IA (salida estructurada) lee mensaje + capturas y devuelve el pedido completo (`ref` tal como lo escribe el cliente, cantidad, unidad) y el cliente si se menciona.
+2. Por renglón: primero lo elegido por el usuario, luego lo aprendido de ese cliente (`ai_order_aliases`; si no, lo general de la empresa), luego búsqueda en `products` (activos) por SKU exacto y palabras, con puntaje sin acentos ni unidades (`utils/order-match.util.ts`).
+3. Si un candidato gana claro → `found`. Si no hay ninguno → `not_found`. Si hay empate, una segunda llamada corta a la IA desempata; si sigue la duda queda `ambiguous` con opciones (la sugerida primero).
+4. El cliente se busca igual en `customers` (nombre, apellido, empresa, razón social).
+
+### Tabla `ai_order_aliases` (migración `1799210000000-ai-order-aliases`)
+`tenant_id`, `customer_id` ('' = general), `ref_key` (normalizado), `ref_text`, `product_id`, `uses`. Única por (tenant, cliente, ref_key).
+
+### Cambio interno
+`AiClientService.structured()` (texto + varias imágenes + `system`); `extractFromImage` ahora la usa.
+
 ## 2026-12-15 — Configuración de IA y lectura de licencia del chofer
 
 **Qué cambió:** cada organización configura su propio proveedor de IA (por ahora Claude de Anthropic), su llave y el modelo. Primera función: leer la foto de la licencia en Logística › Agregar chofer.

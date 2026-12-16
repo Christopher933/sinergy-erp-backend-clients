@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.323:0.0.323-1796800077308",
-    "version": "0.0.323",
-    "buildId": "0.0.323-1796800077308",
-    "channel": "frontend",
-    "title": "Versión 0.0.323",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Logística: al importar de 3D Tracking se pueden enlazar los camiones existentes por nombre o placa para ver su ubicación en tiempo real; la lista de Rastreo GPS ya no corta la fila ni los tips de los botones.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:07:57.308Z"
-  },
-  {
-    "releaseKey": "backend:0.0.292:0.0.292-backend-1796800116900",
-    "version": "0.0.292",
-    "buildId": "0.0.292-backend-1796800116900",
-    "channel": "backend",
-    "title": "Versión 0.0.292",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:08:36.900Z"
-  },
-  {
     "releaseKey": "frontend:0.0.324:0.0.324-1796801172536",
     "version": "0.0.324",
     "buildId": "0.0.324-1796801172536",
@@ -3372,5 +3342,39 @@
       }
     ],
     "releasedAt": "2026-12-16T21:43:43.560Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.426:0.0.426-1797458383948",
+    "version": "0.0.426",
+    "buildId": "0.0.426-1797458383948",
+    "channel": "frontend",
+    "title": "Versión 0.0.426",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva pestaña «Crear orden con IA» en Órdenes de venta: chat con voz y capturas que arma el pedido, busca cada producto en el catálogo, da opciones cuando hay duda y abre el alta ya llena; aprende por cliente. Al abrir el alta, el calendari",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T21:59:43.948Z"
+  },
+  {
+    "releaseKey": "backend:0.0.392:0.0.392-backend-1797458430406",
+    "version": "0.0.392",
+    "buildId": "0.0.392-backend-1797458430406",
+    "channel": "backend",
+    "title": "Versión 0.0.392",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ai"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:00:30.406Z"
   }
 ]

@@ -16,6 +16,7 @@ const ai_secret_cipher_service_1 = require("./services/ai-secret-cipher.service"
 const ai_settings_service_1 = require("./services/ai-settings.service");
 const ai_client_service_1 = require("./services/ai-client.service");
 const driver_license_reader_service_1 = require("./services/driver-license-reader.service");
+const sales_order_assistant_service_1 = require("./services/sales-order-assistant.service");
 let AiModule = class AiModule {
 };
 exports.AiModule = AiModule;
@@ -23,7 +24,7 @@ exports.AiModule = AiModule = __decorate([
     (0, common_1.Module)({
         imports: [typeorm_1.TypeOrmModule.forFeature([third_party_config_entity_1.ThirdPartyConfig]), rbac_module_1.RBACModule],
         controllers: [ai_controller_1.AiController],
-        providers: [ai_secret_cipher_service_1.AiSecretCipherService, ai_settings_service_1.AiSettingsService, ai_client_service_1.AiClientService, driver_license_reader_service_1.DriverLicenseReaderService],
+        providers: [ai_secret_cipher_service_1.AiSecretCipherService, ai_settings_service_1.AiSettingsService, ai_client_service_1.AiClientService, driver_license_reader_service_1.DriverLicenseReaderService, sales_order_assistant_service_1.SalesOrderAssistantService],
         exports: [ai_client_service_1.AiClientService, ai_settings_service_1.AiSettingsService],
     })
 ], AiModule);

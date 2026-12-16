@@ -18,6 +18,20 @@ export interface AiImageExtractionRequest {
   schema: Record<string, unknown>;
 }
 
+export type AiContentBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; mediaType: AiImageMediaType; data: string };
+
+export interface AiStructuredRequest {
+  system?: string;
+  content: AiContentBlock[];
+  /** JSON Schema de la respuesta. */
+  schema: Record<string, unknown>;
+  maxTokens?: number;
+  effort?: 'low' | 'medium' | 'high';
+  refusalMessage?: string;
+}
+
 /** Modelos con respaldo automático del servidor si el modelo principal rechaza la solicitud. */
 const SERVER_FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-sonnet-5-5']);
 
@@ -47,43 +61,57 @@ export class AiClientService {
 
   /** Lee una imagen y devuelve el JSON que pide `schema`. */
   async extractFromImage<T>(tenantId: string, request: AiImageExtractionRequest): Promise<T> {
+    return this.structured<T>(tenantId, {
+      content: [
+        { type: 'image', mediaType: request.mediaType, data: request.imageBase64 },
+        { type: 'text', text: request.instructions },
+      ],
+      schema: request.schema,
+      refusalMessage: 'La IA no pudo leer esta imagen. Llena los datos a mano.',
+    });
+  }
+
+  /**
+   * Una vuelta a la IA con texto e imágenes; la respuesta sale como el JSON de `schema`
+   * (structured outputs). `system` lleva las reglas fijas de la función.
+   */
+  async structured<T>(tenantId: string, request: AiStructuredRequest): Promise<T> {
     const config = await this.settings.requireActive(tenantId);
     if (config.provider !== 'anthropic') throw new BadRequestException('Proveedor de IA no soportado');
     const client = await this.anthropicClient(config);
     const useFallback = SERVER_FALLBACK_MODELS.has(config.model);
 
+    const content = request.content.map((block) =>
+      block.type === 'image'
+        ? {
+            type: 'image' as const,
+            source: { type: 'base64' as const, media_type: block.mediaType, data: block.data },
+          }
+        : { type: 'text' as const, text: block.text },
+    );
+
     let response: Anthropic.Beta.BetaMessage;
     try {
       response = await client.beta.messages.create({
         model: config.model,
-        max_tokens: 8000,
+        max_tokens: request.maxTokens ?? 8000,
         ...(useFallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
+        ...(request.system ? { system: request.system } : {}),
         output_config: {
-          effort: 'low',
+          effort: request.effort ?? 'low',
           format: { type: 'json_schema', schema: request.schema },
         },
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                source: { type: 'base64', media_type: request.mediaType, data: request.imageBase64 },
-              },
-              { type: 'text', text: request.instructions },
-            ],
-          },
-        ],
+        messages: [{ role: 'user', content }],
       });
     } catch (error) {
       throw await this.toUserError(error);
     }
 
     if (response.stop_reason === 'refusal') {
-      throw new BadRequestException('La IA no pudo leer esta imagen. Llena los datos a mano.');
+      throw new BadRequestException(request.refusalMessage ?? 'La IA no pudo atender esta solicitud.');
     }
     if (response.stop_reason === 'max_tokens') {
-      throw new BadGatewayException('La IA no terminó de leer la imagen. Intenta otra vez.');
+      throw new BadGatewayException('La IA no terminó de responder. Intenta con menos información.');
     }
     const text = response.content
       .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === 'text')

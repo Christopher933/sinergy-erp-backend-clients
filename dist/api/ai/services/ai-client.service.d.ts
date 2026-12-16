@@ -6,6 +6,22 @@ export interface AiImageExtractionRequest {
     instructions: string;
     schema: Record<string, unknown>;
 }
+export type AiContentBlock = {
+    type: 'text';
+    text: string;
+} | {
+    type: 'image';
+    mediaType: AiImageMediaType;
+    data: string;
+};
+export interface AiStructuredRequest {
+    system?: string;
+    content: AiContentBlock[];
+    schema: Record<string, unknown>;
+    maxTokens?: number;
+    effort?: 'low' | 'medium' | 'high';
+    refusalMessage?: string;
+}
 export declare class AiClientService {
     private readonly settings;
     private readonly logger;
@@ -15,6 +31,7 @@ export declare class AiClientService {
         model: string;
     }>;
     extractFromImage<T>(tenantId: string, request: AiImageExtractionRequest): Promise<T>;
+    structured<T>(tenantId: string, request: AiStructuredRequest): Promise<T>;
     private anthropicClient;
     private loadSdk;
     private toUserError;

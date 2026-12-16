@@ -35,43 +35,49 @@ let AiClientService = AiClientService_1 = class AiClientService {
         return { ok: true, model: config.model };
     }
     async extractFromImage(tenantId, request) {
+        return this.structured(tenantId, {
+            content: [
+                { type: 'image', mediaType: request.mediaType, data: request.imageBase64 },
+                { type: 'text', text: request.instructions },
+            ],
+            schema: request.schema,
+            refusalMessage: 'La IA no pudo leer esta imagen. Llena los datos a mano.',
+        });
+    }
+    async structured(tenantId, request) {
         const config = await this.settings.requireActive(tenantId);
         if (config.provider !== 'anthropic')
             throw new common_1.BadRequestException('Proveedor de IA no soportado');
         const client = await this.anthropicClient(config);
         const useFallback = SERVER_FALLBACK_MODELS.has(config.model);
+        const content = request.content.map((block) => block.type === 'image'
+            ? {
+                type: 'image',
+                source: { type: 'base64', media_type: block.mediaType, data: block.data },
+            }
+            : { type: 'text', text: block.text });
         let response;
         try {
             response = await client.beta.messages.create({
                 model: config.model,
-                max_tokens: 8000,
+                max_tokens: request.maxTokens ?? 8000,
                 ...(useFallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
+                ...(request.system ? { system: request.system } : {}),
                 output_config: {
-                    effort: 'low',
+                    effort: request.effort ?? 'low',
                     format: { type: 'json_schema', schema: request.schema },
                 },
-                messages: [
-                    {
-                        role: 'user',
-                        content: [
-                            {
-                                type: 'image',
-                                source: { type: 'base64', media_type: request.mediaType, data: request.imageBase64 },
-                            },
-                            { type: 'text', text: request.instructions },
-                        ],
-                    },
-                ],
+                messages: [{ role: 'user', content }],
             });
         }
         catch (error) {
             throw await this.toUserError(error);
         }
         if (response.stop_reason === 'refusal') {
-            throw new common_1.BadRequestException('La IA no pudo leer esta imagen. Llena los datos a mano.');
+            throw new common_1.BadRequestException(request.refusalMessage ?? 'La IA no pudo atender esta solicitud.');
         }
         if (response.stop_reason === 'max_tokens') {
-            throw new common_1.BadGatewayException('La IA no terminó de leer la imagen. Intenta otra vez.');
+            throw new common_1.BadGatewayException('La IA no terminó de responder. Intenta con menos información.');
         }
         const text = response.content
             .filter((block) => block.type === 'text')

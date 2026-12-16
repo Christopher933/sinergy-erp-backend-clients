@@ -6704,6 +6704,16 @@
       "version": "0.0.391",
       "shippedAt": "2026-12-16T13:44:05-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-135934",
+      "at": "2026-12-16T13:59:34-08:00",
+      "scope": "both",
+      "message": "Nueva pestaña «Crear orden con IA» en Órdenes de venta: chat con voz y capturas que arma el pedido, busca cada producto en el catálogo, da opciones cuando hay duda y abre el alta ya llena; aprende por cliente. Al abrir el alta, el calendari",
+      "status": "shipped",
+      "version": "0.0.392",
+      "shippedAt": "2026-12-16T14:00:52-08:00",
+      "module": "sales"
     }
   ]
 }
