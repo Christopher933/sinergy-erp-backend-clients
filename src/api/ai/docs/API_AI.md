@@ -1,5 +1,11 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-16 — Asistente de órdenes: PDF, Excel y cliente por nombre
+
+- `sales-order/turn` acepta además de fotos: **PDF** (bloque `document`, máx. 10 MB) y **Excel/CSV** (`xlsx`, `xls`, `xlsm`, `csv`, `ods`; máx. 5 MB; se convierte a CSV por hoja, hasta 60 000 caracteres). Máx. 6 archivos.
+- Cliente: `{ id, name, detail }`: `name` es el nombre del cliente (nombre y apellido) y `detail` la empresa/razón social. Al buscar pesa más el nombre, también pegado («ALMAVERDE» = «alma verde»).
+- `AiClientService.structured()` acepta bloques `document` (PDF).
+
 ## 2026-12-16 — Crear orden de venta con IA (chat)
 
 **Qué cambió:** nueva función `sales_order_assistant`. Un chat recibe texto e imágenes (orden de compra del cliente) y devuelve el borrador con cada renglón buscado en el catálogo.

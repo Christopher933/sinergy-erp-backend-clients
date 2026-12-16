@@ -13,6 +13,10 @@ export type AiContentBlock = {
     type: 'image';
     mediaType: AiImageMediaType;
     data: string;
+} | {
+    type: 'document';
+    data: string;
+    title?: string;
 };
 export interface AiStructuredRequest {
     system?: string;

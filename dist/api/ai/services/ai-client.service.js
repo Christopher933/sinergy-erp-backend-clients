@@ -50,12 +50,22 @@ let AiClientService = AiClientService_1 = class AiClientService {
             throw new common_1.BadRequestException('Proveedor de IA no soportado');
         const client = await this.anthropicClient(config);
         const useFallback = SERVER_FALLBACK_MODELS.has(config.model);
-        const content = request.content.map((block) => block.type === 'image'
-            ? {
-                type: 'image',
-                source: { type: 'base64', media_type: block.mediaType, data: block.data },
+        const content = request.content.map((block) => {
+            if (block.type === 'image') {
+                return {
+                    type: 'image',
+                    source: { type: 'base64', media_type: block.mediaType, data: block.data },
+                };
             }
-            : { type: 'text', text: block.text });
+            if (block.type === 'document') {
+                return {
+                    type: 'document',
+                    source: { type: 'base64', media_type: 'application/pdf', data: block.data },
+                    ...(block.title ? { title: block.title } : {}),
+                };
+            }
+            return { type: 'text', text: block.text };
+        });
         let response;
         try {
             response = await client.beta.messages.create({

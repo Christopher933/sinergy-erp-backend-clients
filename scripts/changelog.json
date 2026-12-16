@@ -6724,6 +6724,16 @@
       "version": "0.0.393",
       "shippedAt": "2026-12-16T14:10:25-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-143028",
+      "at": "2026-12-16T14:30:28-08:00",
+      "scope": "both",
+      "message": "Crear orden con IA: datos de la orden en el borrador con las reglas de cada empresa (fecha, hora, razón social, sucursal, ruta…), cliente por su nombre con flechas, chat más chico, fotos en grande y acepta PDF y Excel. Alta de orden: Cantid",
+      "status": "shipped",
+      "version": "0.0.394",
+      "shippedAt": "2026-12-16T14:31:37-08:00",
+      "module": "sales"
     }
   ]
 }

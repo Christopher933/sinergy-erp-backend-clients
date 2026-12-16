@@ -82,9 +82,9 @@ export class AiController {
   @Post('sales-order/turn')
   @HttpCode(HttpStatus.OK)
   @RequirePermissions({ entityType: 'sales_orders', action: 'Create' })
-  @UseInterceptors(FilesInterceptor('files', 6, { limits: { fileSize: 6 * 1024 * 1024 } }))
+  @UseInterceptors(FilesInterceptor('files', 6, { limits: { fileSize: 11 * 1024 * 1024 } }))
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Crear orden con IA: un mensaje del chat (texto + capturas) → renglones con su producto' })
+  @ApiOperation({ summary: 'Crear orden con IA: un mensaje del chat (texto + fotos, PDF o Excel) → renglones con su producto' })
   salesOrderTurn(@Body() dto: SalesOrderAssistantTurnDto, @UploadedFiles() files: Express.Multer.File[], @Req() req) {
     return this.orderAssistant.turn(
       this.tenantId(req),

@@ -25,6 +25,7 @@ export interface AssistantProduct {
 export interface AssistantCustomer {
     id: string;
     name: string;
+    detail: string | null;
 }
 export interface AssistantLine {
     ref: string;
@@ -65,6 +66,7 @@ export declare class SalesOrderAssistantService {
     private findProductRows;
     private loadProducts;
     private loadAliases;
-    private validateImages;
+    private readAttachments;
+    private sheetToText;
     private turnText;
 }

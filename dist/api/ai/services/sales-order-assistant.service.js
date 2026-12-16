@@ -1,10 +1,43 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
@@ -17,12 +50,17 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const crypto_1 = require("crypto");
 const typeorm_2 = require("typeorm");
+const XLSX = __importStar(require("xlsx"));
 const ai_client_service_1 = require("./ai-client.service");
 const order_match_util_1 = require("../utils/order-match.util");
 const sales_order_assistant_prompts_1 = require("../utils/sales-order-assistant.prompts");
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+const MAX_SHEET_BYTES = 5 * 1024 * 1024;
+const MAX_SHEET_CHARS = 60000;
 const MAX_IMAGES = 6;
+const SHEET_EXTENSIONS = /\.(xlsx|xlsm|xls|csv|ods)$/i;
 const MAX_OPTIONS = 5;
 const MAX_LINES = 120;
 let SalesOrderAssistantService = class SalesOrderAssistantService {
@@ -33,15 +71,15 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
         this.dataSource = dataSource;
     }
     async turn(tenantId, input, files = []) {
-        const images = this.validateImages(files);
-        if (!input.message.trim() && !images.length) {
-            throw new common_1.BadRequestException('Escribe qué necesitas o sube una captura del pedido.');
+        const attachments = this.readAttachments(files);
+        if (!input.message.trim() && !attachments.length) {
+            throw new common_1.BadRequestException('Escribe qué necesitas o sube una captura, PDF o Excel del pedido.');
         }
         const customer = input.customer_id ? await this.loadCustomer(tenantId, input.customer_id) : null;
         const extracted = await this.ai.structured(tenantId, {
             system: sales_order_assistant_prompts_1.ASSISTANT_SYSTEM,
             content: [
-                ...images.map((image) => ({ type: 'image', mediaType: image.mediaType, data: image.data })),
+                ...attachments,
                 { type: 'text', text: this.turnText(input, customer) },
             ],
             schema: sales_order_assistant_prompts_1.ASSISTANT_EXTRACT_SCHEMA,
@@ -94,10 +132,10 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
             .map(({ row, score }) => ({ id: row.id, name: row.name, sku: row.sku, score }));
     }
     async loadCustomer(tenantId, customerId) {
-        const rows = await this.dataSource.query(`SELECT id, name, lastname, company_name FROM customers WHERE tenant_id = ? AND id = ? LIMIT 1`, [tenantId, customerId]);
+        const rows = await this.dataSource.query(`SELECT id, name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ? AND id = ? LIMIT 1`, [tenantId, customerId]);
         if (!rows.length)
             throw new common_1.NotFoundException('Cliente no encontrado');
-        return { id: String(rows[0].id), name: customerName(rows[0]) };
+        return toCustomer(rows[0]);
     }
     async resolveCustomer(tenantId, hint) {
         const text = String(hint ?? '').trim();
@@ -112,9 +150,10 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
        WHERE tenant_id = ? AND (${likes.join(' OR ')}) LIMIT 60`, [tenantId, ...params]);
         const scored = rows
             .map((row) => {
-            const name = customerName(row);
-            const score = Math.max((0, order_match_util_1.matchScore)(text, { name }), (0, order_match_util_1.matchScore)(text, { name: String(row.fiscal_razon_social ?? '') }));
-            return { customer: { id: String(row.id), name }, score };
+            const customer = toCustomer(row);
+            const fullName = [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ');
+            const score = Math.max(compactScore(text, fullName), compactScore(text, String(row.name ?? '')), (0, order_match_util_1.matchScore)(text, { name: fullName }), (0, order_match_util_1.matchScore)(text, { name: String(row.name ?? '') }), (0, order_match_util_1.matchScore)(text, { name: String(row.company_name ?? '') }) * 0.95, (0, order_match_util_1.matchScore)(text, { name: String(row.fiscal_razon_social ?? '') }) * 0.9);
+            return { customer, score };
         })
             .filter((item) => item.score >= 0.34)
             .sort((a, b) => b.score - a.score)
@@ -246,17 +285,56 @@ let SalesOrderAssistantService = class SalesOrderAssistantService {
         }
         return map;
     }
-    validateImages(files) {
+    readAttachments(files) {
         if (files.length > MAX_IMAGES)
-            throw new common_1.BadRequestException(`Sube máximo ${MAX_IMAGES} imágenes por mensaje.`);
+            throw new common_1.BadRequestException(`Sube máximo ${MAX_IMAGES} archivos por mensaje.`);
         return files.map((file) => {
-            if (!ALLOWED_TYPES.includes(file.mimetype)) {
-                throw new common_1.BadRequestException('Solo se aceptan imágenes JPG, PNG, WEBP o GIF.');
+            const name = String(file.originalname || 'archivo');
+            if (ALLOWED_TYPES.includes(file.mimetype)) {
+                if (file.size > MAX_IMAGE_BYTES)
+                    throw new common_1.BadRequestException(`La imagen «${name}» pesa más de 5 MB.`);
+                return { type: 'image', mediaType: file.mimetype, data: file.buffer.toString('base64') };
             }
-            if (file.size > MAX_IMAGE_BYTES)
-                throw new common_1.BadRequestException('Cada imagen debe pesar menos de 5 MB.');
-            return { mediaType: file.mimetype, data: file.buffer.toString('base64') };
+            if (file.mimetype === 'application/pdf' || /\.pdf$/i.test(name)) {
+                if (file.size > MAX_PDF_BYTES)
+                    throw new common_1.BadRequestException(`El PDF «${name}» pesa más de 10 MB.`);
+                return { type: 'document', data: file.buffer.toString('base64'), title: name.slice(0, 120) };
+            }
+            if (SHEET_EXTENSIONS.test(name) || /spreadsheet|excel|csv/i.test(file.mimetype)) {
+                if (file.size > MAX_SHEET_BYTES)
+                    throw new common_1.BadRequestException(`El archivo «${name}» pesa más de 5 MB.`);
+                return { type: 'text', text: this.sheetToText(file.buffer, name) };
+            }
+            throw new common_1.BadRequestException(`«${name}» no se puede leer. Sube fotos, PDF o Excel.`);
         });
+    }
+    sheetToText(buffer, name) {
+        let workbook;
+        try {
+            workbook = XLSX.read(buffer, { type: 'buffer', cellDates: true });
+        }
+        catch {
+            throw new common_1.BadRequestException(`No se pudo abrir «${name}». Revisa que sea un Excel o CSV válido.`);
+        }
+        let budget = MAX_SHEET_CHARS;
+        const parts = [`Archivo de hoja de cálculo «${name}» (convertido a CSV):`];
+        for (const sheetName of workbook.SheetNames) {
+            if (budget <= 0)
+                break;
+            const csv = XLSX.utils
+                .sheet_to_csv(workbook.Sheets[sheetName], { blankrows: false })
+                .split('\n')
+                .filter((row) => row.replace(/,/g, '').trim())
+                .join('\n');
+            if (!csv)
+                continue;
+            const chunk = csv.length > budget ? `${csv.slice(0, budget)}\n[… recortado]` : csv;
+            budget -= chunk.length;
+            parts.push(`--- Hoja «${sheetName}» ---\n${chunk}`);
+        }
+        if (parts.length === 1)
+            parts.push('(sin datos)');
+        return parts.join('\n');
     }
     turnText(input, customer) {
         const history = (input.history ?? [])
@@ -285,10 +363,25 @@ exports.SalesOrderAssistantService = SalesOrderAssistantService = __decorate([
     __metadata("design:paramtypes", [ai_client_service_1.AiClientService,
         typeorm_2.DataSource])
 ], SalesOrderAssistantService);
-function customerName(row) {
-    const company = String(row.company_name ?? '').trim();
-    if (company)
-        return company;
-    return [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ') || 'Cliente';
+function toCustomer(row) {
+    const fullName = [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ');
+    const company = String(row.company_name ?? '').trim() || String(row.fiscal_razon_social ?? '').trim();
+    const name = fullName || company || 'Cliente';
+    const detail = company && normalizeName(company) !== normalizeName(name) ? company : null;
+    return { id: String(row.id), name, detail };
+}
+function compactScore(query, name) {
+    const a = normalizeName(query).replace(/[^a-z0-9]/g, '');
+    const b = normalizeName(name).replace(/[^a-z0-9]/g, '');
+    if (a.length < 3 || b.length < 3)
+        return 0;
+    if (a === b)
+        return 1;
+    if (Math.min(a.length, b.length) >= 4 && (b.startsWith(a) || a.startsWith(b)))
+        return 0.8;
+    return 0;
+}
+function normalizeName(value) {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 //# sourceMappingURL=sales-order-assistant.service.js.map

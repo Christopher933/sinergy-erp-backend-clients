@@ -2,7 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import { DataSource } from 'typeorm';
-import { AiClientService, AiImageMediaType } from './ai-client.service';
+import * as XLSX from 'xlsx';
+import { AiClientService, AiContentBlock, AiImageMediaType } from './ai-client.service';
 import { matchScore, obviousMatch, refKey, searchTokens } from '../utils/order-match.util';
 import {
   ASSISTANT_EXTRACT_SCHEMA,
@@ -13,7 +14,12 @@ import {
 
 const ALLOWED_TYPES: AiImageMediaType[] = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+const MAX_SHEET_BYTES = 5 * 1024 * 1024;
+/** Texto máximo por hoja de cálculo (lo demás se corta y se avisa). */
+const MAX_SHEET_CHARS = 60000;
 const MAX_IMAGES = 6;
+const SHEET_EXTENSIONS = /\.(xlsx|xlsm|xls|csv|ods)$/i;
 const MAX_OPTIONS = 5;
 const MAX_LINES = 120;
 
@@ -46,7 +52,10 @@ export interface AssistantProduct {
 
 export interface AssistantCustomer {
   id: string;
+  /** Nombre del cliente (nombre y apellido); si no tiene, la empresa. */
   name: string;
+  /** Empresa o razón social, si es distinta del nombre. */
+  detail: string | null;
 }
 
 export interface AssistantLine {
@@ -102,16 +111,16 @@ export class SalesOrderAssistantService {
   ) {}
 
   async turn(tenantId: string, input: AssistantTurnInput, files: Express.Multer.File[] = []): Promise<AssistantTurnResult> {
-    const images = this.validateImages(files);
-    if (!input.message.trim() && !images.length) {
-      throw new BadRequestException('Escribe qué necesitas o sube una captura del pedido.');
+    const attachments = this.readAttachments(files);
+    if (!input.message.trim() && !attachments.length) {
+      throw new BadRequestException('Escribe qué necesitas o sube una captura, PDF o Excel del pedido.');
     }
 
     const customer = input.customer_id ? await this.loadCustomer(tenantId, input.customer_id) : null;
     const extracted = await this.ai.structured<ExtractResult>(tenantId, {
       system: ASSISTANT_SYSTEM,
       content: [
-        ...images.map((image) => ({ type: 'image' as const, mediaType: image.mediaType, data: image.data })),
+        ...attachments,
         { type: 'text', text: this.turnText(input, customer) },
       ],
       schema: ASSISTANT_EXTRACT_SCHEMA,
@@ -178,11 +187,11 @@ export class SalesOrderAssistantService {
 
   private async loadCustomer(tenantId: string, customerId: string): Promise<AssistantCustomer> {
     const rows = await this.dataSource.query(
-      `SELECT id, name, lastname, company_name FROM customers WHERE tenant_id = ? AND id = ? LIMIT 1`,
+      `SELECT id, name, lastname, company_name, fiscal_razon_social FROM customers WHERE tenant_id = ? AND id = ? LIMIT 1`,
       [tenantId, customerId],
     );
     if (!rows.length) throw new NotFoundException('Cliente no encontrado');
-    return { id: String(rows[0].id), name: customerName(rows[0]) };
+    return toCustomer(rows[0]);
   }
 
   private async resolveCustomer(tenantId: string, hint: string | null): Promise<AssistantTurnResult['customer']> {
@@ -199,12 +208,18 @@ export class SalesOrderAssistantService {
     );
     const scored = rows
       .map((row) => {
-        const name = customerName(row);
+        const customer = toCustomer(row);
+        // Primero el nombre del cliente; la empresa y la razón social también cuentan.
+        const fullName = [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ');
         const score = Math.max(
-          matchScore(text, { name }),
-          matchScore(text, { name: String(row.fiscal_razon_social ?? '') }),
+          compactScore(text, fullName),
+          compactScore(text, String(row.name ?? '')),
+          matchScore(text, { name: fullName }),
+          matchScore(text, { name: String(row.name ?? '') }),
+          matchScore(text, { name: String(row.company_name ?? '') }) * 0.95,
+          matchScore(text, { name: String(row.fiscal_razon_social ?? '') }) * 0.9,
         );
-        return { customer: { id: String(row.id), name }, score };
+        return { customer, score };
       })
       .filter((item) => item.score >= 0.34)
       .sort((a, b) => b.score - a.score)
@@ -358,15 +373,53 @@ export class SalesOrderAssistantService {
 
   // ---------- Entrada ----------
 
-  private validateImages(files: Express.Multer.File[]): { mediaType: AiImageMediaType; data: string }[] {
-    if (files.length > MAX_IMAGES) throw new BadRequestException(`Sube máximo ${MAX_IMAGES} imágenes por mensaje.`);
+  /**
+   * Adjuntos del mensaje: fotos (imagen), PDF (documento) y hojas de cálculo (se pasan a texto CSV,
+   * una sección por hoja). Máximo 6 archivos.
+   */
+  private readAttachments(files: Express.Multer.File[]): AiContentBlock[] {
+    if (files.length > MAX_IMAGES) throw new BadRequestException(`Sube máximo ${MAX_IMAGES} archivos por mensaje.`);
     return files.map((file) => {
-      if (!ALLOWED_TYPES.includes(file.mimetype as AiImageMediaType)) {
-        throw new BadRequestException('Solo se aceptan imágenes JPG, PNG, WEBP o GIF.');
+      const name = String(file.originalname || 'archivo');
+      if (ALLOWED_TYPES.includes(file.mimetype as AiImageMediaType)) {
+        if (file.size > MAX_IMAGE_BYTES) throw new BadRequestException(`La imagen «${name}» pesa más de 5 MB.`);
+        return { type: 'image', mediaType: file.mimetype as AiImageMediaType, data: file.buffer.toString('base64') };
       }
-      if (file.size > MAX_IMAGE_BYTES) throw new BadRequestException('Cada imagen debe pesar menos de 5 MB.');
-      return { mediaType: file.mimetype as AiImageMediaType, data: file.buffer.toString('base64') };
+      if (file.mimetype === 'application/pdf' || /\.pdf$/i.test(name)) {
+        if (file.size > MAX_PDF_BYTES) throw new BadRequestException(`El PDF «${name}» pesa más de 10 MB.`);
+        return { type: 'document', data: file.buffer.toString('base64'), title: name.slice(0, 120) };
+      }
+      if (SHEET_EXTENSIONS.test(name) || /spreadsheet|excel|csv/i.test(file.mimetype)) {
+        if (file.size > MAX_SHEET_BYTES) throw new BadRequestException(`El archivo «${name}» pesa más de 5 MB.`);
+        return { type: 'text', text: this.sheetToText(file.buffer, name) };
+      }
+      throw new BadRequestException(`«${name}» no se puede leer. Sube fotos, PDF o Excel.`);
     });
+  }
+
+  private sheetToText(buffer: Buffer, name: string): string {
+    let workbook: XLSX.WorkBook;
+    try {
+      workbook = XLSX.read(buffer, { type: 'buffer', cellDates: true });
+    } catch {
+      throw new BadRequestException(`No se pudo abrir «${name}». Revisa que sea un Excel o CSV válido.`);
+    }
+    let budget = MAX_SHEET_CHARS;
+    const parts: string[] = [`Archivo de hoja de cálculo «${name}» (convertido a CSV):`];
+    for (const sheetName of workbook.SheetNames) {
+      if (budget <= 0) break;
+      const csv = XLSX.utils
+        .sheet_to_csv(workbook.Sheets[sheetName], { blankrows: false })
+        .split('\n')
+        .filter((row) => row.replace(/,/g, '').trim())
+        .join('\n');
+      if (!csv) continue;
+      const chunk = csv.length > budget ? `${csv.slice(0, budget)}\n[… recortado]` : csv;
+      budget -= chunk.length;
+      parts.push(`--- Hoja «${sheetName}» ---\n${chunk}`);
+    }
+    if (parts.length === 1) parts.push('(sin datos)');
+    return parts.join('\n');
   }
 
   private turnText(input: AssistantTurnInput, customer: AssistantCustomer | null): string {
@@ -390,9 +443,31 @@ export class SalesOrderAssistantService {
   }
 }
 
-function customerName(row: { name?: string | null; lastname?: string | null; company_name?: string | null }): string {
-  const company = String(row.company_name ?? '').trim();
-  if (company) return company;
-  return [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ') || 'Cliente';
+/** Cliente para la pantalla: su nombre primero; la empresa o razón social como detalle. */
+function toCustomer(row: {
+  id: string | number;
+  name?: string | null;
+  lastname?: string | null;
+  company_name?: string | null;
+  fiscal_razon_social?: string | null;
+}): AssistantCustomer {
+  const fullName = [row.name, row.lastname].map((part) => String(part ?? '').trim()).filter(Boolean).join(' ');
+  const company = String(row.company_name ?? '').trim() || String(row.fiscal_razon_social ?? '').trim();
+  const name = fullName || company || 'Cliente';
+  const detail = company && normalizeName(company) !== normalizeName(name) ? company : null;
+  return { id: String(row.id), name, detail };
 }
 
+/** Nombres pegados ("ALMAVERDE" contra "alma verde"): compara sin espacios ni signos. */
+function compactScore(query: string, name: string): number {
+  const a = normalizeName(query).replace(/[^a-z0-9]/g, '');
+  const b = normalizeName(name).replace(/[^a-z0-9]/g, '');
+  if (a.length < 3 || b.length < 3) return 0;
+  if (a === b) return 1;
+  if (Math.min(a.length, b.length) >= 4 && (b.startsWith(a) || a.startsWith(b))) return 0.8;
+  return 0;
+}
+
+function normalizeName(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}

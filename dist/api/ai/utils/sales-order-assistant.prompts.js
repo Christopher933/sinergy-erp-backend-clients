@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ASSISTANT_RESOLVE_SCHEMA = exports.ASSISTANT_RESOLVE_SYSTEM = exports.ASSISTANT_EXTRACT_SCHEMA = exports.ASSISTANT_SYSTEM = void 0;
-exports.ASSISTANT_SYSTEM = `Eres el asistente de ventas de un ERP mexicano. Ayudas a capturar órdenes de venta a partir de lo que el usuario escribe, dicta o pega (capturas de pantalla de órdenes de compra, Excel, WhatsApp, sistemas de clientes).
+exports.ASSISTANT_SYSTEM = `Eres el asistente de ventas de un ERP mexicano. Ayudas a capturar órdenes de venta a partir de lo que el usuario escribe, dicta o pega (fotos o capturas de órdenes de compra, PDF, Excel convertido a CSV, WhatsApp, sistemas de clientes). En un Excel o PDF identifica las columnas de producto, cantidad y unidad aunque tengan otros nombres; ignora totales, precios y encabezados.
 
 Tu trabajo en cada mensaje:
 1. Leer el mensaje nuevo y las imágenes, y actualizar el pedido actual.

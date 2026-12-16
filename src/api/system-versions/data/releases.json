@@ -1,41 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.325:0.0.325-1796801790362",
-    "version": "0.0.325",
-    "buildId": "0.0.325-1796801790362",
-    "channel": "frontend",
-    "title": "Versión 0.0.325",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Producto: General en tarjetas, Sobre pedido con su propia sección y atributos en su propia pestaña con explicación.",
-        "module": "products",
-        "moduleLabel": "Productos"
-      },
-      {
-        "scope": "frontend",
-        "message": "Logística: el folio de la venta en un viaje abre la orden encima, sin salir del viaje.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:36:30.362Z"
-  },
-  {
-    "releaseKey": "backend:0.0.294:0.0.294-backend-1796801827169",
-    "version": "0.0.294",
-    "buildId": "0.0.294-backend-1796801827169",
-    "channel": "backend",
-    "title": "Versión 0.0.294",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-09T07:37:07.169Z"
-  },
-  {
     "releaseKey": "frontend:0.0.326:0.0.326-1796803865438",
     "version": "0.0.326",
     "buildId": "0.0.326-1796803865438",
@@ -3354,5 +3318,39 @@
       }
     ],
     "releasedAt": "2026-12-16T22:10:04.074Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.428:0.0.428-1797460239803",
+    "version": "0.0.428",
+    "buildId": "0.0.428-1797460239803",
+    "channel": "frontend",
+    "title": "Versión 0.0.428",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Crear orden con IA: datos de la orden en el borrador con las reglas de cada empresa (fecha, hora, razón social, sucursal, ruta…), cliente por su nombre con flechas, chat más chico, fotos en grande y acepta PDF y Excel. Alta de orden: Cantid",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:30:39.803Z"
+  },
+  {
+    "releaseKey": "backend:0.0.394:0.0.394-backend-1797460275591",
+    "version": "0.0.394",
+    "buildId": "0.0.394-backend-1797460275591",
+    "channel": "backend",
+    "title": "Versión 0.0.394",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ai"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:31:15.591Z"
   }
 ]

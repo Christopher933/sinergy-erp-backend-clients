@@ -20,7 +20,9 @@ export interface AiImageExtractionRequest {
 
 export type AiContentBlock =
   | { type: 'text'; text: string }
-  | { type: 'image'; mediaType: AiImageMediaType; data: string };
+  | { type: 'image'; mediaType: AiImageMediaType; data: string }
+  /** PDF en base64 (la IA lo lee completo: texto e imágenes de cada página). */
+  | { type: 'document'; data: string; title?: string };
 
 export interface AiStructuredRequest {
   system?: string;
@@ -81,14 +83,22 @@ export class AiClientService {
     const client = await this.anthropicClient(config);
     const useFallback = SERVER_FALLBACK_MODELS.has(config.model);
 
-    const content = request.content.map((block) =>
-      block.type === 'image'
-        ? {
-            type: 'image' as const,
-            source: { type: 'base64' as const, media_type: block.mediaType, data: block.data },
-          }
-        : { type: 'text' as const, text: block.text },
-    );
+    const content = request.content.map((block) => {
+      if (block.type === 'image') {
+        return {
+          type: 'image' as const,
+          source: { type: 'base64' as const, media_type: block.mediaType, data: block.data },
+        };
+      }
+      if (block.type === 'document') {
+        return {
+          type: 'document' as const,
+          source: { type: 'base64' as const, media_type: 'application/pdf' as const, data: block.data },
+          ...(block.title ? { title: block.title } : {}),
+        };
+      }
+      return { type: 'text' as const, text: block.text };
+    });
 
     let response: Anthropic.Beta.BetaMessage;
     try {
