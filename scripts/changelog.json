@@ -6654,6 +6654,16 @@
       "version": "0.0.387",
       "shippedAt": "2026-12-16T12:43:31-08:00",
       "module": "employees"
+    },
+    {
+      "id": "20261216-132037",
+      "at": "2026-12-16T13:20:37-08:00",
+      "scope": "frontend",
+      "message": "Alta de orden de venta y cotización con teclado tipo CONTPAQi: Enter pasa al siguiente campo, foco visible, cliente y productos se buscan solos y después de cantidad y precio regresa al buscador. Verdulería y Maderería ya no ven Tipo de ord",
+      "status": "shipped",
+      "version": "0.0.388",
+      "shippedAt": "2026-12-16T13:21:44-08:00",
+      "module": "quotations"
     }
   ]
 }

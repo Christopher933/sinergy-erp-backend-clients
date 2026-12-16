@@ -9,54 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.319:0.0.319-1796798264002",
-    "version": "0.0.319",
-    "buildId": "0.0.319-1796798264002",
-    "channel": "frontend",
-    "title": "Versión 0.0.319",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nuevo flujo Creada → Reservada → En Selección → Armada; Entregadas queda en 0 hasta entregar y se quitó Faltantes del detalle.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "El lote tiene pestaña Retenido con las órdenes que apartan cantidad (físico, retenido y disponible); Mesa de Control muestra a cada almacén la lista para palomear por tarima.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T06:37:44.002Z"
-  },
-  {
-    "releaseKey": "backend:0.0.288:0.0.288-backend-1796798302836",
-    "version": "0.0.288",
-    "buildId": "0.0.288-backend-1796798302836",
-    "channel": "backend",
-    "title": "Versión 0.0.288",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en planner"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-09T06:38:22.836Z"
-  },
-  {
     "releaseKey": "frontend:0.0.320:0.0.320-1796798627959",
     "version": "0.0.320",
     "buildId": "0.0.320-1796798627959",
@@ -3393,5 +3345,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T20:43:10.389Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.422:0.0.422-1797456050423",
+    "version": "0.0.422",
+    "buildId": "0.0.422-1797456050423",
+    "channel": "frontend",
+    "title": "Versión 0.0.422",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Alta de orden de venta y cotización con teclado tipo CONTPAQi: Enter pasa al siguiente campo, foco visible, cliente y productos se buscan solos y después de cantidad y precio regresa al buscador. Verdulería y Maderería ya no ven Tipo de ord",
+        "module": "quotations",
+        "moduleLabel": "Cotizaciones"
+      }
+    ],
+    "releasedAt": "2026-12-16T21:20:50.423Z"
+  },
+  {
+    "releaseKey": "backend:0.0.388:0.0.388-backend-1797456083266",
+    "version": "0.0.388",
+    "buildId": "0.0.388-backend-1797456083266",
+    "channel": "backend",
+    "title": "Versión 0.0.388",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T21:21:23.266Z"
   }
 ];
