@@ -1,57 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.324:0.0.324-1796801172536",
-    "version": "0.0.324",
-    "buildId": "0.0.324-1796801172536",
-    "channel": "frontend",
-    "title": "Versión 0.0.324",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Inventario abre con la razón social predeterminada (respetando las sucursales asignadas a cada empleado) y los lotes demo ahora tienen código corto como VTI-TIJ-SECO-00001.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      },
-      {
-        "scope": "frontend",
-        "message": "Detalle de orden: la pestaña Lotes va después de Productos y el código de lote tiene su propia columna.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "Proveedores: el botón Cargar constancia SAT ya no se aplasta; razón social predeterminada configurable.",
-        "module": "settings",
-        "moduleLabel": "Configuración"
-      },
-      {
-        "scope": "frontend",
-        "message": "Logística: mapa del viaje más limpio con pines chicos y camión encima; globo de la entrega con contacto del cliente y acceso a su ficha.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:26:12.536Z"
-  },
-  {
-    "releaseKey": "backend:0.0.293:0.0.293-backend-1796801211438",
-    "version": "0.0.293",
-    "buildId": "0.0.293-backend-1796801211438",
-    "channel": "backend",
-    "title": "Versión 0.0.293",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en facturación"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:26:51.438Z"
-  },
-  {
     "releaseKey": "frontend:0.0.325:0.0.325-1796801790362",
     "version": "0.0.325",
     "buildId": "0.0.325-1796801790362",
@@ -3376,5 +3324,35 @@
       }
     ],
     "releasedAt": "2026-12-16T22:00:30.406Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.427:0.0.427-1797458968751",
+    "version": "0.0.427",
+    "buildId": "0.0.427-1797458968751",
+    "channel": "frontend",
+    "title": "Versión 0.0.427",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Alta de orden: precio y lista en un solo campo (se llena con la lista y se puede cambiar; dice si es Manual) y la nota como campo chico en el renglón. Crear orden con IA: caja de mensaje rediseñada y buscador de cliente sin doble borde.",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T22:09:28.751Z"
+  },
+  {
+    "releaseKey": "backend:0.0.393:0.0.393-backend-1797459004074",
+    "version": "0.0.393",
+    "buildId": "0.0.393-backend-1797459004074",
+    "channel": "backend",
+    "title": "Versión 0.0.393",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T22:10:04.074Z"
   }
 ]

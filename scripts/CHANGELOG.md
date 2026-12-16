@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.393 · 16 dic
+
+- Ventas · Alta de orden: precio y lista en un solo campo (se llena con la lista y se puede cambiar; dice si es Manual) y la nota como campo chico en el renglón. Crear orden con IA: caja de mensaje rediseñada y buscador de cliente sin doble borde.
+
 #### Versión 0.0.392 · 16 dic
 
 - Ventas · Nueva pestaña «Crear orden con IA» en Órdenes de venta: chat con voz y capturas que arma el pedido, busca cada producto en el catálogo, da opciones cuando hay duda y abre el alta ya llena; aprende por cliente. Al abrir el alta, el calendari

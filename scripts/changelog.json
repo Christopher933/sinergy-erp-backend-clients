@@ -6714,6 +6714,16 @@
       "version": "0.0.392",
       "shippedAt": "2026-12-16T14:00:52-08:00",
       "module": "sales"
+    },
+    {
+      "id": "20261216-140917",
+      "at": "2026-12-16T14:09:17-08:00",
+      "scope": "frontend",
+      "message": "Alta de orden: precio y lista en un solo campo (se llena con la lista y se puede cambiar; dice si es Manual) y la nota como campo chico en el renglón. Crear orden con IA: caja de mensaje rediseñada y buscador de cliente sin doble borde.",
+      "status": "shipped",
+      "version": "0.0.393",
+      "shippedAt": "2026-12-16T14:10:25-08:00",
+      "module": "sales"
     }
   ]
 }
