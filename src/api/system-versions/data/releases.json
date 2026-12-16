@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.310:0.0.310-1796688356741",
-    "version": "0.0.310",
-    "buildId": "0.0.310-1796688356741",
-    "channel": "frontend",
-    "title": "Versión 0.0.310",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Impresoras: pestaña 'Cómo instalar' con la guía completa de QZ Tray, certificado y aviso Allow",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-08T00:05:56.741Z"
-  },
-  {
-    "releaseKey": "backend:0.0.281:0.0.281-backend-1796688397344",
-    "version": "0.0.281",
-    "buildId": "0.0.281-backend-1796688397344",
-    "channel": "backend",
-    "title": "Versión 0.0.281",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-08T00:06:37.344Z"
-  },
-  {
     "releaseKey": "frontend:0.0.311:0.0.311-1796688778908",
     "version": "0.0.311",
     "buildId": "0.0.311-1796688778908",
@@ -3574,5 +3544,35 @@
       }
     ],
     "releasedAt": "2026-12-16T00:11:31.518Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.414:0.0.414-1797380143468",
+    "version": "0.0.414",
+    "buildId": "0.0.414-1797380143468",
+    "channel": "frontend",
+    "title": "Versión 0.0.414",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS: ya no sale «Ocurrió un error en el POS» por cargas que se cortan al volver de imprimir; si una venta falla, el aviso dice el código.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T00:15:43.468Z"
+  },
+  {
+    "releaseKey": "backend:0.0.380:0.0.380-backend-1797380184770",
+    "version": "0.0.380",
+    "buildId": "0.0.380-backend-1797380184770",
+    "channel": "backend",
+    "title": "Versión 0.0.380",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T00:16:24.770Z"
   }
 ]

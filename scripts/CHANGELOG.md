@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.380 · 15 dic
+
+- POS Ventas · POS: ya no sale «Ocurrió un error en el POS» por cargas que se cortan al volver de imprimir; si una venta falla, el aviso dice el código.
+
 #### Versión 0.0.379 · 15 dic
 
 - POS Ventas · Tableta: el botón de sesión del POS muestra solo la sucursal; el vendedor sigue en el menú.
