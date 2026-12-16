@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.389 · 16 dic
+
+- Plataforma · Menú lateral cerrado más angosto (64px) para monitores grandes.
+
 #### Versión 0.0.388 · 16 dic
 
 - Cotizaciones · Alta de orden de venta y cotización con teclado tipo CONTPAQi: Enter pasa al siguiente campo, foco visible, cliente y productos se buscan solos y después de cantidad y precio regresa al buscador. Verdulería y Maderería ya no ven Tipo de ord

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.320:0.0.320-1796798627959",
-        "version": "0.0.320",
-        "buildId": "0.0.320-1796798627959",
-        "channel": "frontend",
-        "title": "Versión 0.0.320",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control: Configurar posiciones con header nuevo, botón Nueva posición junto a la sucursal y modal para crear y editar.",
-                "module": "inventory",
-                "moduleLabel": "Inventario"
-            }
-        ],
-        "releasedAt": "2026-12-09T06:43:47.959Z"
-    },
-    {
-        "releaseKey": "backend:0.0.289:0.0.289-backend-1796798665429",
-        "version": "0.0.289",
-        "buildId": "0.0.289-backend-1796798665429",
-        "channel": "backend",
-        "title": "Versión 0.0.289",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-09T06:44:25.429Z"
-    },
-    {
         "releaseKey": "frontend:0.0.321:0.0.321-1796798877945",
         "version": "0.0.321",
         "buildId": "0.0.321-1796798877945",
@@ -3369,6 +3339,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T21:21:23.266Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.423:0.0.423-1797456172568",
+        "version": "0.0.423",
+        "buildId": "0.0.423-1797456172568",
+        "channel": "frontend",
+        "title": "Versión 0.0.423",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Menú lateral cerrado más angosto (64px) para monitores grandes.",
+                "module": "platform",
+                "moduleLabel": "Plataforma"
+            }
+        ],
+        "releasedAt": "2026-12-16T21:22:52.568Z"
+    },
+    {
+        "releaseKey": "backend:0.0.389:0.0.389-backend-1797456202814",
+        "version": "0.0.389",
+        "buildId": "0.0.389-backend-1797456202814",
+        "channel": "backend",
+        "title": "Versión 0.0.389",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-16T21:23:22.814Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

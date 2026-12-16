@@ -6664,6 +6664,16 @@
       "version": "0.0.388",
       "shippedAt": "2026-12-16T13:21:44-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261216-132234",
+      "at": "2026-12-16T13:22:34-08:00",
+      "scope": "frontend",
+      "message": "Menú lateral cerrado más angosto (64px) para monitores grandes.",
+      "status": "shipped",
+      "version": "0.0.389",
+      "shippedAt": "2026-12-16T13:23:43-08:00",
+      "module": "platform"
     }
   ]
 }
