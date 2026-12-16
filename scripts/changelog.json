@@ -6574,6 +6574,16 @@
       "version": "0.0.380",
       "shippedAt": "2026-12-15T16:16:50-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261215-163139",
+      "at": "2026-12-15T16:31:39-08:00",
+      "scope": "frontend",
+      "message": "Venta directa: Folios muestra todas las ventas del día sin buscar; se quitan Cotizaciones y el botón Cotizar.",
+      "status": "shipped",
+      "version": "0.0.381",
+      "shippedAt": "2026-12-15T16:35:46-08:00",
+      "module": "pos"
     }
   ]
 }

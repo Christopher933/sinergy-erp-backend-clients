@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.381 · 15 dic
+
+- POS Ventas · Venta directa: Folios muestra todas las ventas del día sin buscar; se quitan Cotizaciones y el botón Cotizar.
+
 #### Versión 0.0.380 · 15 dic
 
 - POS Ventas · POS: ya no sale «Ocurrió un error en el POS» por cargas que se cortan al volver de imprimir; si una venta falla, el aviso dice el código.

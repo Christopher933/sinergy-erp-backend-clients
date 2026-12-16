@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.311:0.0.311-1796688778908",
-    "version": "0.0.311",
-    "buildId": "0.0.311-1796688778908",
-    "channel": "frontend",
-    "title": "Versión 0.0.311",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Impresoras: corrige error 'sendData is not a function' en PCs lentas; el instalador encuentra QZ Tray en cualquier carpeta",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-08T00:12:58.908Z"
-  },
-  {
-    "releaseKey": "backend:0.0.282:0.0.282-backend-1796688816681",
-    "version": "0.0.282",
-    "buildId": "0.0.282-backend-1796688816681",
-    "channel": "backend",
-    "title": "Versión 0.0.282",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-08T00:13:36.681Z"
-  },
-  {
     "releaseKey": "frontend:0.0.312:0.0.312-1796770242465",
     "version": "0.0.312",
     "buildId": "0.0.312-1796770242465",
@@ -3583,5 +3553,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T00:16:24.770Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.415:0.0.415-1797381283167",
+    "version": "0.0.415",
+    "buildId": "0.0.415-1797381283167",
+    "channel": "frontend",
+    "title": "Versión 0.0.415",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Venta directa: Folios muestra todas las ventas del día sin buscar; se quitan Cotizaciones y el botón Cotizar.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T00:34:43.167Z"
+  },
+  {
+    "releaseKey": "backend:0.0.381:0.0.381-backend-1797381321974",
+    "version": "0.0.381",
+    "buildId": "0.0.381-backend-1797381321974",
+    "channel": "backend",
+    "title": "Versión 0.0.381",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-16T00:35:21.974Z"
   }
 ];
