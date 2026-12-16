@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.378 · 15 dic
+
+- POS Ventas · La Góndola: IVA 0% en el punto de venta (cobra el precio de lista). Venta directa ya no pide el código de vendedor después de imprimir ni avisa del corte; el menú entra directo a Ventas. Tickets en Android con precios en un solo renglón.
+
 #### Versión 0.0.377 · 15 dic
 
 - POS Ventas · Corrección: la app se quedaba en blanco al abrir después de la actualización.

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.308:0.0.308-1796683991689",
-        "version": "0.0.308",
-        "buildId": "0.0.308-1796683991689",
-        "channel": "frontend",
-        "title": "Versión 0.0.308",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Menú: botón fijo 'Configurar impresora' que abre el selector de impresoras (o la guía para instalar QZ), sin cambiar de color",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-07T22:53:11.689Z"
-    },
-    {
-        "releaseKey": "backend:0.0.279:0.0.279-backend-1796684030980",
-        "version": "0.0.279",
-        "buildId": "0.0.279-backend-1796684030980",
-        "channel": "backend",
-        "title": "Versión 0.0.279",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en public leads"
-            }
-        ],
-        "releasedAt": "2026-12-07T22:53:50.980Z"
-    },
-    {
         "releaseKey": "frontend:0.0.309:0.0.309-1796686906286",
         "version": "0.0.309",
         "buildId": "0.0.309-1796686906286",
@@ -3571,6 +3541,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-15T23:52:31.567Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.412:0.0.412-1797379366098",
+        "version": "0.0.412",
+        "buildId": "0.0.412-1797379366098",
+        "channel": "frontend",
+        "title": "Versión 0.0.412",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La Góndola: IVA 0% en el punto de venta (cobra el precio de lista). Venta directa ya no pide el código de vendedor después de imprimir ni avisa del corte; el menú entra directo a Ventas. Tickets en Android con precios en un solo renglón.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-16T00:02:46.098Z"
+    },
+    {
+        "releaseKey": "backend:0.0.378:0.0.378-backend-1797379406644",
+        "version": "0.0.378",
+        "buildId": "0.0.378-backend-1797379406644",
+        "channel": "backend",
+        "title": "Versión 0.0.378",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-16T00:03:26.644Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
