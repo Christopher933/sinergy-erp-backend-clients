@@ -31,6 +31,8 @@ export interface PlannerCard {
   invoice?: PlannerInvoiceSummary | null;
   /** Hora de entrega «HH:mm» capturada en la venta. */
   delivery_time?: string | null;
+  /** Alta de la venta (UTC, ISO). Acomoda el día cuando no hay orden manual. */
+  created_at?: string | null;
   /** Orden en Creada: sin inventario suficiente; no puede ir en un envío. */
   stock_short?: boolean;
 }
@@ -134,6 +136,10 @@ function compareDay(left: PlannerCard, right: PlannerCard): number {
   const leftOrder = left.sort_order ?? Number.MAX_SAFE_INTEGER;
   const rightOrder = right.sort_order ?? Number.MAX_SAFE_INTEGER;
   if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+  // Sin orden manual: por hora de creación (la hora del cliente es opcional y no acomoda).
+  const leftCreated = left.created_at ?? '';
+  const rightCreated = right.created_at ?? '';
+  if (leftCreated !== rightCreated) return leftCreated < rightCreated ? -1 : 1;
   return left.folio.localeCompare(right.folio, 'es');
 }
 

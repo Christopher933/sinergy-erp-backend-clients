@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.391 · 16 dic
+
+- Logística · Planificador: cada orden muestra la hora en que se creó (es la que acomoda) y, si el cliente pidió hora, sale abajo en otro color como opcional. Ya se puede reacomodar seguido en la vista del día y los envíos cuyo viaje ya salió muestran un
+- Ventas · Alta de orden de venta y cotización: la razón social siempre arranca seleccionada y la hora de entrega dice que es opcional.
+
 #### Versión 0.0.390 · 16 dic
 
 - Cotizaciones · La primera pantalla del alta de orden de venta y cotización quedó en una sola tarjeta, en el orden de captura (fecha, cliente, razón social, sucursal, opciones, notas). Cada empresa sigue decidiendo qué campos ve en Configuración › Órdenes

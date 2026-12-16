@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.322:0.0.322-1796799755616",
-    "version": "0.0.322",
-    "buildId": "0.0.322-1796799755616",
-    "channel": "frontend",
-    "title": "Versión 0.0.322",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Logística: Flota tiene botón Importar de 3D Tracking que da de alta las unidades del GPS; los viajes ahora tienen folio legible como NOV926-LUN-1.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:02:35.616Z"
-  },
-  {
-    "releaseKey": "backend:0.0.291:0.0.291-backend-1796799793172",
-    "version": "0.0.291",
-    "buildId": "0.0.291-backend-1796799793172",
-    "channel": "backend",
-    "title": "Versión 0.0.291",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en logística"
-      }
-    ],
-    "releasedAt": "2026-12-09T07:03:13.172Z"
-  },
-  {
     "releaseKey": "frontend:0.0.323:0.0.323-1796800077308",
     "version": "0.0.323",
     "buildId": "0.0.323-1796800077308",
@@ -3375,5 +3345,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-16T21:25:24.354Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.425:0.0.425-1797457389208",
+    "version": "0.0.425",
+    "buildId": "0.0.425-1797457389208",
+    "channel": "frontend",
+    "title": "Versión 0.0.425",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Planificador: cada orden muestra la hora en que se creó (es la que acomoda) y, si el cliente pidió hora, sale abajo en otro color como opcional. Ya se puede reacomodar seguido en la vista del día y los envíos cuyo viaje ya salió muestran un",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      },
+      {
+        "scope": "frontend",
+        "message": "Alta de orden de venta y cotización: la razón social siempre arranca seleccionada y la hora de entrega dice que es opcional.",
+        "module": "sales",
+        "moduleLabel": "Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-16T21:43:09.208Z"
+  },
+  {
+    "releaseKey": "backend:0.0.391:0.0.391-backend-1797457423560",
+    "version": "0.0.391",
+    "buildId": "0.0.391-backend-1797457423560",
+    "channel": "backend",
+    "title": "Versión 0.0.391",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en planner"
+      }
+    ],
+    "releasedAt": "2026-12-16T21:43:43.560Z"
   }
 ];

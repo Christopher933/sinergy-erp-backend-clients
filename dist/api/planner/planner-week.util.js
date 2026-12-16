@@ -68,6 +68,10 @@ function compareDay(left, right) {
     const rightOrder = right.sort_order ?? Number.MAX_SAFE_INTEGER;
     if (leftOrder !== rightOrder)
         return leftOrder - rightOrder;
+    const leftCreated = left.created_at ?? '';
+    const rightCreated = right.created_at ?? '';
+    if (leftCreated !== rightCreated)
+        return leftCreated < rightCreated ? -1 : 1;
     return left.folio.localeCompare(right.folio, 'es');
 }
 function bucketPlannerWeek(rows, days) {

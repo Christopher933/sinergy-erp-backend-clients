@@ -32,6 +32,7 @@ interface PlannerSqlRow {
   has_placement: number | boolean | null;
   planner_shipment_id: string | null;
   delivery_time?: string | null;
+  created_at?: string | null;
 }
 
 interface PlannerShipmentRow {
@@ -554,6 +555,7 @@ export class PlannerService {
       has_placement: Number(row.has_placement) === 1 || row.has_placement === true,
       planner_shipment_id: row.planner_shipment_id ?? null,
       delivery_time: blankToNull(row.delivery_time ?? null),
+      created_at: blankToNull(row.created_at ?? null),
       stock_short: row.general_status === 'Creada',
     };
   }
@@ -616,6 +618,7 @@ const WEEK_SQL = `
     pp.sort_order,
     pp.planner_shipment_id,
     TIME_FORMAT(so.expected_delivery_time, '%H:%i') AS delivery_time,
+    DATE_FORMAT(so.created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at,
     (pp.id IS NOT NULL) AS has_placement,
     lr.code AS route_code,
     lr.name AS route_name

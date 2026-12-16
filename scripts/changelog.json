@@ -6684,6 +6684,26 @@
       "version": "0.0.390",
       "shippedAt": "2026-12-16T13:25:44-08:00",
       "module": "quotations"
+    },
+    {
+      "id": "20261216-134307",
+      "at": "2026-12-16T13:43:07-08:00",
+      "scope": "both",
+      "message": "Planificador: cada orden muestra la hora en que se creó (es la que acomoda) y, si el cliente pidió hora, sale abajo en otro color como opcional. Ya se puede reacomodar seguido en la vista del día y los envíos cuyo viaje ya salió muestran un",
+      "status": "shipped",
+      "version": "0.0.391",
+      "shippedAt": "2026-12-16T13:44:05-08:00",
+      "module": "logistics"
+    },
+    {
+      "id": "20261216-134307-2",
+      "at": "2026-12-16T13:43:07-08:00",
+      "scope": "frontend",
+      "message": "Alta de orden de venta y cotización: la razón social siempre arranca seleccionada y la hora de entrega dice que es opcional.",
+      "status": "shipped",
+      "version": "0.0.391",
+      "shippedAt": "2026-12-16T13:44:05-08:00",
+      "module": "sales"
     }
   ]
 }
