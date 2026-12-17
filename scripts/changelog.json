@@ -6834,6 +6834,16 @@
       "version": "0.0.404",
       "shippedAt": "2026-12-17T13:22:40-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-133526",
+      "at": "2026-12-17T13:35:26-08:00",
+      "scope": "frontend",
+      "message": "Viajes: las transferencias muestran si ya se recibieron (fecha, notas y cantidades recibidas); avisos claros si no abre el detalle o falla el PDF de carta porte",
+      "status": "shipped",
+      "version": "0.0.405",
+      "shippedAt": "2026-12-17T13:37:05-08:00",
+      "module": "logistics"
     }
   ]
 }

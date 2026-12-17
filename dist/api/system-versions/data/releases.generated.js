@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.336:0.0.336-1796861310881",
-        "version": "0.0.336",
-        "buildId": "0.0.336-1796861310881",
-        "channel": "frontend",
-        "title": "Versión 0.0.336",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Báscula: la búsqueda de puertos ya no se queda dando vueltas (límite de 15 s con aviso) y se puede escribir el puerto a mano (COM3).",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-10T00:08:30.881Z"
-    },
-    {
-        "releaseKey": "backend:0.0.305:0.0.305-backend-1796861344824",
-        "version": "0.0.305",
-        "buildId": "0.0.305-backend-1796861344824",
-        "channel": "backend",
-        "title": "Versión 0.0.305",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-10T00:09:04.824Z"
-    },
-    {
         "releaseKey": "frontend:0.0.337:0.0.337-1796862266257",
         "version": "0.0.337",
         "buildId": "0.0.337-1796862266257",
@@ -3247,6 +3217,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T21:22:18.690Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.439:0.0.439-1797543366233",
+        "version": "0.0.439",
+        "buildId": "0.0.439-1797543366233",
+        "channel": "frontend",
+        "title": "Versión 0.0.439",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Viajes: las transferencias muestran si ya se recibieron (fecha, notas y cantidades recibidas); avisos claros si no abre el detalle o falla el PDF de carta porte",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T21:36:06.233Z"
+    },
+    {
+        "releaseKey": "backend:0.0.405:0.0.405-backend-1797543403532",
+        "version": "0.0.405",
+        "buildId": "0.0.405-backend-1797543403532",
+        "channel": "backend",
+        "title": "Versión 0.0.405",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-17T21:36:43.532Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
