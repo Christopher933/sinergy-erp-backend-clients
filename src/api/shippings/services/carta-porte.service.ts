@@ -96,9 +96,14 @@ export class CartaPorteService {
                 result.codEstatus ||
                 'Finkok rechazó la carta porte';
             const detail = satSchemaDetail(result.incidencias?.find((item) => item.extraInfo)?.extraInfo);
-            const message = detail
+            let message = detail
                 ? `${result.incidencias?.[0]?.codigoError || 'SAT'}: ${detail}`
                 : finkokErrorMessage(result.incidencias?.[0]?.codigoError, raw);
+            // CFDI40147: el CP no coincide con el domicilio fiscal registrado en el SAT para la razón social.
+            if (/CFDI40147|DomicilioFiscalReceptor/.test(message)) {
+                const usedCp = fiscal?.fiscal_postal_code || shipping.origin_billing_branch?.postal_code || '—';
+                message += ` Captura el «Código postal fiscal» de ${fiscal?.razon_social || 'la razón social'} en Configuración → Razones sociales (el de su constancia de situación fiscal). Se usó ${usedCp}${fiscal?.fiscal_postal_code ? '' : ', el de la sucursal'}.`;
+            }
             shipping.carta_porte_error = message;
             await this.shippingRepo.save(shipping);
             throw new BadRequestException(message);

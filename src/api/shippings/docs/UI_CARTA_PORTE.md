@@ -1,5 +1,10 @@
 # UI — Carta porte
 
+## 2026-12-17 — Aviso claro en CFDI40147
+
+- Si el SAT rechaza por CFDI40147, el error dice qué razón social revisar, qué CP se usó y dónde capturar el «Código postal fiscal» (Configuración → Razones sociales).
+- Caso: MADERAS FINAS Y HERRAJES (Mexicali) no tenía CP fiscal; se usaba el de la sucursal (21010).
+
 ## 2026-12-17 — Domicilio fiscal del receptor (CFDI40147)
 
 - `DomicilioFiscalReceptor` ahora es el **código postal fiscal** de la razón social (`fiscal_configurations.fiscal_postal_code`, nuevo en Razones sociales). Antes iba el CP de la sucursal de salida y los viajes de Rosarito (22704) se rechazaban; Centro (22000) sí timbraba. `LugarExpedicion` sigue siendo el CP de la sucursal.

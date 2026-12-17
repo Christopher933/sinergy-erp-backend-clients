@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.337:0.0.337-1796862266257",
-        "version": "0.0.337",
-        "buildId": "0.0.337-1796862266257",
-        "channel": "frontend",
-        "title": "Versión 0.0.337",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Impresora y báscula: el programa de QZ se carga desde Pólux (no del CDN), con reintentos para PCs lentas y el error real en pantalla.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-10T00:24:26.257Z"
-    },
-    {
-        "releaseKey": "backend:0.0.306:0.0.306-backend-1796862300114",
-        "version": "0.0.306",
-        "buildId": "0.0.306-backend-1796862300114",
-        "channel": "backend",
-        "title": "Versión 0.0.306",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-10T00:25:00.114Z"
-    },
-    {
         "releaseKey": "frontend:0.0.338:0.0.338-1796862919680",
         "version": "0.0.338",
         "buildId": "0.0.338-1796862919680",
@@ -3247,6 +3217,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T21:36:43.532Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.440:0.0.440-1797543547019",
+        "version": "0.0.440",
+        "buildId": "0.0.440-1797543547019",
+        "channel": "frontend",
+        "title": "Versión 0.0.440",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Carta porte: si el SAT rechaza el domicilio fiscal (CFDI40147), el error dice qué razón social revisar y dónde capturar su código postal fiscal",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T21:39:07.020Z"
+    },
+    {
+        "releaseKey": "backend:0.0.406:0.0.406-backend-1797543583406",
+        "version": "0.0.406",
+        "buildId": "0.0.406-backend-1797543583406",
+        "channel": "backend",
+        "title": "Versión 0.0.406",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T21:39:43.406Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -6844,6 +6844,16 @@
       "version": "0.0.405",
       "shippedAt": "2026-12-17T13:37:05-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-133904",
+      "at": "2026-12-17T13:39:04-08:00",
+      "scope": "both",
+      "message": "Carta porte: si el SAT rechaza el domicilio fiscal (CFDI40147), el error dice qué razón social revisar y dónde capturar su código postal fiscal",
+      "status": "shipped",
+      "version": "0.0.406",
+      "shippedAt": "2026-12-17T13:40:05-08:00",
+      "module": "logistics"
     }
   ]
 }
