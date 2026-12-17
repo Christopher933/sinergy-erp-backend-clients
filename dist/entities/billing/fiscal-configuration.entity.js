@@ -21,6 +21,7 @@ let FiscalConfiguration = class FiscalConfiguration {
     prefix;
     persona_type;
     fiscal_regime;
+    fiscal_postal_code;
     digital_seal;
     digital_seal_password;
     private_key;
@@ -102,6 +103,10 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], FiscalConfiguration.prototype, "fiscal_regime", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 5, nullable: true }),
+    __metadata("design:type", Object)
+], FiscalConfiguration.prototype, "fiscal_postal_code", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     (0, class_validator_1.IsOptional)(),

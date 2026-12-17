@@ -289,6 +289,7 @@ let CartaPorteService = class CartaPorteService {
                 nombre: fiscal.razon_social.trim(),
                 regimen: String(fiscal.fiscal_regime).trim(),
                 postalCode: (0, carta_porte_util_1.postalCode)(branch.postal_code),
+                fiscalPostalCode: (0, carta_porte_util_1.postalCode)(fiscal.fiscal_postal_code) || (0, carta_porte_util_1.postalCode)(branch.postal_code),
             },
             origin: {
                 rfc: (0, carta_porte_util_1.normalizeRfc)(fiscal.rfc),

@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.401 · 17 dic
+
+- Logística · Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)
+
 #### Versión 0.0.400 · 17 dic
 
 - Configuración · Asistente IA central (Maderería y Vexia): chat que consulta ventas, órdenes, clientes, productos y choferes según permisos; prepara alta de chofer desde la licencia y abre Crear orden con IA

@@ -97,7 +97,7 @@ export declare class CustomersController {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     }>;
     readSatConstancia(file: {
         buffer?: Buffer;
@@ -123,7 +123,7 @@ export declare class CustomersController {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     }>;
     findAllStatuses(): Promise<import("../../entities/customers/customer-status.entity").CustomerStatus[]>;
     findGroups(req: any): Promise<import("./customer-groups.service").CustomerGroupOption[]>;
@@ -181,7 +181,7 @@ export declare class CustomersController {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     } | null>;
     salesStats(id: string, req: any): Promise<{
         orders_count: number;

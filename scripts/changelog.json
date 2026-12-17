@@ -6794,6 +6794,16 @@
       "version": "0.0.400",
       "shippedAt": "2026-12-17T11:40:25-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261217-122102",
+      "at": "2026-12-17T12:21:02-08:00",
+      "scope": "both",
+      "message": "Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)",
+      "status": "shipped",
+      "version": "0.0.401",
+      "shippedAt": "2026-12-17T12:22:10-08:00",
+      "module": "logistics"
     }
   ]
 }

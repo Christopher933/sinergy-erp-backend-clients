@@ -34,6 +34,7 @@ let FiscalConfigurationService = class FiscalConfigurationService {
             ...dto,
             ...(0, public_invoice_policy_util_1.resolvePublicInvoiceSettings)(dto),
             prefix: (0, document_prefix_util_1.normalizeDocumentPrefix)(dto.prefix),
+            fiscal_postal_code: dto.fiscal_postal_code?.trim() || null,
             tenant_id: tenantId,
             status: dto.status || 'active',
             created_by: userId ?? null,
@@ -98,6 +99,8 @@ let FiscalConfigurationService = class FiscalConfigurationService {
             patch.persona_type = dto.persona_type;
         if (dto.fiscal_regime !== undefined)
             patch.fiscal_regime = dto.fiscal_regime;
+        if (dto.fiscal_postal_code !== undefined)
+            patch.fiscal_postal_code = dto.fiscal_postal_code?.trim() || null;
         if (dto.digital_seal !== undefined)
             patch.digital_seal = dto.digital_seal;
         if (dto.digital_seal_password !== undefined)

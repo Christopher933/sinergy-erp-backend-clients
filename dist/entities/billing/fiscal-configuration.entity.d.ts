@@ -7,6 +7,7 @@ export declare class FiscalConfiguration {
     prefix: string | null;
     persona_type: string;
     fiscal_regime: string;
+    fiscal_postal_code: string | null;
     digital_seal: string;
     digital_seal_password: string;
     private_key: string;

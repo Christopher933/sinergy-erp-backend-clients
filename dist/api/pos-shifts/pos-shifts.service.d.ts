@@ -1398,7 +1398,7 @@ export declare class PosShiftsService {
         invoice: {
             requested: boolean;
             fiscal_ready: boolean;
-            fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
             stamp_path: string | null;
         };
         sales_order: {
@@ -1487,7 +1487,7 @@ export declare class PosShiftsService {
         invoice: {
             requested: boolean;
             fiscal_ready: boolean;
-            fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+            fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
             stamp_path: string | null;
         };
         sales_order: {

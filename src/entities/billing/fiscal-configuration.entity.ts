@@ -49,6 +49,10 @@ export class FiscalConfiguration {
   @IsString()
   fiscal_regime: string;
 
+  /** CP del domicilio fiscal (constancia de situación fiscal). Carta porte: DomicilioFiscalReceptor. */
+  @Column({ type: 'varchar', length: 5, nullable: true })
+  fiscal_postal_code: string | null;
+
   @Column({ type: 'text', nullable: true })
   @IsOptional()
   @IsString()

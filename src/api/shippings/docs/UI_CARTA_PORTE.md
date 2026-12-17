@@ -1,5 +1,10 @@
 # UI — Carta porte
 
+## 2026-12-17 — Domicilio fiscal del receptor (CFDI40147)
+
+- `DomicilioFiscalReceptor` ahora es el **código postal fiscal** de la razón social (`fiscal_configurations.fiscal_postal_code`, nuevo en Razones sociales). Antes iba el CP de la sucursal de salida y los viajes de Rosarito (22704) se rechazaban; Centro (22000) sí timbraba. `LugarExpedicion` sigue siendo el CP de la sucursal.
+- Sin CP fiscal capturado se usa el de la sucursal (como antes). Migración `1799250000000`: llena el CP con el de la sucursal con la que la razón ya timbró (Maderería: 22000).
+
 ## 2026-12-14 — Error 401 «Fecha y hora de generación fuera de rango»
 
 - La fecha del CFDI se armaba con la hora del servidor (UTC) y quedaba horas en el futuro; Finkok la rechazaba.

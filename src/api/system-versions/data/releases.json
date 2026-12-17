@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.332:0.0.332-1796843379669",
-    "version": "0.0.332",
-    "buildId": "0.0.332-1796843379669",
-    "channel": "frontend",
-    "title": "Versión 0.0.332",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control: vista del almacén Frío/Seco rediseñada (tarima destino en grande, checklist y un botón) y Almacenes muestra el prefijo (FRIO/SECO).",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-09T19:09:39.669Z"
-  },
-  {
-    "releaseKey": "backend:0.0.301:0.0.301-backend-1796843413387",
-    "version": "0.0.301",
-    "buildId": "0.0.301-backend-1796843413387",
-    "channel": "backend",
-    "title": "Versión 0.0.301",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-09T19:10:13.387Z"
-  },
-  {
     "releaseKey": "frontend:0.0.333:0.0.333-1796844537117",
     "version": "0.0.333",
     "buildId": "0.0.333-1796844537117",
@@ -3284,5 +3254,39 @@
       }
     ],
     "releasedAt": "2026-12-17T19:40:02.519Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.435:0.0.435-1797538869985",
+    "version": "0.0.435",
+    "buildId": "0.0.435-1797538869985",
+    "channel": "frontend",
+    "title": "Versión 0.0.435",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T20:21:09.985Z"
+  },
+  {
+    "releaseKey": "backend:0.0.401:0.0.401-backend-1797538907833",
+    "version": "0.0.401",
+    "buildId": "0.0.401-backend-1797538907833",
+    "channel": "backend",
+    "title": "Versión 0.0.401",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T20:21:47.833Z"
   }
 ]

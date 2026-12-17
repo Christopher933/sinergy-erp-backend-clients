@@ -128,7 +128,7 @@ export declare class CustomersService {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     }>;
     applySatConstancia(id: number, file: {
         buffer?: Buffer;
@@ -148,7 +148,7 @@ export declare class CustomersService {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     }>;
     readSatConstancia(file: {
         buffer?: Buffer;
@@ -171,7 +171,7 @@ export declare class CustomersService {
         credit_usage_percent: number;
         auto_generate_invoice: boolean;
         fiscal_ready_for_invoice: boolean;
-        fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+        fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
     } | null>;
     listCredits(id: number, tenantId: string): Promise<import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[]>;
     upsertCredits(id: number, dto: UpsertCustomerCreditsDto, tenantId: string): Promise<import("./utils/customer-credit.util").CustomerCreditFiscalSnapshot[]>;

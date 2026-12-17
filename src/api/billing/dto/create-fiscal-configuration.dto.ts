@@ -56,6 +56,12 @@ export class CreateFiscalConfigurationDto {
   @IsString()
   fiscal_regime?: string;
 
+  /** CP del domicilio fiscal (constancia). Carta porte: DomicilioFiscalReceptor. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @Matches(/^\d{5}$/, { message: 'El código postal fiscal debe tener 5 dígitos' })
+  fiscal_postal_code?: string | null;
+
   @IsOptional()
   @IsString()
   digital_seal?: string;

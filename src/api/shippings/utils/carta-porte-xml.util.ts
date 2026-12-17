@@ -9,7 +9,10 @@ export interface CartaPorteParty {
   rfc: string;
   nombre: string;
   regimen: string;
+  /** Lugar de expedición (CP de la sucursal de salida). */
   postalCode: string;
+  /** CP del domicilio fiscal de la razón (DomicilioFiscalReceptor); si falta, el de la sucursal. */
+  fiscalPostalCode?: string;
 }
 export interface CartaPorteAddress {
   street: string;
@@ -118,7 +121,7 @@ export function buildCartaPorteXml(input: CartaPorteXmlInput): BuiltCartaPorteXm
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:cartaporte31="http://www.sat.gob.mx/CartaPorte31" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sat.gob.mx/cfd/4 http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd http://www.sat.gob.mx/CartaPorte31 http://www.sat.gob.mx/sitio_internet/cfd/CartaPorte/CartaPorte31.xsd" Version="4.0" Folio="${escapeXml(input.folio)}" Fecha="${escapeXml(input.fecha)}" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="T" Exportacion="01" LugarExpedicion="${escapeXml(input.emisor.postalCode)}">
   <cfdi:Emisor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" RegimenFiscal="${escapeXml(input.emisor.regimen)}"/>
-  <cfdi:Receptor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" DomicilioFiscalReceptor="${escapeXml(input.emisor.postalCode)}" RegimenFiscalReceptor="${escapeXml(input.emisor.regimen)}" UsoCFDI="S01"/>
+  <cfdi:Receptor Rfc="${escapeXml(input.emisor.rfc)}" Nombre="${escapeXml(input.emisor.nombre)}" DomicilioFiscalReceptor="${escapeXml(input.emisor.fiscalPostalCode || input.emisor.postalCode)}" RegimenFiscalReceptor="${escapeXml(input.emisor.regimen)}" UsoCFDI="S01"/>
   <cfdi:Conceptos>
     ${conceptos}
   </cfdi:Conceptos>

@@ -13,5 +13,5 @@ export declare function mapCustomerCheckoutFields(customer: Customer, credits: C
     credit_usage_percent: number;
     auto_generate_invoice: boolean;
     fiscal_ready_for_invoice: boolean;
-    fiscal_missing_fields: ("fiscal_rfc" | "fiscal_razon_social" | "fiscal_postal_code")[];
+    fiscal_missing_fields: ("fiscal_postal_code" | "fiscal_rfc" | "fiscal_razon_social")[];
 };

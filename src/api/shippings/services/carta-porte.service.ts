@@ -317,6 +317,8 @@ export class CartaPorteService {
                 nombre: fiscal.razon_social!.trim(),
                 regimen: String(fiscal.fiscal_regime).trim(),
                 postalCode: postalCode(branch!.postal_code)!,
+                // El SAT valida el receptor contra el domicilio fiscal de la razón, no el de la sucursal.
+                fiscalPostalCode: postalCode(fiscal.fiscal_postal_code) || postalCode(branch!.postal_code)!,
             },
             origin: {
                 rfc: normalizeRfc(fiscal.rfc),

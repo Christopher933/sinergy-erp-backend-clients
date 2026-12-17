@@ -3,6 +3,7 @@ export interface CartaPorteParty {
     nombre: string;
     regimen: string;
     postalCode: string;
+    fiscalPostalCode?: string;
 }
 export interface CartaPorteAddress {
     street: string;

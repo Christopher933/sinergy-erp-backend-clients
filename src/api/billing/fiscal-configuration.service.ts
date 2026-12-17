@@ -29,6 +29,7 @@ export class FiscalConfigurationService {
       ...dto,
       ...resolvePublicInvoiceSettings(dto),
       prefix: normalizeDocumentPrefix(dto.prefix),
+      fiscal_postal_code: dto.fiscal_postal_code?.trim() || null,
       tenant_id: tenantId,
       status: dto.status || 'active',
       created_by: userId ?? null,
@@ -114,6 +115,7 @@ export class FiscalConfigurationService {
     if (dto.rfc !== undefined) patch.rfc = dto.rfc;
     if (dto.persona_type !== undefined) patch.persona_type = dto.persona_type;
     if (dto.fiscal_regime !== undefined) patch.fiscal_regime = dto.fiscal_regime;
+    if (dto.fiscal_postal_code !== undefined) patch.fiscal_postal_code = dto.fiscal_postal_code?.trim() || null;
     if (dto.digital_seal !== undefined) patch.digital_seal = dto.digital_seal;
     if (dto.digital_seal_password !== undefined) patch.digital_seal_password = dto.digital_seal_password;
     if (dto.private_key !== undefined) patch.private_key = dto.private_key;

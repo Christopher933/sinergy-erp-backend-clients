@@ -20,6 +20,7 @@ class CreateFiscalConfigurationDto {
     persona_type;
     prefix;
     fiscal_regime;
+    fiscal_postal_code;
     digital_seal;
     digital_seal_password;
     private_key;
@@ -81,6 +82,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateFiscalConfigurationDto.prototype, "fiscal_regime", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== ''),
+    (0, class_validator_1.Matches)(/^\d{5}$/, { message: 'El código postal fiscal debe tener 5 dígitos' }),
+    __metadata("design:type", Object)
+], CreateFiscalConfigurationDto.prototype, "fiscal_postal_code", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
