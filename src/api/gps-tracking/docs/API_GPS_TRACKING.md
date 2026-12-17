@@ -4,6 +4,10 @@ Integración con [3D Tracking](https://api.3dtracking.net/swagger/ui/index#) par
 
 El módulo `gps_tracking` queda habilitado solo en Verdulería y Maderería. El enlace con el camión es la placa (o el UID guardado en el camión).
 
+## 2026-12-17 — Error 51113 (sin acceso API)
+
+- `51113 error.applogin company access denied`: el usuario sí entra, pero la empresa no tiene acceso a la API. Se muestra un aviso para pedir al proveedor de GPS que lo active.
+
 ## 2026-12-17 — Usuarios con espacios y errores visibles
 
 - Los parámetros a 3D Tracking se mandan con espacios como `%20` (antes `+`), para usuarios como «MADERERIA ZONA NORTE».

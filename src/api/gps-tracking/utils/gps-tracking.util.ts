@@ -130,6 +130,9 @@ export function translateGpsProviderError(
   if (code === '50017' || message.toLowerCase().includes('could not be authenticated')) {
     return 'Usuario o contraseña de 3D Tracking incorrectos.';
   }
+  if (code === '51113' || message.toLowerCase().includes('applogin')) {
+    return 'Usuario y contraseña correctos, pero la cuenta de la empresa no tiene habilitado el acceso por API en 3D Tracking. Pide a tu proveedor de GPS (Technologistik) que active el acceso API / integración para esta cuenta y vuelve a probar.';
+  }
   if (code === '50006') {
     return 'La cuenta de 3D Tracking está bloqueada.';
   }

@@ -9,34 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.347:0.0.347-1796938638813",
-    "version": "0.0.347",
-    "buildId": "0.0.347-1796938638813",
-    "channel": "frontend",
-    "title": "Versión 0.0.347",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Cambios en compras"
-      }
-    ],
-    "releasedAt": "2026-12-10T21:37:18.813Z"
-  },
-  {
-    "releaseKey": "backend:0.0.315:0.0.315-backend-1796938677437",
-    "version": "0.0.315",
-    "buildId": "0.0.315-backend-1796938677437",
-    "channel": "backend",
-    "title": "Versión 0.0.315",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-10T21:37:57.437Z"
-  },
-  {
     "releaseKey": "frontend:0.0.348:0.0.348-1796945654225",
     "version": "0.0.348",
     "buildId": "0.0.348-1796945654225",
@@ -3233,5 +3205,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-17T22:56:24.037Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.449:0.0.449-1797548409021",
+    "version": "0.0.449",
+    "buildId": "0.0.449-1797548409021",
+    "channel": "frontend",
+    "title": "Versión 0.0.449",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Rastreo GPS: aviso claro cuando la cuenta de 3D Tracking no tiene acceso API (error 51113)",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T23:00:09.021Z"
+  },
+  {
+    "releaseKey": "backend:0.0.415:0.0.415-backend-1797548445194",
+    "version": "0.0.415",
+    "buildId": "0.0.415-backend-1797548445194",
+    "channel": "backend",
+    "title": "Versión 0.0.415",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T23:00:45.194Z"
   }
 ];

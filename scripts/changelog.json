@@ -6944,6 +6944,16 @@
       "version": "0.0.414",
       "shippedAt": "2026-12-17T14:56:46-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-150002",
+      "at": "2026-12-17T15:00:02-08:00",
+      "scope": "backend",
+      "message": "Rastreo GPS: aviso claro cuando la cuenta de 3D Tracking no tiene acceso API (error 51113)",
+      "status": "shipped",
+      "version": "0.0.415",
+      "shippedAt": "2026-12-17T15:01:07-08:00",
+      "module": "logistics"
     }
   ]
 }

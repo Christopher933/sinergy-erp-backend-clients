@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.415 · 17 dic
+
+- Logística · Rastreo GPS: aviso claro cuando la cuenta de 3D Tracking no tiene acceso API (error 51113)
+
 #### Versión 0.0.414 · 17 dic
 
 - Configuración · Asistente IA: dictado por micrófono y envío por WhatsApp (texto, foto o PDF) a clientes, con opción de capturar y guardar su número
