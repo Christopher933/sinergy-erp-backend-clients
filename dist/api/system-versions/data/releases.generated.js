@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.330:0.0.330-1796842349737",
-        "version": "0.0.330",
-        "buildId": "0.0.330-1796842349737",
-        "channel": "frontend",
-        "title": "Versión 0.0.330",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control: órdenes en cola compactas y agrupadas por envío (unidad y chofer), filtro por unidad y envío/camión en la tarima del mapa.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "backend",
-                "message": "Viajes planeados: al cambiar de día el viaje toma el folio del día nuevo.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-09T18:52:29.737Z"
-    },
-    {
-        "releaseKey": "backend:0.0.299:0.0.299-backend-1796842383370",
-        "version": "0.0.299",
-        "buildId": "0.0.299-backend-1796842383370",
-        "channel": "backend",
-        "title": "Versión 0.0.299",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en logística"
-            }
-        ],
-        "releasedAt": "2026-12-09T18:53:03.370Z"
-    },
-    {
         "releaseKey": "frontend:0.0.331:0.0.331-1796842564895",
         "version": "0.0.331",
         "buildId": "0.0.331-1796842564895",
@@ -3293,6 +3257,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-16T23:39:55.074Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.433:0.0.433-1797475085855",
+        "version": "0.0.433",
+        "buildId": "0.0.433-1797475085855",
+        "channel": "frontend",
+        "title": "Versión 0.0.433",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Listas de precio: modal más ancho, tabla en columnas (número, lista, razón social, precio, márgenes, estado) y filtro por razón social",
+                "module": "products",
+                "moduleLabel": "Productos"
+            }
+        ],
+        "releasedAt": "2026-12-17T02:38:05.855Z"
+    },
+    {
+        "releaseKey": "backend:0.0.399:0.0.399-backend-1797475131399",
+        "version": "0.0.399",
+        "buildId": "0.0.399-backend-1797475131399",
+        "channel": "backend",
+        "title": "Versión 0.0.399",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-17T02:38:51.399Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -6774,6 +6774,16 @@
       "version": "0.0.398",
       "shippedAt": "2026-12-16T15:40:17-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261216-183757",
+      "at": "2026-12-16T18:37:57-08:00",
+      "scope": "frontend",
+      "message": "Listas de precio: modal más ancho, tabla en columnas (número, lista, razón social, precio, márgenes, estado) y filtro por razón social",
+      "status": "shipped",
+      "version": "0.0.399",
+      "shippedAt": "2026-12-16T18:39:24-08:00",
+      "module": "products"
     }
   ]
 }
