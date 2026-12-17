@@ -22,6 +22,20 @@ export type AssistantAction = {
     url: string;
     query?: Record<string, string>;
 } | {
+    type: 'send_whatsapp';
+    message: string;
+    attachment_number: number;
+    recipients: Array<{
+        customer_id: string | null;
+        name: string;
+        detail: string;
+        phones: Array<{
+            label: string;
+            number: string;
+        }>;
+        search: string;
+    }>;
+} | {
     type: 'assign_product_photo';
     image_number: number;
     products: Array<{
@@ -50,12 +64,14 @@ export declare class AssistantToolsService {
         input_schema: Record<string, unknown>;
     }[]>;
     run(caller: AssistantCaller, name: string, input: Record<string, unknown>): Promise<ToolRunResult>;
+    allowed(caller: AssistantCaller, entity: string, action: string): Promise<boolean>;
     private can;
     private salesSummary;
     private findSalesOrders;
     private getSalesOrder;
     private findCustomers;
     private findProducts;
+    private prepareWhatsapp;
     private prepareProductPhoto;
     private listDrivers;
     private prepareDriver;

@@ -4,6 +4,8 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { AiClientService } from './ai-client.service';
 import { AssistantAction, AssistantCaller, AssistantToolsService } from './assistant-tools.service';
 import { isSubmoduleEnabled } from '../../rbac/utils/tenant-submodule.util';
+import { WhatsappMessageService } from '../../whatsapp/services/whatsapp-message.service';
+import { normalizeWhatsappPhone } from '../../whatsapp/utils/whatsapp.util';
 
 /** Submódulo «Asistente IA» (hijo de Configuración). */
 export const AI_ASSISTANT_SUBMODULE = 'ai_assistant';
@@ -38,7 +40,57 @@ export class CentralAssistantService {
     private readonly ai: AiClientService,
     private readonly tools: AssistantToolsService,
     private readonly dataSource: DataSource,
+    private readonly whatsapp: WhatsappMessageService,
   ) {}
+
+  /**
+   * Envía por WhatsApp lo que el usuario confirmó en la tarjeta (texto y/o una imagen o PDF).
+   * Si lo pide, guarda el número en el cliente (requiere permiso de editar clientes).
+   */
+  async sendWhatsapp(
+    caller: AssistantCaller,
+    input: { phone: string; customer_id?: string; save_phone?: string; message?: string },
+    file?: Express.Multer.File,
+  ): Promise<{ status: string; phone: string; phone_saved: boolean }> {
+    await this.ensureEnabled(caller.tenantId);
+    await this.ensureAdmin(caller);
+    const phone = normalizeWhatsappPhone(input.phone);
+    if (!phone) throw new BadRequestException('Número no válido: usa 10 dígitos o el número con lada de país.');
+    const text = (input.message ?? '').trim();
+    if (!file && !text) throw new BadRequestException('Escribe un mensaje o adjunta una foto o PDF.');
+    if (file && !/^image\/(jpeg|png|webp|gif)$|^application\/pdf$/.test(file.mimetype)) {
+      throw new BadRequestException('Solo se pueden mandar fotos (JPG, PNG, WEBP) o PDF.');
+    }
+    const customerId = input.customer_id?.trim() || null;
+    if (customerId) {
+      const rows = await this.dataSource.query(`SELECT id FROM customers WHERE id = ? AND tenant_id = ? LIMIT 1`, [customerId, caller.tenantId]);
+      if (!rows.length) throw new BadRequestException('El cliente no existe en tu empresa.');
+    }
+    let phoneSaved = false;
+    if (customerId && input.save_phone === 'true') {
+      if (!(await this.tools.allowed(caller, 'customers', 'Update'))) {
+        throw new ForbiddenException('No tienes permiso para editar clientes; desmarca «Guardar en el cliente».');
+      }
+      const mexican = phone.startsWith('52') && phone.length === 12;
+      await this.dataSource.query(
+        `UPDATE customers SET phone = ?, phone_code = ?, phone_country = ? WHERE id = ? AND tenant_id = ?`,
+        [mexican ? phone.slice(2) : phone, mexican ? '+52' : null, mexican ? 'MX' : null, customerId, caller.tenantId],
+      );
+      phoneSaved = true;
+    }
+    const reference = customerId ? { reference_type: 'customer', reference_id: customerId } : {};
+    const queued = file
+      ? await this.whatsapp.sendBuffer(caller.tenantId, caller.userId, {
+          phone,
+          data: file.buffer,
+          file_name: file.originalname || (file.mimetype === 'application/pdf' ? 'archivo.pdf' : 'imagen.jpg'),
+          mimetype: file.mimetype,
+          caption: text || null,
+          ...reference,
+        })
+      : await this.whatsapp.sendText(caller.tenantId, caller.userId, { phone, text, ...reference } as any);
+    return { status: String((queued as any)?.status ?? 'queued'), phone, phone_saved: phoneSaved };
+  }
 
   async ensureEnabled(tenantId: string): Promise<void> {
     const enabled = await isSubmoduleEnabled((sql, params) => this.dataSource.query(sql, params), tenantId, AI_ASSISTANT_SUBMODULE);
@@ -189,6 +241,7 @@ export class CentralAssistantService {
       '- No digas que algo quedó creado o guardado: las altas se confirman en una tarjeta de la pantalla.',
       '- Chofer: si mandan foto de la licencia, léela (nombre, número de licencia) y llama prepare_driver con lo que tengas; luego di qué datos faltan (correo, RFC, teléfono…). La contraseña la pone el usuario en la tarjeta; nunca la pidas por chat.',
       '- Orden de venta: usa start_sales_order con el pedido; la orden se arma y confirma en «Crear orden con IA».',
+      '- WhatsApp: si piden mandar un mensaje, foto o PDF a un cliente o número, llama prepare_whatsapp (searches con el cliente, phone si dieron número, message con el texto si lo dijeron o redáctalo corto y cordial, attachment_number con el adjunto a mandar o 0). Luego di en una línea que elijan el número y confirmen en la tarjeta. Si un cliente no tiene número, di que lo capturen ahí mismo.',
       '- Fotos de producto: si adjuntan una foto y piden ponerla a uno o varios productos, llama prepare_product_photo con una búsqueda por producto (y image_number si hay varias fotos). Luego di en una línea cuántos encontraste y que marquen y confirmen en la lista. Si no adjuntaron foto, pídela.',
       '- "Hoy", "ayer", "esta semana" (lunes a hoy) y "este mes" se calculan con la fecha de hoy.',
       '- Sin tablas grandes: máximo 10 renglones en lista; si hay más, dilo y ofrece filtrar.',

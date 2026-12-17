@@ -134,5 +134,7 @@ export function translateGpsProviderError(
     return 'La cuenta de 3D Tracking está bloqueada.';
   }
   if (message && !message.startsWith('error.')) return message;
-  return 'No se pudo consultar 3D Tracking.';
+  // Código o clave del proveedor a la vista, para saber qué pasó (p. ej. cuenta sin acceso a la API).
+  const detail = [code, message].filter(Boolean).join(' · ');
+  return detail ? `3D Tracking rechazó la consulta (${detail}).` : 'No se pudo consultar 3D Tracking.';
 }

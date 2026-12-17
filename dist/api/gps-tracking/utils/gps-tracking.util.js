@@ -111,6 +111,7 @@ function translateGpsProviderError(code, providerMessage) {
     }
     if (message && !message.startsWith('error.'))
         return message;
-    return 'No se pudo consultar 3D Tracking.';
+    const detail = [code, message].filter(Boolean).join(' · ');
+    return detail ? `3D Tracking rechazó la consulta (${detail}).` : 'No se pudo consultar 3D Tracking.';
 }
 //# sourceMappingURL=gps-tracking.util.js.map

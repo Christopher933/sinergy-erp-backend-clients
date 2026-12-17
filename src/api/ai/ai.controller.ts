@@ -26,7 +26,7 @@ import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
 import { AssistantDraftLine, AssistantHistoryItem, SalesOrderAssistantService } from './services/sales-order-assistant.service';
 import { CentralAssistantHistoryItem, CentralAssistantService } from './services/central-assistant.service';
-import { CentralAssistantTurnDto } from './dto/central-assistant.dto';
+import { AssistantWhatsappSendDto, CentralAssistantTurnDto } from './dto/central-assistant.dto';
 
 /** Inteligencia artificial por organización: configuración (proveedor y llave) y funciones. */
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -41,6 +41,24 @@ export class AiController {
     private readonly orderAssistant: SalesOrderAssistantService,
     private readonly centralAssistant: CentralAssistantService,
   ) {}
+
+  @Post('assistant/whatsapp')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @RequirePermissions({ entityType: 'whatsapp', action: 'Create' })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 16 * 1024 * 1024 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary: 'Asistente IA: enviar por WhatsApp lo confirmado en la tarjeta',
+    description: 'Texto y/o un archivo (imagen o PDF). Con save_phone="true" y customer_id guarda el número en el cliente.',
+  })
+  assistantWhatsapp(@Body() dto: AssistantWhatsappSendDto, @UploadedFile() file: Express.Multer.File | undefined, @Req() req) {
+    const user = req.user ?? {};
+    return this.centralAssistant.sendWhatsapp(
+      { tenantId: this.tenantId(req), userId: user.user_id ?? user.id, name: '' },
+      dto,
+      file,
+    );
+  }
 
   @Post('assistant/turn')
   @HttpCode(HttpStatus.OK)

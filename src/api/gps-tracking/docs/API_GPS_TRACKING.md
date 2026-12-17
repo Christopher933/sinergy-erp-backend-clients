@@ -4,6 +4,11 @@ Integración con [3D Tracking](https://api.3dtracking.net/swagger/ui/index#) par
 
 El módulo `gps_tracking` queda habilitado solo en Verdulería y Maderería. El enlace con el camión es la placa (o el UID guardado en el camión).
 
+## 2026-12-17 — Usuarios con espacios y errores visibles
+
+- Los parámetros a 3D Tracking se mandan con espacios como `%20` (antes `+`), para usuarios como «MADERERIA ZONA NORTE».
+- Si 3D Tracking rechaza la consulta con un código no conocido, el mensaje muestra su código y texto, y se registra en el log.
+
 ## Historial
 
 - 2026-10-09: Configuración tipo correo, consulta de posiciones, enlace por placa y bloqueo de la unidad mientras el envío está en `Creado` o `En Ruta`.

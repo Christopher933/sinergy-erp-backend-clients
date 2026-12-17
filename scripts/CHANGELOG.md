@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.414 · 17 dic
+
+- Configuración · Asistente IA: dictado por micrófono y envío por WhatsApp (texto, foto o PDF) a clientes, con opción de capturar y guardar su número
+- Logística · Rastreo GPS 3D Tracking: usuarios con espacios y mensaje con el código exacto cuando falla la conexión
+
 #### Versión 0.0.413 · 17 dic
 
 - Logística · Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular

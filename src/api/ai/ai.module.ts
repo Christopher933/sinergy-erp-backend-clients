@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThirdPartyConfig } from '../../entities/integrations/third-party-config.entity';
 import { RBACModule } from '../rbac/rbac.module';
+import { WhatsappModule } from '../whatsapp/whatsapp.module';
 import { AiController } from './ai.controller';
 import { AiSecretCipherService } from './services/ai-secret-cipher.service';
 import { AiSettingsService } from './services/ai-settings.service';
@@ -13,7 +14,7 @@ import { AssistantToolsService } from './services/assistant-tools.service';
 import { S3Service } from '../../common/services/s3.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ThirdPartyConfig]), RBACModule],
+  imports: [TypeOrmModule.forFeature([ThirdPartyConfig]), RBACModule, WhatsappModule],
   controllers: [AiController],
   providers: [AiSecretCipherService, AiSettingsService, AiClientService, DriverLicenseReaderService, SalesOrderAssistantService, CentralAssistantService, AssistantToolsService, S3Service],
   exports: [AiClientService, AiSettingsService],

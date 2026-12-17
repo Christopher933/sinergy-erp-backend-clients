@@ -111,10 +111,11 @@ export class GpsTrackingClientService {
   }
 
   private async get(path: string, params: Record<string, string>): Promise<ProviderPayload> {
-    const url = new URL(`${GPS_TRACKING_BASE_URL}${path}`);
-    for (const [key, value] of Object.entries(params)) {
-      url.searchParams.set(key, value);
-    }
+    // Espacios como %20 (URLSearchParams los manda como «+», y usuarios como «MADERERIA ZONA NORTE» fallan).
+    const query = Object.entries(params)
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('&');
+    const url = `${GPS_TRACKING_BASE_URL}${path}?${query}`;
 
     let response: Response;
     try {
@@ -130,7 +131,13 @@ export class GpsTrackingClientService {
 
     const payload = (await response.json().catch(() => null)) as ProviderPayload | null;
     if (!payload || typeof payload !== 'object') {
-      throw new GpsProviderError('3D Tracking devolvió una respuesta inválida.');
+      throw new GpsProviderError(`3D Tracking devolvió una respuesta inválida (HTTP ${response.status}).`);
+    }
+    // Errores sin Status (p. ej. {"Message":"The request is invalid."}): se muestran tal cual.
+    if (!response.ok && !payload.Status) {
+      const raw = text((payload as Record<string, unknown>).Message) || `HTTP ${response.status}`;
+      this.logger.warn(`3D Tracking ${path}: ${raw}`);
+      throw new GpsProviderError(`3D Tracking rechazó la consulta (${raw}).`);
     }
     const status = asRecord(payload.Status);
     if (!response.ok || isErrorStatus(status)) {
@@ -143,6 +150,7 @@ export class GpsTrackingClientService {
     const status = asRecord(payload.Status);
     const code = text(status?.ErrorCode) || undefined;
     const providerMessage = text(status?.Message) || undefined;
+    this.logger.warn(`3D Tracking error ${code ?? '—'}: ${providerMessage ?? JSON.stringify(payload).slice(0, 300)}`);
     return new GpsProviderError(translateGpsProviderError(code, providerMessage), code);
   }
 }

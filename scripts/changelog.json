@@ -6924,6 +6924,26 @@
       "version": "0.0.413",
       "shippedAt": "2026-12-17T14:47:35-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-145539",
+      "at": "2026-12-17T14:55:39-08:00",
+      "scope": "both",
+      "message": "Asistente IA: dictado por micrófono y envío por WhatsApp (texto, foto o PDF) a clientes, con opción de capturar y guardar su número",
+      "status": "shipped",
+      "version": "0.0.414",
+      "shippedAt": "2026-12-17T14:56:46-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261217-145539-2",
+      "at": "2026-12-17T14:55:39-08:00",
+      "scope": "backend",
+      "message": "Rastreo GPS 3D Tracking: usuarios con espacios y mensaje con el código exacto cuando falla la conexión",
+      "status": "shipped",
+      "version": "0.0.414",
+      "shippedAt": "2026-12-17T14:56:46-08:00",
+      "module": "logistics"
     }
   ]
 }

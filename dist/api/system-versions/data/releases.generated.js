@@ -3,46 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.346:0.0.346-1796938551029",
-        "version": "0.0.346",
-        "buildId": "0.0.346-1796938551029",
-        "channel": "frontend",
-        "title": "Versión 0.0.346",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Corrección: se quitó Sobreventa. Los productos Sobre pedido se separan en otra orden marcada Sobre pedido y Compras las ve en el botón Sobre pedido.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            },
-            {
-                "scope": "frontend",
-                "message": "Recibo de compra ordenado en una fila por producto; en iPad la lista de productos se cierra al elegir y Ver producto abre en otra pestaña.",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            }
-        ],
-        "releasedAt": "2026-12-10T21:35:51.029Z"
-    },
-    {
-        "releaseKey": "backend:0.0.314:0.0.314-backend-1796938593412",
-        "version": "0.0.314",
-        "buildId": "0.0.314-backend-1796938593412",
-        "channel": "backend",
-        "title": "Versión 0.0.314",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en accesos y permisos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-10T21:36:33.412Z"
-    },
-    {
         "releaseKey": "frontend:0.0.347:0.0.347-1796938638813",
         "version": "0.0.347",
         "buildId": "0.0.347-1796938638813",
@@ -3227,6 +3187,46 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T22:47:13.044Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.448:0.0.448-1797548146933",
+        "version": "0.0.448",
+        "buildId": "0.0.448-1797548146933",
+        "channel": "frontend",
+        "title": "Versión 0.0.448",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Asistente IA: dictado por micrófono y envío por WhatsApp (texto, foto o PDF) a clientes, con opción de capturar y guardar su número",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "backend",
+                "message": "Rastreo GPS 3D Tracking: usuarios con espacios y mensaje con el código exacto cuando falla la conexión",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T22:55:46.933Z"
+    },
+    {
+        "releaseKey": "backend:0.0.414:0.0.414-backend-1797548184037",
+        "version": "0.0.414",
+        "buildId": "0.0.414-backend-1797548184037",
+        "channel": "backend",
+        "title": "Versión 0.0.414",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ai"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T22:56:24.037Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

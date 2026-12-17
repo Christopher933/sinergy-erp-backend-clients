@@ -16,6 +16,8 @@ const typeorm_1 = require("typeorm");
 const ai_client_service_1 = require("./ai-client.service");
 const assistant_tools_service_1 = require("./assistant-tools.service");
 const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
+const whatsapp_message_service_1 = require("../../whatsapp/services/whatsapp-message.service");
+const whatsapp_util_1 = require("../../whatsapp/utils/whatsapp.util");
 exports.AI_ASSISTANT_SUBMODULE = 'ai_assistant';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -26,11 +28,53 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
     ai;
     tools;
     dataSource;
+    whatsapp;
     logger = new common_1.Logger(CentralAssistantService_1.name);
-    constructor(ai, tools, dataSource) {
+    constructor(ai, tools, dataSource, whatsapp) {
         this.ai = ai;
         this.tools = tools;
         this.dataSource = dataSource;
+        this.whatsapp = whatsapp;
+    }
+    async sendWhatsapp(caller, input, file) {
+        await this.ensureEnabled(caller.tenantId);
+        await this.ensureAdmin(caller);
+        const phone = (0, whatsapp_util_1.normalizeWhatsappPhone)(input.phone);
+        if (!phone)
+            throw new common_1.BadRequestException('Número no válido: usa 10 dígitos o el número con lada de país.');
+        const text = (input.message ?? '').trim();
+        if (!file && !text)
+            throw new common_1.BadRequestException('Escribe un mensaje o adjunta una foto o PDF.');
+        if (file && !/^image\/(jpeg|png|webp|gif)$|^application\/pdf$/.test(file.mimetype)) {
+            throw new common_1.BadRequestException('Solo se pueden mandar fotos (JPG, PNG, WEBP) o PDF.');
+        }
+        const customerId = input.customer_id?.trim() || null;
+        if (customerId) {
+            const rows = await this.dataSource.query(`SELECT id FROM customers WHERE id = ? AND tenant_id = ? LIMIT 1`, [customerId, caller.tenantId]);
+            if (!rows.length)
+                throw new common_1.BadRequestException('El cliente no existe en tu empresa.');
+        }
+        let phoneSaved = false;
+        if (customerId && input.save_phone === 'true') {
+            if (!(await this.tools.allowed(caller, 'customers', 'Update'))) {
+                throw new common_1.ForbiddenException('No tienes permiso para editar clientes; desmarca «Guardar en el cliente».');
+            }
+            const mexican = phone.startsWith('52') && phone.length === 12;
+            await this.dataSource.query(`UPDATE customers SET phone = ?, phone_code = ?, phone_country = ? WHERE id = ? AND tenant_id = ?`, [mexican ? phone.slice(2) : phone, mexican ? '+52' : null, mexican ? 'MX' : null, customerId, caller.tenantId]);
+            phoneSaved = true;
+        }
+        const reference = customerId ? { reference_type: 'customer', reference_id: customerId } : {};
+        const queued = file
+            ? await this.whatsapp.sendBuffer(caller.tenantId, caller.userId, {
+                phone,
+                data: file.buffer,
+                file_name: file.originalname || (file.mimetype === 'application/pdf' ? 'archivo.pdf' : 'imagen.jpg'),
+                mimetype: file.mimetype,
+                caption: text || null,
+                ...reference,
+            })
+            : await this.whatsapp.sendText(caller.tenantId, caller.userId, { phone, text, ...reference });
+        return { status: String(queued?.status ?? 'queued'), phone, phone_saved: phoneSaved };
     }
     async ensureEnabled(tenantId) {
         const enabled = await (0, tenant_submodule_util_1.isSubmoduleEnabled)((sql, params) => this.dataSource.query(sql, params), tenantId, exports.AI_ASSISTANT_SUBMODULE);
@@ -166,6 +210,7 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
             '- No digas que algo quedó creado o guardado: las altas se confirman en una tarjeta de la pantalla.',
             '- Chofer: si mandan foto de la licencia, léela (nombre, número de licencia) y llama prepare_driver con lo que tengas; luego di qué datos faltan (correo, RFC, teléfono…). La contraseña la pone el usuario en la tarjeta; nunca la pidas por chat.',
             '- Orden de venta: usa start_sales_order con el pedido; la orden se arma y confirma en «Crear orden con IA».',
+            '- WhatsApp: si piden mandar un mensaje, foto o PDF a un cliente o número, llama prepare_whatsapp (searches con el cliente, phone si dieron número, message con el texto si lo dijeron o redáctalo corto y cordial, attachment_number con el adjunto a mandar o 0). Luego di en una línea que elijan el número y confirmen en la tarjeta. Si un cliente no tiene número, di que lo capturen ahí mismo.',
             '- Fotos de producto: si adjuntan una foto y piden ponerla a uno o varios productos, llama prepare_product_photo con una búsqueda por producto (y image_number si hay varias fotos). Luego di en una línea cuántos encontraste y que marquen y confirmen en la lista. Si no adjuntaron foto, pídela.',
             '- "Hoy", "ayer", "esta semana" (lunes a hoy) y "este mes" se calculan con la fecha de hoy.',
             '- Sin tablas grandes: máximo 10 renglones en lista; si hay más, dilo y ofrece filtrar.',
@@ -177,6 +222,7 @@ exports.CentralAssistantService = CentralAssistantService = CentralAssistantServ
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [ai_client_service_1.AiClientService,
         assistant_tools_service_1.AssistantToolsService,
-        typeorm_1.DataSource])
+        typeorm_1.DataSource,
+        whatsapp_message_service_1.WhatsappMessageService])
 ], CentralAssistantService);
 //# sourceMappingURL=central-assistant.service.js.map

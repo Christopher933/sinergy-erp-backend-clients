@@ -89,10 +89,10 @@ let GpsTrackingClientService = GpsTrackingClientService_1 = class GpsTrackingCli
             .filter((row) => !!row);
     }
     async get(path, params) {
-        const url = new URL(`${gps_tracking_constants_1.GPS_TRACKING_BASE_URL}${path}`);
-        for (const [key, value] of Object.entries(params)) {
-            url.searchParams.set(key, value);
-        }
+        const query = Object.entries(params)
+            .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+            .join('&');
+        const url = `${gps_tracking_constants_1.GPS_TRACKING_BASE_URL}${path}?${query}`;
         let response;
         try {
             response = await fetch(url, {
@@ -107,7 +107,12 @@ let GpsTrackingClientService = GpsTrackingClientService_1 = class GpsTrackingCli
         }
         const payload = (await response.json().catch(() => null));
         if (!payload || typeof payload !== 'object') {
-            throw new GpsProviderError('3D Tracking devolvió una respuesta inválida.');
+            throw new GpsProviderError(`3D Tracking devolvió una respuesta inválida (HTTP ${response.status}).`);
+        }
+        if (!response.ok && !payload.Status) {
+            const raw = text(payload.Message) || `HTTP ${response.status}`;
+            this.logger.warn(`3D Tracking ${path}: ${raw}`);
+            throw new GpsProviderError(`3D Tracking rechazó la consulta (${raw}).`);
         }
         const status = asRecord(payload.Status);
         if (!response.ok || isErrorStatus(status)) {
@@ -119,6 +124,7 @@ let GpsTrackingClientService = GpsTrackingClientService_1 = class GpsTrackingCli
         const status = asRecord(payload.Status);
         const code = text(status?.ErrorCode) || undefined;
         const providerMessage = text(status?.Message) || undefined;
+        this.logger.warn(`3D Tracking error ${code ?? '—'}: ${providerMessage ?? JSON.stringify(payload).slice(0, 300)}`);
         return new GpsProviderError((0, gps_tracking_util_1.translateGpsProviderError)(code, providerMessage), code);
     }
 };

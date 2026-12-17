@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const third_party_config_entity_1 = require("../../entities/integrations/third-party-config.entity");
 const rbac_module_1 = require("../rbac/rbac.module");
+const whatsapp_module_1 = require("../whatsapp/whatsapp.module");
 const ai_controller_1 = require("./ai.controller");
 const ai_secret_cipher_service_1 = require("./services/ai-secret-cipher.service");
 const ai_settings_service_1 = require("./services/ai-settings.service");
@@ -25,7 +26,7 @@ let AiModule = class AiModule {
 exports.AiModule = AiModule;
 exports.AiModule = AiModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([third_party_config_entity_1.ThirdPartyConfig]), rbac_module_1.RBACModule],
+        imports: [typeorm_1.TypeOrmModule.forFeature([third_party_config_entity_1.ThirdPartyConfig]), rbac_module_1.RBACModule, whatsapp_module_1.WhatsappModule],
         controllers: [ai_controller_1.AiController],
         providers: [ai_secret_cipher_service_1.AiSecretCipherService, ai_settings_service_1.AiSettingsService, ai_client_service_1.AiClientService, driver_license_reader_service_1.DriverLicenseReaderService, sales_order_assistant_service_1.SalesOrderAssistantService, central_assistant_service_1.CentralAssistantService, assistant_tools_service_1.AssistantToolsService, s3_service_1.S3Service],
         exports: [ai_client_service_1.AiClientService, ai_settings_service_1.AiSettingsService],

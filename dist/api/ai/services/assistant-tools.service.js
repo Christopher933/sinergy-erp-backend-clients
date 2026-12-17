@@ -127,6 +127,20 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             },
         },
         {
+            name: 'prepare_whatsapp',
+            description: 'Para mandar un WhatsApp (texto y/o la foto o PDF adjunto) a un cliente registrado o a un número. Manda en `searches` el nombre, razón social, RFC o teléfono de cada cliente, y/o `phone` si dieron un número. La pantalla muestra las opciones con sus teléfonos; ahí el usuario elige, corrige o agrega el número (y puede guardarlo en el cliente) y confirma el envío. No envía por sí sola.',
+            permission: { entity: 'whatsapp', action: 'Create' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    searches: { type: 'array', items: { type: 'string' }, description: 'Clientes a buscar' },
+                    phone: { type: 'string', description: 'Número dicho por el usuario (opcional)' },
+                    message: { type: 'string', description: 'Texto del mensaje, si lo indicó o se puede redactar' },
+                    attachment_number: { type: 'integer', description: 'Qué adjunto del chat mandar (1 = el primero). 0 si no hay que mandar archivo.' },
+                },
+            },
+        },
+        {
             name: 'start_sales_order',
             description: 'Para crear una orden de venta: abre «Crear orden con IA» con el pedido ya escrito (cliente, productos, cantidades). Úsala cuando el usuario pida crear o levantar una orden.',
             permission: { entity: 'sales_orders', action: 'Create' },
@@ -170,6 +184,8 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
                     return this.prepareDriver(caller.tenantId, input);
                 case 'start_sales_order':
                     return this.startSalesOrder(input);
+                case 'prepare_whatsapp':
+                    return await this.prepareWhatsapp(caller.tenantId, input);
                 case 'prepare_product_photo':
                     return await this.prepareProductPhoto(caller.tenantId, input);
             }
@@ -179,6 +195,9 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             return { content: { error: 'No se pudo consultar. Intenta de otra forma.' } };
         }
         return { content: { error: 'Herramienta no disponible' } };
+    }
+    allowed(caller, entity, action) {
+        return this.can(caller, { entity, action });
     }
     async can(caller, permission) {
         try {
@@ -304,6 +323,67 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         ORDER BY p.is_active DESC, p.name
         LIMIT 15`, [tenantId, like, like, like]);
         return { count: rows.length, products: rows.map((row) => ({ ...row, is_active: !!Number(row.is_active) })) };
+    }
+    async prepareWhatsapp(tenantId, input) {
+        const searches = (Array.isArray(input.searches) ? input.searches : input.searches ? [input.searches] : [])
+            .map((value) => textArg(value))
+            .filter(Boolean)
+            .slice(0, 5);
+        const directPhone = textArg(input.phone).replace(/[^\d+]/g, '');
+        const message = textArg(input.message).slice(0, 4000);
+        const attachmentNumber = Math.max(0, Math.min(4, Math.round(Number(input.attachment_number ?? 1) || 0)));
+        const recipients = [];
+        const seen = new Set();
+        for (const search of searches) {
+            const like = `%${search}%`;
+            const digits = search.replace(/\D/g, '');
+            const rows = await this.dataSource.query(`SELECT id, CONCAT_WS(' ', name, lastname) AS name, fiscal_razon_social, company_name, fiscal_rfc,
+                phone, phone_code, additional_phone, additional_phone_code
+           FROM customers
+          WHERE tenant_id = ?
+            AND (CONCAT_WS(' ', name, lastname) LIKE ? OR fiscal_razon_social LIKE ? OR company_name LIKE ?
+                 OR fiscal_rfc LIKE ? ${digits.length >= 6 ? 'OR phone LIKE ? OR additional_phone LIKE ?' : ''})
+          ORDER BY (fiscal_razon_social = ? OR CONCAT_WS(' ', name, lastname) = ?) DESC, name
+          LIMIT 6`, [tenantId, like, like, like, like, ...(digits.length >= 6 ? [`%${digits}%`, `%${digits}%`] : []), search, search]);
+            for (const row of rows) {
+                if (seen.has(String(row.id)))
+                    continue;
+                seen.add(String(row.id));
+                const phones = [];
+                for (const [label, phone, code] of [
+                    ['Teléfono', row.phone, row.phone_code],
+                    ['Otro teléfono', row.additional_phone, row.additional_phone_code],
+                ]) {
+                    const number = String(phone ?? '').replace(/\D/g, '');
+                    if (number.length < 7)
+                        continue;
+                    const lada = String(code ?? '').replace(/\D/g, '');
+                    phones.push({ label, number: number.length === 10 && lada && lada !== '52' ? `${lada}${number}` : number });
+                }
+                const name = String(row.fiscal_razon_social || row.name || row.company_name || 'Cliente').trim();
+                const alias = String(row.name || '').trim();
+                recipients.push({
+                    customer_id: String(row.id),
+                    name,
+                    detail: [alias && alias !== name ? alias : '', row.fiscal_rfc || ''].filter(Boolean).join(' · '),
+                    phones,
+                    search,
+                });
+            }
+        }
+        if (directPhone && directPhone.replace(/\D/g, '').length >= 10) {
+            recipients.unshift({ customer_id: null, name: 'Número capturado', detail: '', phones: [{ label: 'Número', number: directPhone.replace(/\D/g, '') }], search: directPhone });
+        }
+        const summary = recipients.map((item) => ({ name: item.name, has_phone: item.phones.length > 0 }));
+        return {
+            content: {
+                found: summary,
+                note: recipients.length
+                    ? 'La pantalla muestra la tarjeta para elegir destinatario y número, escribir el mensaje y enviar. Aún no se envía nada.'
+                    : 'No se encontró ningún cliente. La tarjeta permite capturar un número.',
+            },
+            action: { type: 'send_whatsapp', message, attachment_number: attachmentNumber, recipients },
+        };
     }
     async prepareProductPhoto(tenantId, input) {
         const searches = (Array.isArray(input.searches) ? input.searches : [input.searches])

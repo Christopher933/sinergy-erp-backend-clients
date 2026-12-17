@@ -131,7 +131,7 @@ let GpsTrackingService = class GpsTrackingService {
         catch (error) {
             const message = error instanceof gps_tracking_client_service_1.GpsProviderError
                 ? error.message
-                : 'No se pudo consultar 3D Tracking.';
+                : `No se pudo consultar 3D Tracking (${error instanceof Error ? error.message.slice(0, 160) : 'error desconocido'}).`;
             if (stored) {
                 stored.is_valid = false;
                 stored.last_test_result = {

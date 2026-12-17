@@ -40,6 +40,10 @@ let AiController = class AiController {
         this.orderAssistant = orderAssistant;
         this.centralAssistant = centralAssistant;
     }
+    assistantWhatsapp(dto, file, req) {
+        const user = req.user ?? {};
+        return this.centralAssistant.sendWhatsapp({ tenantId: this.tenantId(req), userId: user.user_id ?? user.id, name: '' }, dto, file);
+    }
     assistantTurn(dto, files, req) {
         const user = req.user ?? {};
         return this.centralAssistant.turn({
@@ -83,6 +87,23 @@ let AiController = class AiController {
     }
 };
 exports.AiController = AiController;
+__decorate([
+    (0, common_1.Post)('assistant/whatsapp'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.ACCEPTED),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'whatsapp', action: 'Create' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', { limits: { fileSize: 16 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Asistente IA: enviar por WhatsApp lo confirmado en la tarjeta',
+        description: 'Texto y/o un archivo (imagen o PDF). Con save_phone="true" y customer_id guarda el número en el cliente.',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.UploadedFile)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [central_assistant_dto_1.AssistantWhatsappSendDto, Object, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "assistantWhatsapp", null);
 __decorate([
     (0, common_1.Post)('assistant/turn'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),

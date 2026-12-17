@@ -1,5 +1,10 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-17 — WhatsApp desde el asistente
+
+- Herramienta `prepare_whatsapp` (permiso `whatsapp:Create`): busca clientes (nombre, razón social, RFC o teléfono) y regresa la tarjeta `send_whatsapp` con sus teléfonos, el texto sugerido y qué adjunto mandar.
+- `POST /tenant/ai/assistant/whatsapp` (multipart: `phone`, `customer_id?`, `save_phone?`, `message?`, `file?` imagen o PDF): solo administradores con el submódulo activo; con `save_phone="true"` guarda el número en el cliente (requiere `customers:Update`) y encola el envío con la sesión de WhatsApp de la empresa.
+
 ## 2026-12-17 — Herramienta prepare_product_photo
 
 - Nueva herramienta del asistente (permiso `Product:Update`): recibe búsquedas (nombre o SKU) y regresa una tarjeta `assign_product_photo` con hasta 8 productos activos por búsqueda, con URL firmada de su foto actual y `suggested` si el SKU/nombre coincide exacto o es el único resultado.
