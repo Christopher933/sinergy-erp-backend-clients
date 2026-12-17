@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.407 · 17 dic
+
+- Logística · Carta porte: ya se descarga el PDF (marcaba error 500)
+
 #### Versión 0.0.406 · 17 dic
 
 - Logística · Carta porte: si el SAT rechaza el domicilio fiscal (CFDI40147), el error dice qué razón social revisar y dónde capturar su código postal fiscal

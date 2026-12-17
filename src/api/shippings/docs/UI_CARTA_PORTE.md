@@ -1,5 +1,9 @@
 # UI — Carta porte
 
+## 2026-12-17 — PDF de carta porte: error 500
+
+- El PDF fallaba con 500 porque la base regresa fechas como texto (`dateStrings: true`) y `formatDate` esperaba Date. Ahora acepta ambos.
+
 ## 2026-12-17 — Aviso claro en CFDI40147
 
 - Si el SAT rechaza por CFDI40147, el error dice qué razón social revisar, qué CP se usó y dónde capturar el «Código postal fiscal» (Configuración → Razones sociales).

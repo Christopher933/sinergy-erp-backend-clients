@@ -114,8 +114,11 @@ function dateOnly(value: Date | string | null | undefined): string {
         return value.slice(0, 10);
     return value.toISOString().slice(0, 10);
 }
-function formatDate(value: Date | null | undefined): string {
+/** La base regresa fechas como texto (`dateStrings: true`): acepta texto o Date. */
+function formatDate(value: Date | string | null | undefined): string {
     if (!value)
         return '—';
+    if (typeof value === 'string')
+        return value.replace('T', ' ').slice(0, 19);
     return value.toISOString().replace('T', ' ').slice(0, 19);
 }

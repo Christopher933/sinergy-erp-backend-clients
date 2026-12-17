@@ -167,6 +167,8 @@ function dateOnly(value) {
 function formatDate(value) {
     if (!value)
         return '—';
+    if (typeof value === 'string')
+        return value.replace('T', ' ').slice(0, 19);
     return value.toISOString().replace('T', ' ').slice(0, 19);
 }
 //# sourceMappingURL=carta-porte-pdf.service.js.map

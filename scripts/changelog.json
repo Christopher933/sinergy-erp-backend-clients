@@ -6854,6 +6854,16 @@
       "version": "0.0.406",
       "shippedAt": "2026-12-17T13:40:05-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-134110",
+      "at": "2026-12-17T13:41:10-08:00",
+      "scope": "backend",
+      "message": "Carta porte: ya se descarga el PDF (marcaba error 500)",
+      "status": "shipped",
+      "version": "0.0.407",
+      "shippedAt": "2026-12-17T13:42:16-08:00",
+      "module": "logistics"
     }
   ]
 }
