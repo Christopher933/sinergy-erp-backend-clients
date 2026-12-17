@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.339:0.0.339-1796863653227",
-    "version": "0.0.339",
-    "buildId": "0.0.339-1796863653227",
-    "channel": "frontend",
-    "title": "Versión 0.0.339",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Báscula: Detectar automáticamente prueba más formas de pedir el peso (tipo CAS y otras) y muestra el avance.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-10T00:47:33.227Z"
-  },
-  {
-    "releaseKey": "backend:0.0.308:0.0.308-backend-1796863686727",
-    "version": "0.0.308",
-    "buildId": "0.0.308-backend-1796863686727",
-    "channel": "backend",
-    "title": "Versión 0.0.308",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-10T00:48:06.727Z"
-  },
-  {
     "releaseKey": "frontend:0.0.340:0.0.340-1796864061670",
     "version": "0.0.340",
     "buildId": "0.0.340-1796864061670",
@@ -3238,5 +3208,35 @@
       }
     ],
     "releasedAt": "2026-12-17T21:41:53.726Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.442:0.0.442-1797543953424",
+    "version": "0.0.442",
+    "buildId": "0.0.442-1797543953424",
+    "channel": "frontend",
+    "title": "Versión 0.0.442",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "POS: al agregar un precio desde la info del producto, el carrito muestra el nuevo precio al cerrar",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-17T21:45:53.424Z"
+  },
+  {
+    "releaseKey": "backend:0.0.408:0.0.408-backend-1797543989745",
+    "version": "0.0.408",
+    "buildId": "0.0.408-backend-1797543989745",
+    "channel": "backend",
+    "title": "Versión 0.0.408",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-17T21:46:29.745Z"
   }
 ]

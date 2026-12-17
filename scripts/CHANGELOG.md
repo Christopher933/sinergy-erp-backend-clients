@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.408 · 17 dic
+
+- POS Ventas · POS: al agregar un precio desde la info del producto, el carrito muestra el nuevo precio al cerrar
+
 #### Versión 0.0.407 · 17 dic
 
 - Logística · Carta porte: ya se descarga el PDF (marcaba error 500)
