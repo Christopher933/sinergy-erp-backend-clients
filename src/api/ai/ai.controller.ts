@@ -25,6 +25,8 @@ import { DriverLicenseReaderService } from './services/driver-license-reader.ser
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
 import { AssistantDraftLine, AssistantHistoryItem, SalesOrderAssistantService } from './services/sales-order-assistant.service';
+import { CentralAssistantHistoryItem, CentralAssistantService } from './services/central-assistant.service';
+import { CentralAssistantTurnDto } from './dto/central-assistant.dto';
 
 /** Inteligencia artificial por organización: configuración (proveedor y llave) y funciones. */
 @UseGuards(JwtAuthGuard, PermissionGuard)
@@ -37,7 +39,30 @@ export class AiController {
     private readonly client: AiClientService,
     private readonly driverLicense: DriverLicenseReaderService,
     private readonly orderAssistant: SalesOrderAssistantService,
+    private readonly centralAssistant: CentralAssistantService,
   ) {}
+
+  @Post('assistant/turn')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(FilesInterceptor('files', 4, { limits: { fileSize: 11 * 1024 * 1024 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary: 'Asistente IA: un mensaje del chat (texto + fotos o PDF)',
+    description:
+      'Solo con el submódulo ai_assistant. Las herramientas dependen de los permisos del usuario; las altas regresan como tarjetas que el usuario confirma.',
+  })
+  assistantTurn(@Body() dto: CentralAssistantTurnDto, @UploadedFiles() files: Express.Multer.File[], @Req() req) {
+    const user = req.user ?? {};
+    return this.centralAssistant.turn(
+      {
+        tenantId: this.tenantId(req),
+        userId: user.user_id ?? user.id,
+        name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || '',
+      },
+      { message: dto.message ?? '', history: parseJsonArray<CentralAssistantHistoryItem>(dto.history) },
+      files ?? [],
+    );
+  }
 
   @Get('settings')
   @RequirePermissions({ entityType: 'settings', action: 'ViewMenu' })

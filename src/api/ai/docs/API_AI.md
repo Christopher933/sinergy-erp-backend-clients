@@ -1,5 +1,14 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-17 — Asistente IA central
+
+- `POST tenant/ai/assistant/turn` (multipart: `message`, `history` JSON `[{role,text}]`, hasta 4 `files` foto/PDF). Respuesta `{ reply, actions[], tools_used[] }`.
+- Solo con el submódulo `ai_assistant` (hijo de Configuración; migración `1799240000000`): prendido para Maderería Zona Norte y Vexia. Usa la llave de IA de la organización.
+- Ciclo con herramientas (`CentralAssistantService`, máx. 8 vueltas). Herramientas en `AssistantToolsService`; cada una tiene permiso RBAC y se revisa al listarla y al ejecutarla. Toda consulta va con el `tenant_id` del JWT, nunca de la IA. Fechas en hora de Tijuana.
+  - `sales_summary`, `find_sales_orders`, `get_sales_order` (sales_orders:Read) · `find_customers` (customers:Read) · `find_products` (Product:Read) · `list_drivers`, `prepare_driver` (Shipping:Read) · `start_sales_order` (sales_orders:Create).
+- Las altas no se guardan desde la IA: `prepare_driver` valida y dice qué falta; si está completo regresa la acción `create_driver` y la pantalla la guarda con `POST tenant/shippings/drivers` (contraseña la pone el usuario). `start_sales_order` regresa `navigate` a Crear orden con IA.
+- Para sumar una función: agregar la herramienta (definición + permiso + método) en `AssistantToolsService`.
+
 ## 2026-12-16 — Asistente de órdenes: stock y fecha de entrega
 
 - Productos del asistente (renglón, opciones y `GET sales-order/products`) traen `stock` y `stock_uom`: suma de `available_quantity` de los lotes; con `billing_branch_id` solo en los almacenes de esa sucursal.

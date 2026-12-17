@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.400 · 17 dic
+
+- Configuración · Asistente IA central (Maderería y Vexia): chat que consulta ventas, órdenes, clientes, productos y choferes según permisos; prepara alta de chofer desde la licencia y abre Crear orden con IA
+
 #### Versión 0.0.399 · 16 dic
 
 - Productos · Listas de precio: modal más ancho, tabla en columnas (número, lista, razón social, precio, márgenes, estado) y filtro por razón social

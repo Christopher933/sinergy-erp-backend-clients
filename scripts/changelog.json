@@ -6784,6 +6784,16 @@
       "version": "0.0.399",
       "shippedAt": "2026-12-16T18:39:24-08:00",
       "module": "products"
+    },
+    {
+      "id": "20261217-113830",
+      "at": "2026-12-17T11:38:30-08:00",
+      "scope": "both",
+      "message": "Asistente IA central (Maderería y Vexia): chat que consulta ventas, órdenes, clientes, productos y choferes según permisos; prepara alta de chofer desde la licencia y abre Crear orden con IA",
+      "status": "shipped",
+      "version": "0.0.400",
+      "shippedAt": "2026-12-17T11:40:25-08:00",
+      "module": "settings"
     }
   ]
 }

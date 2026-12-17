@@ -1,3 +1,4 @@
+import type Anthropic from '@anthropic-ai/sdk';
 import { AiSettingsService } from './ai-settings.service';
 export type AiImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
 export interface AiImageExtractionRequest {
@@ -36,6 +37,12 @@ export declare class AiClientService {
     }>;
     extractFromImage<T>(tenantId: string, request: AiImageExtractionRequest): Promise<T>;
     structured<T>(tenantId: string, request: AiStructuredRequest): Promise<T>;
+    agentClient(tenantId: string): Promise<{
+        client: Anthropic;
+        model: string;
+        useFallback: boolean;
+    }>;
+    userError(error: unknown): Promise<Error>;
     private anthropicClient;
     private loadSdk;
     private toUserError;

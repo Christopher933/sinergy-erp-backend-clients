@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.331:0.0.331-1796842564895",
-        "version": "0.0.331",
-        "buildId": "0.0.331-1796842564895",
-        "channel": "frontend",
-        "title": "Versión 0.0.331",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Planificador: cada envío con su color para separar sus órdenes.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-09T18:56:04.895Z"
-    },
-    {
-        "releaseKey": "backend:0.0.300:0.0.300-backend-1796842598396",
-        "version": "0.0.300",
-        "buildId": "0.0.300-backend-1796842598396",
-        "channel": "backend",
-        "title": "Versión 0.0.300",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-09T18:56:38.396Z"
-    },
-    {
         "releaseKey": "frontend:0.0.332:0.0.332-1796843379669",
         "version": "0.0.332",
         "buildId": "0.0.332-1796843379669",
@@ -3287,6 +3257,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T02:38:51.399Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.434:0.0.434-1797536364341",
+        "version": "0.0.434",
+        "buildId": "0.0.434-1797536364341",
+        "channel": "frontend",
+        "title": "Versión 0.0.434",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Asistente IA central (Maderería y Vexia): chat que consulta ventas, órdenes, clientes, productos y choferes según permisos; prepara alta de chofer desde la licencia y abre Crear orden con IA",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-17T19:39:24.341Z"
+    },
+    {
+        "releaseKey": "backend:0.0.400:0.0.400-backend-1797536402519",
+        "version": "0.0.400",
+        "buildId": "0.0.400-backend-1797536402519",
+        "channel": "backend",
+        "title": "Versión 0.0.400",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ai"
+            }
+        ],
+        "releasedAt": "2026-12-17T19:40:02.519Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

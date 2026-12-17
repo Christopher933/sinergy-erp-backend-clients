@@ -4,12 +4,16 @@ import { DriverLicenseReaderService } from './services/driver-license-reader.ser
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { SalesOrderAssistantLearnDto, SalesOrderAssistantTurnDto } from './dto/sales-order-assistant.dto';
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
+import { CentralAssistantService } from './services/central-assistant.service';
+import { CentralAssistantTurnDto } from './dto/central-assistant.dto';
 export declare class AiController {
     private readonly settings;
     private readonly client;
     private readonly driverLicense;
     private readonly orderAssistant;
-    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, orderAssistant: SalesOrderAssistantService);
+    private readonly centralAssistant;
+    constructor(settings: AiSettingsService, client: AiClientService, driverLicense: DriverLicenseReaderService, orderAssistant: SalesOrderAssistantService, centralAssistant: CentralAssistantService);
+    assistantTurn(dto: CentralAssistantTurnDto, files: Express.Multer.File[], req: any): Promise<import("./services/central-assistant.service").CentralAssistantTurnResult>;
     getSettings(req: any): Promise<{
         provider: string | null;
         model: string | null;

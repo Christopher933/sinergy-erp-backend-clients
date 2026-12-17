@@ -1,0 +1,381 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var AssistantToolsService_1;
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AssistantToolsService = void 0;
+const common_1 = require("@nestjs/common");
+const typeorm_1 = require("typeorm");
+const permission_service_1 = require("../../rbac/services/permission.service");
+const RFC_PERSONA_FISICA = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/i;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsService {
+    dataSource;
+    permissions;
+    logger = new common_1.Logger(AssistantToolsService_1.name);
+    constructor(dataSource, permissions) {
+        this.dataSource = dataSource;
+        this.permissions = permissions;
+    }
+    tools = [
+        {
+            name: 'sales_summary',
+            description: 'Resumen de órdenes de venta en un rango de fechas de creación: cuántas, total por moneda y por estatus. Para "cuántas órdenes tuve hoy/esta semana", "cuánto vendí".',
+            permission: { entity: 'sales_orders', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    date_from: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                    date_to: { type: 'string', description: 'AAAA-MM-DD inclusive' },
+                },
+                required: ['date_from', 'date_to'],
+            },
+        },
+        {
+            name: 'find_sales_orders',
+            description: 'Busca órdenes de venta por folio, cliente, estatus o fechas. Devuelve hasta 20, las más recientes primero.',
+            permission: { entity: 'sales_orders', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    folio: { type: 'string', description: 'Folio completo o parte' },
+                    customer: { type: 'string', description: 'Nombre o razón social del cliente' },
+                    status: { type: 'string', description: 'Estatus: Creada, Reservada, En Selección, Surtida, En Camino, Entregada, Cancelada…' },
+                    date_from: { type: 'string', description: 'AAAA-MM-DD' },
+                    date_to: { type: 'string', description: 'AAAA-MM-DD' },
+                    limit: { type: 'integer', minimum: 1, maximum: 20 },
+                },
+            },
+        },
+        {
+            name: 'get_sales_order',
+            description: 'Detalle de una orden de venta por folio exacto: cliente, estatus, pago, fechas y renglones.',
+            permission: { entity: 'sales_orders', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: { folio: { type: 'string' } },
+                required: ['folio'],
+            },
+        },
+        {
+            name: 'find_customers',
+            description: 'Busca clientes por nombre, razón social, RFC, correo o teléfono. Hasta 15.',
+            permission: { entity: 'customers', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: { search: { type: 'string' } },
+                required: ['search'],
+            },
+        },
+        {
+            name: 'find_products',
+            description: 'Busca productos por nombre o SKU. Hasta 15, con su unidad base.',
+            permission: { entity: 'Product', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: { search: { type: 'string' } },
+                required: ['search'],
+            },
+        },
+        {
+            name: 'list_drivers',
+            description: 'Choferes activos de la empresa (nombre, correo, teléfono, licencia).',
+            permission: { entity: 'Shipping', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: { search: { type: 'string', description: 'Opcional: parte del nombre' } },
+            },
+        },
+        {
+            name: 'prepare_driver',
+            description: 'Prepara el alta de un chofer. Manda los datos que tengas (de la licencia o del mensaje). Responde qué falta; si está completo, la pantalla muestra una tarjeta para que el usuario confirme y ponga la contraseña. No lo crea por sí solo.',
+            permission: { entity: 'Shipping', action: 'Read' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    first_name: { type: 'string' },
+                    last_name: { type: 'string' },
+                    email: { type: 'string', description: 'Correo con el que entra al portal del chofer' },
+                    phone: { type: 'string' },
+                    driver_license_number: { type: 'string', description: 'Número de licencia federal' },
+                    driver_rfc: { type: 'string', description: 'RFC de persona física (13)' },
+                },
+            },
+        },
+        {
+            name: 'start_sales_order',
+            description: 'Para crear una orden de venta: abre «Crear orden con IA» con el pedido ya escrito (cliente, productos, cantidades). Úsala cuando el usuario pida crear o levantar una orden.',
+            permission: { entity: 'sales_orders', action: 'Create' },
+            input_schema: {
+                type: 'object',
+                properties: { request: { type: 'string', description: 'El pedido tal como lo dijo el usuario' } },
+                required: ['request'],
+            },
+        },
+    ];
+    async available(caller) {
+        const allowed = [];
+        for (const tool of this.tools) {
+            if (await this.can(caller, tool.permission))
+                allowed.push(tool);
+        }
+        return allowed.map(({ name, description, input_schema }) => ({ name, description, input_schema }));
+    }
+    async run(caller, name, input) {
+        const tool = this.tools.find((item) => item.name === name);
+        if (!tool)
+            return { content: { error: 'Herramienta no disponible' } };
+        if (!(await this.can(caller, tool.permission))) {
+            return { content: { error: 'El usuario no tiene permiso para esto' } };
+        }
+        try {
+            switch (name) {
+                case 'sales_summary':
+                    return { content: await this.salesSummary(caller.tenantId, input) };
+                case 'find_sales_orders':
+                    return { content: await this.findSalesOrders(caller.tenantId, input) };
+                case 'get_sales_order':
+                    return { content: await this.getSalesOrder(caller.tenantId, input) };
+                case 'find_customers':
+                    return { content: await this.findCustomers(caller.tenantId, input) };
+                case 'find_products':
+                    return { content: await this.findProducts(caller.tenantId, input) };
+                case 'list_drivers':
+                    return { content: await this.listDrivers(caller.tenantId, input) };
+                case 'prepare_driver':
+                    return this.prepareDriver(caller.tenantId, input);
+                case 'start_sales_order':
+                    return this.startSalesOrder(input);
+            }
+        }
+        catch (error) {
+            this.logger.warn(`Herramienta ${name} falló: ${error?.message}`);
+            return { content: { error: 'No se pudo consultar. Intenta de otra forma.' } };
+        }
+        return { content: { error: 'Herramienta no disponible' } };
+    }
+    async can(caller, permission) {
+        try {
+            return await this.permissions.hasPermission(caller.userId, caller.tenantId, permission.entity, permission.action);
+        }
+        catch {
+            return false;
+        }
+    }
+    async salesSummary(tenantId, input) {
+        const from = dateArg(input.date_from);
+        const to = dateArg(input.date_to);
+        if (!from || !to)
+            return { error: 'Fechas inválidas (AAAA-MM-DD)' };
+        const byStatus = await this.dataSource.query(`SELECT general_status AS status, COUNT(*) AS orders, ROUND(SUM(total), 2) AS total, currency
+         FROM inv_s_sales_orders
+        WHERE tenant_id = ? AND DATE(CONVERT_TZ(created_at, '+00:00', 'America/Tijuana')) BETWEEN ? AND ?
+        GROUP BY general_status, currency
+        ORDER BY orders DESC`, [tenantId, from, to]);
+        const active = byStatus.filter((row) => row.status !== 'Cancelada');
+        const totals = {};
+        for (const row of active)
+            totals[row.currency || 'MXN'] = round2((totals[row.currency || 'MXN'] ?? 0) + Number(row.total || 0));
+        return {
+            date_from: from,
+            date_to: to,
+            orders_without_canceled: active.reduce((sum, row) => sum + Number(row.orders), 0),
+            canceled: byStatus
+                .filter((row) => row.status === 'Cancelada')
+                .reduce((sum, row) => sum + Number(row.orders), 0),
+            total_without_canceled_by_currency: totals,
+            by_status: byStatus.map((row) => ({ ...row, orders: Number(row.orders), total: Number(row.total) })),
+        };
+    }
+    async findSalesOrders(tenantId, input) {
+        const where = ['so.tenant_id = ?'];
+        const params = [tenantId];
+        const folio = textArg(input.folio);
+        const customer = textArg(input.customer);
+        const status = textArg(input.status);
+        const from = dateArg(input.date_from);
+        const to = dateArg(input.date_to);
+        if (folio) {
+            where.push('so.folio LIKE ?');
+            params.push(`%${folio}%`);
+        }
+        if (customer) {
+            where.push(`(CONCAT_WS(' ', c.name, c.lastname) LIKE ? OR c.fiscal_razon_social LIKE ? OR c.company_name LIKE ? OR so.walk_in_name LIKE ?)`);
+            params.push(`%${customer}%`, `%${customer}%`, `%${customer}%`, `%${customer}%`);
+        }
+        if (status) {
+            where.push(`REPLACE(LOWER(so.general_status), ' ', '') = REPLACE(LOWER(?), ' ', '')`);
+            params.push(status);
+        }
+        if (from) {
+            where.push(`DATE(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana')) >= ?`);
+            params.push(from);
+        }
+        if (to) {
+            where.push(`DATE(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana')) <= ?`);
+            params.push(to);
+        }
+        const limit = Math.min(Math.max(Number(input.limit) || 10, 1), 20);
+        const rows = await this.dataSource.query(`SELECT so.folio, so.general_status AS status, so.payment_status, so.total, so.currency,
+              DATE_FORMAT(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana'), '%Y-%m-%d %H:%i') AS created_at,
+              DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              COALESCE(NULLIF(c.fiscal_razon_social, ''), CONCAT_WS(' ', c.name, c.lastname), so.walk_in_name, 'Público en general') AS customer
+         FROM inv_s_sales_orders so
+         LEFT JOIN customers c ON c.id = so.customer_id AND c.tenant_id = so.tenant_id
+        WHERE ${where.join(' AND ')}
+        ORDER BY so.created_at DESC
+        LIMIT ${limit}`, params);
+        return { count: rows.length, orders: rows.map(numbers('total')) };
+    }
+    async getSalesOrder(tenantId, input) {
+        const folio = textArg(input.folio);
+        if (!folio)
+            return { error: 'Falta el folio' };
+        const [order] = await this.dataSource.query(`SELECT so.id, so.folio, so.general_status AS status, so.payment_status, so.subtotal, so.iva_total, so.total, so.currency,
+              so.notes, DATE_FORMAT(CONVERT_TZ(so.created_at, '+00:00', 'America/Tijuana'), '%Y-%m-%d %H:%i') AS created_at, DATE_FORMAT(so.expected_delivery_date, '%Y-%m-%d') AS expected_delivery_date,
+              so.expected_delivery_time, so.fiscal_razon_social AS issuer,
+              COALESCE(NULLIF(c.fiscal_razon_social, ''), CONCAT_WS(' ', c.name, c.lastname), so.walk_in_name, 'Público en general') AS customer
+         FROM inv_s_sales_orders so
+         LEFT JOIN customers c ON c.id = so.customer_id AND c.tenant_id = so.tenant_id
+        WHERE so.tenant_id = ? AND so.folio = ?
+        LIMIT 1`, [tenantId, folio]);
+        if (!order)
+            return { error: `No hay orden con folio ${folio}` };
+        const lines = await this.dataSource.query(`SELECT p.sku, COALESCE(NULLIF(d.custom_description, ''), p.name) AS product, d.quantity, u.name AS uom, d.unit_price, d.notes
+         FROM inv_s_sales_order_details d
+         LEFT JOIN products p ON p.id = d.product_id AND p.tenant_id = ?
+         LEFT JOIN product_uoms pu ON pu.id = d.product_uom_id
+         LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+        WHERE d.sales_order_id = ?
+        LIMIT 80`, [tenantId, order.id]);
+        delete order.id;
+        return { ...numbers('subtotal', 'iva_total', 'total')(order), lines: lines.map(numbers('quantity', 'unit_price')) };
+    }
+    async findCustomers(tenantId, input) {
+        const search = textArg(input.search);
+        if (!search)
+            return { error: 'Falta qué buscar' };
+        const like = `%${search}%`;
+        const rows = await this.dataSource.query(`SELECT id, CONCAT_WS(' ', name, lastname) AS name, fiscal_razon_social, fiscal_rfc, email, phone
+         FROM customers
+        WHERE tenant_id = ?
+          AND (CONCAT_WS(' ', name, lastname) LIKE ? OR fiscal_razon_social LIKE ? OR company_name LIKE ?
+               OR fiscal_rfc LIKE ? OR email LIKE ? OR phone LIKE ?)
+        ORDER BY name
+        LIMIT 15`, [tenantId, like, like, like, like, like, like]);
+        return { count: rows.length, customers: rows };
+    }
+    async findProducts(tenantId, input) {
+        const search = textArg(input.search);
+        if (!search)
+            return { error: 'Falta qué buscar' };
+        const like = `%${search}%`;
+        const rows = await this.dataSource.query(`SELECT p.sku, p.name, p.is_active, p.item_kind, u.name AS base_uom
+         FROM products p
+         LEFT JOIN product_uoms pu ON pu.product_id = p.id AND pu.is_base = 1
+         LEFT JOIN uom_catalog u ON u.id = pu.uom_catalog_id
+        WHERE p.tenant_id = ? AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
+        ORDER BY p.is_active DESC, p.name
+        LIMIT 15`, [tenantId, like, like, like]);
+        return { count: rows.length, products: rows.map((row) => ({ ...row, is_active: !!Number(row.is_active) })) };
+    }
+    async listDrivers(tenantId, input) {
+        const search = textArg(input.search);
+        const params = [tenantId];
+        let filter = '';
+        if (search) {
+            filter = `AND CONCAT_WS(' ', u.first_name, u.last_name) LIKE ?`;
+            params.push(`%${search}%`);
+        }
+        const rows = await this.dataSource.query(`SELECT CONCAT_WS(' ', u.first_name, u.last_name) AS name, u.email, u.phone, u.driver_license_number, u.driver_rfc
+         FROM users u
+         LEFT JOIN user_status s ON s.id = u.status_id
+        WHERE u.tenant_id = ? AND u.is_driver = 1
+          AND (s.code IS NULL OR LOWER(s.code) NOT IN ('inactive', 'deleted'))
+          ${filter}
+        ORDER BY u.first_name
+        LIMIT 50`, params);
+        return { count: rows.length, drivers: rows };
+    }
+    async prepareDriver(tenantId, input) {
+        const data = {
+            first_name: textArg(input.first_name),
+            last_name: textArg(input.last_name),
+            email: textArg(input.email).toLowerCase(),
+            phone: textArg(input.phone).replace(/[^\d+]/g, ''),
+            driver_license_number: textArg(input.driver_license_number).toUpperCase(),
+            driver_rfc: textArg(input.driver_rfc).toUpperCase().replace(/\s/g, ''),
+        };
+        const missing = [];
+        const invalid = [];
+        if (!data.first_name)
+            missing.push('nombre');
+        if (!data.email)
+            missing.push('correo (con él entra al portal del chofer)');
+        else if (!EMAIL.test(data.email))
+            invalid.push('correo');
+        if (!data.driver_license_number)
+            missing.push('número de licencia federal');
+        if (!data.driver_rfc)
+            missing.push('RFC (13 caracteres)');
+        else if (!RFC_PERSONA_FISICA.test(data.driver_rfc))
+            invalid.push('RFC (debe ser de persona física, 13 caracteres)');
+        if (data.email && EMAIL.test(data.email)) {
+            const taken = await this.dataSource.query(`SELECT 1 FROM users WHERE email = ? LIMIT 1`, [data.email]);
+            if (taken.length)
+                invalid.push('correo (ya lo usa otro usuario)');
+        }
+        if (missing.length || invalid.length) {
+            return { content: { ready: false, missing, invalid, received: data } };
+        }
+        return {
+            content: {
+                ready: true,
+                note: 'La pantalla muestra una tarjeta: el usuario pone la contraseña y confirma. Aún no está creado.',
+                received: data,
+            },
+            action: { type: 'create_driver', data },
+        };
+    }
+    startSalesOrder(input) {
+        const request = textArg(input.request).slice(0, 2000);
+        return {
+            content: { ok: true, note: 'La pantalla muestra un botón para abrir «Crear orden con IA» con el pedido.' },
+            action: { type: 'navigate', label: 'Abrir Crear orden con IA', url: '/sales-orders/ai', query: request ? { prompt: request } : undefined },
+        };
+    }
+};
+exports.AssistantToolsService = AssistantToolsService;
+exports.AssistantToolsService = AssistantToolsService = AssistantToolsService_1 = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [typeorm_1.DataSource,
+        permission_service_1.PermissionService])
+], AssistantToolsService);
+function textArg(value) {
+    return typeof value === 'string' ? value.trim().slice(0, 200) : value == null ? '' : String(value).trim().slice(0, 200);
+}
+function dateArg(value) {
+    const text = textArg(value);
+    return DATE.test(text) ? text : null;
+}
+function round2(value) {
+    return Math.round(value * 100) / 100;
+}
+function numbers(...keys) {
+    return (row) => {
+        const copy = { ...row };
+        for (const key of keys)
+            if (copy[key] != null)
+                copy[key] = Number(copy[key]);
+        return copy;
+    };
+}
+//# sourceMappingURL=assistant-tools.service.js.map

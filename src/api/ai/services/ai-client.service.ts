@@ -135,6 +135,22 @@ export class AiClientService {
     }
   }
 
+  /**
+   * Cliente del proveedor para un ciclo con herramientas (Asistente IA).
+   * Devuelve también el modelo de la organización y si usa respaldo del servidor.
+   */
+  async agentClient(tenantId: string): Promise<{ client: Anthropic; model: string; useFallback: boolean }> {
+    const config = await this.settings.requireActive(tenantId);
+    if (config.provider !== 'anthropic') throw new BadRequestException('Proveedor de IA no soportado');
+    const client = await this.anthropicClient(config);
+    return { client, model: config.model, useFallback: SERVER_FALLBACK_MODELS.has(config.model) };
+  }
+
+  /** Error del proveedor → mensaje para el usuario. */
+  userError(error: unknown): Promise<Error> {
+    return this.toUserError(error);
+  }
+
   private async anthropicClient(config: ActiveAiConfig): Promise<Anthropic> {
     const sdk = await this.loadSdk();
     return new sdk.default({ apiKey: config.apiKey, maxRetries: 2, timeout: 90_000 });

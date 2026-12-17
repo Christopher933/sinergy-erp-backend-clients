@@ -25,16 +25,28 @@ const driver_license_reader_service_1 = require("./services/driver-license-reade
 const update_ai_settings_dto_1 = require("./dto/update-ai-settings.dto");
 const sales_order_assistant_dto_1 = require("./dto/sales-order-assistant.dto");
 const sales_order_assistant_service_1 = require("./services/sales-order-assistant.service");
+const central_assistant_service_1 = require("./services/central-assistant.service");
+const central_assistant_dto_1 = require("./dto/central-assistant.dto");
 let AiController = class AiController {
     settings;
     client;
     driverLicense;
     orderAssistant;
-    constructor(settings, client, driverLicense, orderAssistant) {
+    centralAssistant;
+    constructor(settings, client, driverLicense, orderAssistant, centralAssistant) {
         this.settings = settings;
         this.client = client;
         this.driverLicense = driverLicense;
         this.orderAssistant = orderAssistant;
+        this.centralAssistant = centralAssistant;
+    }
+    assistantTurn(dto, files, req) {
+        const user = req.user ?? {};
+        return this.centralAssistant.turn({
+            tenantId: this.tenantId(req),
+            userId: user.user_id ?? user.id,
+            name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email || '',
+        }, { message: dto.message ?? '', history: parseJsonArray(dto.history) }, files ?? []);
     }
     getSettings(req) {
         return this.settings.get(this.tenantId(req));
@@ -71,6 +83,22 @@ let AiController = class AiController {
     }
 };
 exports.AiController = AiController;
+__decorate([
+    (0, common_1.Post)('assistant/turn'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 4, { limits: { fileSize: 11 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Asistente IA: un mensaje del chat (texto + fotos o PDF)',
+        description: 'Solo con el submódulo ai_assistant. Las herramientas dependen de los permisos del usuario; las altas regresan como tarjetas que el usuario confirma.',
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [central_assistant_dto_1.CentralAssistantTurnDto, Array, Object]),
+    __metadata("design:returntype", void 0)
+], AiController.prototype, "assistantTurn", null);
 __decorate([
     (0, common_1.Get)('settings'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'settings', action: 'ViewMenu' }),
@@ -167,7 +195,8 @@ exports.AiController = AiController = __decorate([
     __metadata("design:paramtypes", [ai_settings_service_1.AiSettingsService,
         ai_client_service_1.AiClientService,
         driver_license_reader_service_1.DriverLicenseReaderService,
-        sales_order_assistant_service_1.SalesOrderAssistantService])
+        sales_order_assistant_service_1.SalesOrderAssistantService,
+        central_assistant_service_1.CentralAssistantService])
 ], AiController);
 function parseJsonArray(raw) {
     if (!raw)

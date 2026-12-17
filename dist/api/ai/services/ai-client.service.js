@@ -101,6 +101,16 @@ let AiClientService = AiClientService_1 = class AiClientService {
             throw new common_1.BadGatewayException('La IA respondió algo que no se pudo leer. Intenta otra vez.');
         }
     }
+    async agentClient(tenantId) {
+        const config = await this.settings.requireActive(tenantId);
+        if (config.provider !== 'anthropic')
+            throw new common_1.BadRequestException('Proveedor de IA no soportado');
+        const client = await this.anthropicClient(config);
+        return { client, model: config.model, useFallback: SERVER_FALLBACK_MODELS.has(config.model) };
+    }
+    userError(error) {
+        return this.toUserError(error);
+    }
     async anthropicClient(config) {
         const sdk = await this.loadSdk();
         return new sdk.default({ apiKey: config.apiKey, maxRetries: 2, timeout: 90_000 });
