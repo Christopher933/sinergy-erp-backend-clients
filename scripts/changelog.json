@@ -6824,6 +6824,16 @@
       "version": "0.0.403",
       "shippedAt": "2026-12-17T12:53:45-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261217-132059",
+      "at": "2026-12-17T13:20:59-08:00",
+      "scope": "frontend",
+      "message": "Descargas en PDF (carta porte y demás): si cambiaron los permisos, la sesión se renueva sola en lugar de marcar Unauthorized",
+      "status": "shipped",
+      "version": "0.0.404",
+      "shippedAt": "2026-12-17T13:22:40-08:00",
+      "module": "logistics"
     }
   ]
 }

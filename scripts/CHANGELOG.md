@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.404 · 17 dic
+
+- Logística · Descargas en PDF (carta porte y demás): si cambiaron los permisos, la sesión se renueva sola en lugar de marcar Unauthorized
+
 #### Versión 0.0.403 · 17 dic
 
 - Configuración · Asistente IA: también para roles de administrador como Dirección (Maderería)
