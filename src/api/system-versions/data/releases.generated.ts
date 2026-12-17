@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.341:0.0.341-1796869379012",
-    "version": "0.0.341",
-    "buildId": "0.0.341-1796869379012",
-    "channel": "frontend",
-    "title": "Versión 0.0.341",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Configurar impresora: íconos centrados con su texto.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-10T02:22:59.012Z"
-  },
-  {
-    "releaseKey": "backend:0.0.310:0.0.310-backend-1796869428465",
-    "version": "0.0.310",
-    "buildId": "0.0.310-backend-1796869428465",
-    "channel": "backend",
-    "title": "Versión 0.0.310",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-10T02:23:48.465Z"
-  },
-  {
     "releaseKey": "frontend:0.0.343:0.0.343-1796932433881",
     "version": "0.0.343",
     "buildId": "0.0.343-1796932433881",
@@ -3247,5 +3217,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-17T21:57:45.534Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.444:0.0.444-1797544996696",
+    "version": "0.0.444",
+    "buildId": "0.0.444-1797544996696",
+    "channel": "frontend",
+    "title": "Versión 0.0.444",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Transferencias: los productos se agregan desde una ventana con «Agregar producto»; el modal solo muestra lo agregado",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T22:03:16.696Z"
+  },
+  {
+    "releaseKey": "backend:0.0.410:0.0.410-backend-1797545033617",
+    "version": "0.0.410",
+    "buildId": "0.0.410-backend-1797545033617",
+    "channel": "backend",
+    "title": "Versión 0.0.410",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-17T22:03:53.617Z"
   }
 ];

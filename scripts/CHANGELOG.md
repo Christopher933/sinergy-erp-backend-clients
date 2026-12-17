@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.410 · 17 dic
+
+- Logística · Transferencias: los productos se agregan desde una ventana con «Agregar producto»; el modal solo muestra lo agregado
+
 #### Versión 0.0.409 · 17 dic
 
 - POS Ventas · POS: al refrescar se conserva la búsqueda y la vista del catálogo (cuadrícula o lista)

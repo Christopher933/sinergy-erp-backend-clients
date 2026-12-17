@@ -6884,6 +6884,16 @@
       "version": "0.0.409",
       "shippedAt": "2026-12-17T13:58:07-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261217-140314",
+      "at": "2026-12-17T14:03:14-08:00",
+      "scope": "frontend",
+      "message": "Transferencias: los productos se agregan desde una ventana con «Agregar producto»; el modal solo muestra lo agregado",
+      "status": "shipped",
+      "version": "0.0.410",
+      "shippedAt": "2026-12-17T14:04:15-08:00",
+      "module": "logistics"
     }
   ]
 }
