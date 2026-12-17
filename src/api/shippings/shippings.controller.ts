@@ -149,7 +149,18 @@ export class ShippingsController {
       req.user.tenant_id,
       dto.peso_bruto_kg,
       dto.environment,
+      dto.distances_km,
     );
+  }
+
+  @Get(':id/carta-porte/route')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Read' })
+  @ApiOperation({
+    summary: 'Ruta de la carta porte',
+    description: 'Origen y destinos en el orden del CFDI, con GPS, para calcular los km por carretera de cada tramo.',
+  })
+  cartaPorteRoute(@Param('id') id: string, @Req() req: any) {
+    return this.cartaPorte.route(id, req.user.tenant_id);
   }
 
   @Get(':id/carta-porte/pdf')

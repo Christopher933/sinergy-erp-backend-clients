@@ -61,4 +61,5 @@ export declare class UpdateShippingCrewDto {
 export declare class StampCartaPorteDto {
     peso_bruto_kg: number;
     environment?: 'demo' | 'production';
+    distances_km?: Record<string, number>;
 }

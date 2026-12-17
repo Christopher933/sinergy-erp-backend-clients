@@ -222,6 +222,7 @@ export declare class ShippingsController {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
     }>;
     stampCartaPorte(id: string, dto: StampCartaPorteDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping>;
+    cartaPorteRoute(id: string, req: any): Promise<import("./services/carta-porte.service").CartaPorteRoute>;
     downloadCartaPortePdf(id: string, req: any, res: any): Promise<void>;
     setStopAddress(id: string, salesOrderId: string, dto: SetShippingStopAddressDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;

@@ -64,7 +64,10 @@ let ShippingsController = class ShippingsController {
         return this.service.findOne(id, req.user.tenant_id);
     }
     stampCartaPorte(id, dto, req) {
-        return this.cartaPorte.stamp(id, req.user.tenant_id, dto.peso_bruto_kg, dto.environment);
+        return this.cartaPorte.stamp(id, req.user.tenant_id, dto.peso_bruto_kg, dto.environment, dto.distances_km);
+    }
+    cartaPorteRoute(id, req) {
+        return this.cartaPorte.route(id, req.user.tenant_id);
     }
     async downloadCartaPortePdf(id, req, res) {
         const { buffer, filename } = await this.cartaPortePdf.generate(id, req.user.tenant_id);
@@ -195,6 +198,19 @@ __decorate([
     __metadata("design:paramtypes", [String, shipping_dto_1.StampCartaPorteDto, Object]),
     __metadata("design:returntype", void 0)
 ], ShippingsController.prototype, "stampCartaPorte", null);
+__decorate([
+    (0, common_1.Get)(':id/carta-porte/route'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Ruta de la carta porte',
+        description: 'Origen y destinos en el orden del CFDI, con GPS, para calcular los km por carretera de cada tramo.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "cartaPorteRoute", null);
 __decorate([
     (0, common_1.Get)(':id/carta-porte/pdf'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),

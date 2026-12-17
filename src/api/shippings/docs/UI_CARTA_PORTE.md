@@ -1,5 +1,11 @@
 # UI — Carta porte
 
+## 2026-12-17 — Km por tramo calculados por carretera
+
+- Nuevo `GET /tenant/shippings/:id/carta-porte/route`: origen y destinos en el orden del CFDI (paradas y luego almacenes de transferencias) con GPS y una clave por destino (`stop:<id>` / `wh:<almacén>`).
+- `POST :id/carta-porte` acepta `distances_km` (clave → km desde el punto anterior). Cada destino usa su km y el total es la suma; si falta alguno responde «Faltan los kilómetros hasta …». Sin `distances_km` se reparte el total del viaje como antes.
+- Antes: km en línea recta del viaje, repartidos en partes iguales, y sin GPS no se podía timbrar.
+
 ## 2026-12-17 — PDF de carta porte con formato de factura
 
 - El PDF se arma desde el XML timbrado (lo que vio el SAT): logo de la razón social, emisor con domicilio y régimen, recuadro con viaje/UUID/IdCCP/fechas, receptor, ruta (origen y destinos con domicilio, fecha y km), documentos del viaje (órdenes y TRF), mercancías con peso, autotransporte (placa, año, configuración, permiso SCT, seguro), operador, QR del SAT, sellos y certificados.

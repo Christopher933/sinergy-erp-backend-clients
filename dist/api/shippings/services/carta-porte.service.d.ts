@@ -10,7 +10,9 @@ export declare class CartaPorteService {
     private readonly finkokConfig;
     private readonly finkok;
     constructor(shippingRepo: Repository<Shipping>, detailRepo: Repository<SalesOrderDetail>, finkokConfig: FinkokProviderConfigurationService, finkok: FinkokSoapClient);
-    stamp(id: string, tenantId: string, pesoBrutoKg: number, environment?: FinkokEnvironment): Promise<Shipping>;
+    stamp(id: string, tenantId: string, pesoBrutoKg: number, environment?: FinkokEnvironment, distancesKm?: Record<string, number>): Promise<Shipping>;
+    route(id: string, tenantId: string): Promise<CartaPorteRoute>;
+    private legDistances;
     loadForPdf(id: string, tenantId: string): Promise<Shipping>;
     private load;
     private collectMissing;
@@ -18,4 +20,17 @@ export declare class CartaPorteService {
     private collectTransferMissing;
     private goodsOf;
     private toXmlInput;
+}
+export interface CartaPorteRoutePoint {
+    name: string;
+    address: string;
+    latitude: number | null;
+    longitude: number | null;
+}
+export interface CartaPorteRoute {
+    origin: CartaPorteRoutePoint;
+    destinations: Array<CartaPorteRoutePoint & {
+        key: string;
+        kind: 'order' | 'transfer';
+    }>;
 }

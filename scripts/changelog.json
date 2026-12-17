@@ -6914,6 +6914,16 @@
       "version": "0.0.412",
       "shippedAt": "2026-12-17T14:31:27-08:00",
       "module": "settings"
+    },
+    {
+      "id": "20261217-144633",
+      "at": "2026-12-17T14:46:33-08:00",
+      "scope": "both",
+      "message": "Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular",
+      "status": "shipped",
+      "version": "0.0.413",
+      "shippedAt": "2026-12-17T14:47:35-08:00",
+      "module": "logistics"
     }
   ]
 }

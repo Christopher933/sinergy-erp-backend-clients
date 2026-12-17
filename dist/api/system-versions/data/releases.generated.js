@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.345:0.0.345-1796935909657",
-        "version": "0.0.345",
-        "buildId": "0.0.345-1796935909657",
-        "channel": "frontend",
-        "title": "Versión 0.0.345",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Recepción de compras: los productos que se pesan piden los kilos de la báscula y entran al inventario en kilos reales (10 cajas → 187.4 kg).",
-                "module": "purchase-orders",
-                "moduleLabel": "Órdenes de compra"
-            }
-        ],
-        "releasedAt": "2026-12-10T20:51:49.657Z"
-    },
-    {
-        "releaseKey": "backend:0.0.313:0.0.313-backend-1796935952186",
-        "version": "0.0.313",
-        "buildId": "0.0.313-backend-1796935952186",
-        "channel": "backend",
-        "title": "Versión 0.0.313",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en compras"
-            }
-        ],
-        "releasedAt": "2026-12-10T20:52:32.186Z"
-    },
-    {
         "releaseKey": "frontend:0.0.346:0.0.346-1796938551029",
         "version": "0.0.346",
         "buildId": "0.0.346-1796938551029",
@@ -3227,6 +3197,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T22:31:04.944Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.447:0.0.447-1797547595387",
+        "version": "0.0.447",
+        "buildId": "0.0.447-1797547595387",
+        "channel": "frontend",
+        "title": "Versión 0.0.447",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T22:46:35.387Z"
+    },
+    {
+        "releaseKey": "backend:0.0.413:0.0.413-backend-1797547633044",
+        "version": "0.0.413",
+        "buildId": "0.0.413-backend-1797547633044",
+        "channel": "backend",
+        "title": "Versión 0.0.413",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en logística"
+            }
+        ],
+        "releasedAt": "2026-12-17T22:47:13.044Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

@@ -59,6 +59,7 @@ export class CartaPorteService {
         tenantId: string,
         pesoBrutoKg: number,
         environment?: FinkokEnvironment,
+        distancesKm?: Record<string, number>,
     ): Promise<Shipping> {
         const shipping = await this.load(id, tenantId);
         if (shipping.status === 'Cancelado') {
@@ -70,7 +71,8 @@ export class CartaPorteService {
         if (!Number.isFinite(pesoBrutoKg) || pesoBrutoKg <= 0) {
             throw new BadRequestException('Indica el peso bruto de la carga en kilogramos');
         }
-        const missing = this.collectMissing(shipping);
+        const legKm = this.legDistances(shipping, distancesKm);
+        const missing = this.collectMissing(shipping, legKm);
         const goods = await this.goodsOf(shipping, pesoBrutoKg, missing);
         if (missing.length) {
             throw new BadRequestException(missing.join('. '));
@@ -79,7 +81,7 @@ export class CartaPorteService {
         if (fiscal?.finkok_registration_status !== 'registered') {
             throw new BadRequestException('La razón emisora debe estar registrada en Finkok antes de timbrar la carta porte.');
         }
-        const built = buildCartaPorteXml({ ...this.toXmlInput(shipping), goods });
+        const built = buildCartaPorteXml({ ...this.toXmlInput(shipping, legKm), goods });
         const credentials = await this.finkokConfig.getCredentials(tenantId, environment);
         let result: FinkokStampResult;
         try {
@@ -118,6 +120,37 @@ export class CartaPorteService {
         await this.shippingRepo.save(shipping);
         return decorateShippingCartaPorte(shipping);
     }
+    /** Origen y destinos en el orden del CFDI, con GPS, para calcular los km por carretera de cada tramo. */
+    async route(id: string, tenantId: string): Promise<CartaPorteRoute> {
+        const shipping = await this.load(id, tenantId);
+        const branch = shipping.origin_billing_branch;
+        return {
+            origin: {
+                name: branch?.fiscal_configuration?.razon_social?.trim() || branch?.code || 'Origen',
+                address: [branch?.address, branch?.city, branch?.state, branch?.postal_code].filter(Boolean).join(', '),
+                latitude: coord(branch?.latitude),
+                longitude: coord(branch?.longitude),
+            },
+            destinations: routeDestinations(shipping),
+        };
+    }
+    /**
+     * Km de cada destino: los que manda la pantalla (calculados por carretera o capturados).
+     * Sin ninguno (clientes viejos de la API) se reparte el total del viaje en partes iguales.
+     */
+    private legDistances(shipping: Shipping, distancesKm?: Record<string, number>): Array<number | null> {
+        const destinations = routeDestinations(shipping);
+        const given = distancesKm && Object.keys(distancesKm).length ? distancesKm : null;
+        if (given) {
+            return destinations.map((item) => {
+                const km = Number(given[item.key]);
+                return Number.isFinite(km) && km > 0 ? Math.round(km * 100) / 100 : null;
+            });
+        }
+        const total = Number(shipping.distance_km);
+        if (!Number.isFinite(total) || total <= 0) return destinations.map(() => null);
+        return splitWeightKg(total, destinations.map(() => 1));
+    }
     async loadForPdf(id: string, tenantId: string): Promise<Shipping> {
         const shipping = await this.load(id, tenantId);
         if (!shipping.carta_porte_uuid) {
@@ -152,7 +185,7 @@ export class CartaPorteService {
             throw new NotFoundException('Envío no encontrado');
         return shipping;
     }
-    private collectMissing(shipping: Shipping): string[] {
+    private collectMissing(shipping: Shipping, legKm: Array<number | null>): string[] {
         const missing: string[] = [
             ...assessDriver(shipping.driver).missing,
             ...assessTruck(shipping.truck).missing,
@@ -172,9 +205,10 @@ export class CartaPorteService {
             missing.push('La sucursal origen no tiene un estado reconocible');
         if (!(branch?.address ?? '').trim())
             missing.push('La sucursal origen no tiene calle');
-        const km = Number(shipping.distance_km);
-        if (!Number.isFinite(km) || km <= 0) {
-            missing.push('El viaje no tiene kilómetros. Recalcula la ruta');
+        const destinations = routeDestinations(shipping);
+        const withoutKm = destinations.filter((_, index) => legKm[index] == null).map((item) => item.name);
+        if (withoutKm.length) {
+            missing.push(`Faltan los kilómetros hasta ${withoutKm.join(', ')}`);
         }
         const stops = [...(shipping.stops ?? [])].sort((a, b) => (a.stop_sequence ?? 0) - (b.stop_sequence ?? 0));
         const links = shipping.transfer_links ?? [];
@@ -280,16 +314,13 @@ export class CartaPorteService {
         });
         return [...orderGoods, ...transferGoods];
     }
-    private toXmlInput(shipping: Shipping): Omit<CartaPorteXmlInput, 'goods'> {
+    private toXmlInput(shipping: Shipping, legKm: Array<number | null>): Omit<CartaPorteXmlInput, 'goods'> {
         const branch = shipping.origin_billing_branch;
         const fiscal = branch!.fiscal_configuration!;
         const stops = [...(shipping.stops ?? [])].sort((a, b) => (a.stop_sequence ?? 0) - (b.stop_sequence ?? 0));
         const transferDestinations = uniqueTransferDestinations(shipping.transfer_links ?? []);
-        const totalKm = Number(shipping.distance_km);
-        const shares = splitWeightKg(totalKm, [
-            ...stops.map(() => 1),
-            ...transferDestinations.map(() => 1),
-        ]);
+        const shares = legKm.map((km) => km ?? 0);
+        const totalKm = Math.round(shares.reduce((sum, km) => sum + km, 0) * 100) / 100;
         const truck = shipping.truck;
         const driver = shipping.driver;
         const orderDestinations: CartaPorteLocation[] = stops.map((stop, index) => {
@@ -390,6 +421,58 @@ function addressScore(
     postal: string | null | undefined,
 ): number {
     return [street?.trim(), satStateCode(state), postalCode(postal)].filter(Boolean).length;
+}
+export interface CartaPorteRoutePoint {
+    name: string;
+    address: string;
+    latitude: number | null;
+    longitude: number | null;
+}
+export interface CartaPorteRoute {
+    origin: CartaPorteRoutePoint;
+    /** Mismo orden que los destinos del CFDI: paradas por secuencia y luego almacenes de transferencias. */
+    destinations: Array<CartaPorteRoutePoint & { key: string; kind: 'order' | 'transfer' }>;
+}
+function coord(value: unknown): number | null {
+    if (value == null || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n !== 0 ? n : null;
+}
+/** Destinos en el orden del CFDI (mismo que toXmlInput). */
+function routeDestinations(shipping: Shipping): CartaPorteRoute['destinations'] {
+    const stops = [...(shipping.stops ?? [])].sort((a, b) => (a.stop_sequence ?? 0) - (b.stop_sequence ?? 0));
+    const result: CartaPorteRoute['destinations'] = stops.map((stop) => {
+        const address = stop.customer_address;
+        return {
+            key: `stop:${stop.id}`,
+            kind: 'order' as const,
+            name: `${stop.sales_order?.folio ? `${stop.sales_order.folio} · ` : ''}${stop.sales_order?.customer ? customerLabel(stop.sales_order.customer) : 'Cliente'}`,
+            address: [address?.street_address, address?.city, address?.state, address?.postal_code].filter(Boolean).join(', '),
+            latitude: coord(stop.delivery_latitude) ?? coord(address?.latitude),
+            longitude: coord(stop.delivery_longitude) ?? coord(address?.longitude),
+        };
+    });
+    const seen = new Set<string>();
+    for (const link of shipping.transfer_links ?? []) {
+        const transfer = link.inventory_transfer;
+        const warehouse = transfer?.destination_warehouse;
+        const warehouseId = transfer?.destination_warehouse_id;
+        if (!transfer || !warehouseId || seen.has(warehouseId)) continue;
+        seen.add(warehouseId);
+        const branch = warehouse?.billing_branch;
+        const address = transferAddress(transfer);
+        result.push({
+            key: `wh:${warehouseId}`,
+            kind: 'transfer',
+            name: [branch?.code?.trim(), (warehouse?.name || branch?.fiscal_configuration?.razon_social || 'Almacén destino').trim()]
+                .filter(Boolean)
+                .join(' · '),
+            address: [address.street, address.state, address.postalCode].filter(Boolean).join(', '),
+            latitude: coord(warehouse?.latitude) ?? coord(branch?.latitude),
+            longitude: coord(warehouse?.longitude) ?? coord(branch?.longitude),
+        });
+    }
+    return result;
 }
 function uniqueTransferDestinations(
     links: ShippingInventoryTransfer[],

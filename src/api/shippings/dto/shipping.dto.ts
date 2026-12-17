@@ -1,4 +1,5 @@
 import {
+  IsObject,
   IsArray,
   IsDateString,
   IsInt,
@@ -202,4 +203,9 @@ export class StampCartaPorteDto {
   @IsOptional()
   @IsEnum(['demo', 'production'])
   environment?: 'demo' | 'production';
+
+  /** Km por destino (clave de GET :id/carta-porte/route → distancia desde el punto anterior). */
+  @IsOptional()
+  @IsObject()
+  distances_km?: Record<string, number>;
 }

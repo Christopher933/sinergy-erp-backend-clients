@@ -275,6 +275,7 @@ __decorate([
 class StampCartaPorteDto {
     peso_bruto_kg;
     environment;
+    distances_km;
 }
 exports.StampCartaPorteDto = StampCartaPorteDto;
 __decorate([
@@ -288,4 +289,9 @@ __decorate([
     (0, class_validator_1.IsEnum)(['demo', 'production']),
     __metadata("design:type", String)
 ], StampCartaPorteDto.prototype, "environment", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsObject)(),
+    __metadata("design:type", Object)
+], StampCartaPorteDto.prototype, "distances_km", void 0);
 //# sourceMappingURL=shipping.dto.js.map

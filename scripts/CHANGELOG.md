@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.413 · 17 dic
+
+- Logística · Carta porte: km de cada tramo calculados por carretera (Google Maps) y se piden a mano si no se pueden calcular
+
 #### Versión 0.0.412 · 17 dic
 
 - Configuración · Asistente IA: subir una foto a uno o varios productos desde el chat, con lista para marcar y ver la foto actual
