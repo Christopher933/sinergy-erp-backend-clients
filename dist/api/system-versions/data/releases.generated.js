@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.333:0.0.333-1796844537117",
-        "version": "0.0.333",
-        "buildId": "0.0.333-1796844537117",
-        "channel": "frontend",
-        "title": "Versión 0.0.333",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Mesa de Control: el almacén Frío/Seco ve solo tarjetas por tarima con lo que va (checklist y Listo); sin filtros ni mapa.",
-                "module": "sales-orders",
-                "moduleLabel": "Órdenes de venta"
-            }
-        ],
-        "releasedAt": "2026-12-09T19:28:57.117Z"
-    },
-    {
-        "releaseKey": "backend:0.0.302:0.0.302-backend-1796844570402",
-        "version": "0.0.302",
-        "buildId": "0.0.302-backend-1796844570402",
-        "channel": "backend",
-        "title": "Versión 0.0.302",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-09T19:29:30.402Z"
-    },
-    {
         "releaseKey": "frontend:0.0.334:0.0.334-1796859768754",
         "version": "0.0.334",
         "buildId": "0.0.334-1796859768754",
@@ -3291,6 +3261,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T20:21:47.833Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.436:0.0.436-1797539576077",
+        "version": "0.0.436",
+        "buildId": "0.0.436-1797539576077",
+        "channel": "frontend",
+        "title": "Versión 0.0.436",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Asistente IA: respuestas con negritas y listas (sin asteriscos) y solo para administradores",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-17T20:32:56.077Z"
+    },
+    {
+        "releaseKey": "backend:0.0.402:0.0.402-backend-1797539612819",
+        "version": "0.0.402",
+        "buildId": "0.0.402-backend-1797539612819",
+        "channel": "backend",
+        "title": "Versión 0.0.402",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en ai"
+            }
+        ],
+        "releasedAt": "2026-12-17T20:33:32.819Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

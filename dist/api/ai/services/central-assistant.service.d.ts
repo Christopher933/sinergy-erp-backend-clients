@@ -18,6 +18,7 @@ export declare class CentralAssistantService {
     private readonly logger;
     constructor(ai: AiClientService, tools: AssistantToolsService, dataSource: DataSource);
     ensureEnabled(tenantId: string): Promise<void>;
+    private ensureAdmin;
     turn(caller: AssistantCaller, input: {
         message: string;
         history: CentralAssistantHistoryItem[];

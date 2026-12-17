@@ -37,8 +37,17 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
         if (!enabled)
             throw new common_1.ForbiddenException('El Asistente IA no está activo para tu empresa.');
     }
+    async ensureAdmin(caller) {
+        const rows = await this.dataSource.query(`SELECT 1 FROM rbac_user_roles ur
+         JOIN rbac_roles r ON r.id = ur.role_id AND r.tenant_id = ur.tenant_id
+        WHERE ur.user_id = ? AND ur.tenant_id = ? AND (r.is_admin = 1 OR r.name = 'Admin')
+        LIMIT 1`, [caller.userId, caller.tenantId]);
+        if (!rows.length)
+            throw new common_1.ForbiddenException('El Asistente IA por ahora es solo para administradores.');
+    }
     async turn(caller, input, files = []) {
         await this.ensureEnabled(caller.tenantId);
+        await this.ensureAdmin(caller);
         const message = (input.message ?? '').trim().slice(0, 4000);
         if (!message && !files.length)
             throw new common_1.BadRequestException('Escribe un mensaje');

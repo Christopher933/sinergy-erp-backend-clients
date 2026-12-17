@@ -1,5 +1,9 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-17 — Asistente IA: solo administradores
+
+- `assistant/turn` responde 403 si el usuario no tiene rol Admin o un rol con `is_admin = 1` (revisado en la base). El menú y la página también se ocultan a quien no es administrador.
+
 ## 2026-12-17 — Asistente IA central
 
 - `POST tenant/ai/assistant/turn` (multipart: `message`, `history` JSON `[{role,text}]`, hasta 4 `files` foto/PDF). Respuesta `{ reply, actions[], tools_used[] }`.

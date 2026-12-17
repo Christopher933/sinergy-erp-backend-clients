@@ -6804,6 +6804,16 @@
       "version": "0.0.401",
       "shippedAt": "2026-12-17T12:22:10-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-123211",
+      "at": "2026-12-17T12:32:11-08:00",
+      "scope": "both",
+      "message": "Asistente IA: respuestas con negritas y listas (sin asteriscos) y solo para administradores",
+      "status": "shipped",
+      "version": "0.0.402",
+      "shippedAt": "2026-12-17T12:33:54-08:00",
+      "module": "settings"
     }
   ]
 }

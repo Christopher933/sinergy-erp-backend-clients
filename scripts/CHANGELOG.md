@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.402 · 17 dic
+
+- Configuración · Asistente IA: respuestas con negritas y listas (sin asteriscos) y solo para administradores
+
 #### Versión 0.0.401 · 17 dic
 
 - Logística · Carta porte: el domicilio fiscal del receptor usa el código postal fiscal de la razón social (nuevo campo en Razones sociales); los viajes desde Rosarito ya no se rechazan (CFDI40147)
