@@ -1,61 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.334:0.0.334-1796859768754",
-    "version": "0.0.334",
-    "buildId": "0.0.334-1796859768754",
-    "channel": "frontend",
-    "title": "Versión 0.0.334",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "POS Caja: barra de arriba en una fila y panel de cobro más angosto en monitores de 1024–1440px.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "POS: báscula conectada con QZ Tray (Rhino BAR-8RS y genéricas). Producto por kilo abre Pesar al agregarlo y las líneas por kilo traen botón Pesar.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "POS: todo producto por kilo abre Pesar al agregarlo; sin báscula se capturan los kilos a mano.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      },
-      {
-        "scope": "frontend",
-        "message": "Báscula solo para organizaciones con el submódulo (La Verdulería) y productos marcados 'Se pesa en el punto de venta' (nueva pestaña Punto de venta del producto).",
-        "module": "pos",
-        "moduleLabel": "POS Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-09T23:42:48.754Z"
-  },
-  {
-    "releaseKey": "backend:0.0.303:0.0.303-backend-1796859803356",
-    "version": "0.0.303",
-    "buildId": "0.0.303-backend-1796859803356",
-    "channel": "backend",
-    "title": "Versión 0.0.303",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en productos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      }
-    ],
-    "releasedAt": "2026-12-09T23:43:23.356Z"
-  },
-  {
     "releaseKey": "frontend:0.0.335:0.0.335-1796860806947",
     "version": "0.0.335",
     "buildId": "0.0.335-1796860806947",
@@ -3288,5 +3232,35 @@
       }
     ],
     "releasedAt": "2026-12-17T20:33:32.819Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.437:0.0.437-1797540764628",
+    "version": "0.0.437",
+    "buildId": "0.0.437-1797540764628",
+    "channel": "frontend",
+    "title": "Versión 0.0.437",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Asistente IA: también para roles de administrador como Dirección (Maderería)",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-17T20:52:44.628Z"
+  },
+  {
+    "releaseKey": "backend:0.0.403:0.0.403-backend-1797540802803",
+    "version": "0.0.403",
+    "buildId": "0.0.403-backend-1797540802803",
+    "channel": "backend",
+    "title": "Versión 0.0.403",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en accesos y permisos"
+      }
+    ],
+    "releasedAt": "2026-12-17T20:53:22.803Z"
   }
 ]

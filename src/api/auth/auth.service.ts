@@ -169,6 +169,8 @@ export class AuthService {
                 id: role.id,
                 name: role.name,
                 isSystemRole: role.is_system_role,
+                /** Rol marcado como administrador (p. ej. «Direccion»), aunque no se llame Admin. */
+                isAdmin: !!role.is_admin,
             })),
             permissions: permissionsForJwt,
             features,

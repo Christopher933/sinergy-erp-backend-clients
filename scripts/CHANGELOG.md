@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.403 · 17 dic
+
+- Configuración · Asistente IA: también para roles de administrador como Dirección (Maderería)
+
 #### Versión 0.0.402 · 17 dic
 
 - Configuración · Asistente IA: respuestas con negritas y listas (sin asteriscos) y solo para administradores

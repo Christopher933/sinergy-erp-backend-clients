@@ -185,6 +185,7 @@ let AuthService = AuthService_1 = class AuthService {
                 id: role.id,
                 name: role.name,
                 isSystemRole: role.is_system_role,
+                isAdmin: !!role.is_admin,
             })),
             permissions: permissionsForJwt,
             features,
