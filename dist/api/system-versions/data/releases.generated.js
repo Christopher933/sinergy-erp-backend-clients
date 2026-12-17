@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.340:0.0.340-1796864061670",
-        "version": "0.0.340",
-        "buildId": "0.0.340-1796864061670",
-        "channel": "frontend",
-        "title": "Versión 0.0.340",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Báscula: conexión directa en Chrome (sin QZ Tray) para leer el puerto de la báscula.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-10T00:54:21.670Z"
-    },
-    {
-        "releaseKey": "backend:0.0.309:0.0.309-backend-1796864095158",
-        "version": "0.0.309",
-        "buildId": "0.0.309-backend-1796864095158",
-        "channel": "backend",
-        "title": "Versión 0.0.309",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-10T00:54:55.158Z"
-    },
-    {
         "releaseKey": "frontend:0.0.341:0.0.341-1796869379012",
         "version": "0.0.341",
         "buildId": "0.0.341-1796869379012",
@@ -3241,6 +3211,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-17T21:46:29.745Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.443:0.0.443-1797544628480",
+        "version": "0.0.443",
+        "buildId": "0.0.443-1797544628480",
+        "channel": "frontend",
+        "title": "Versión 0.0.443",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "POS: al refrescar se conserva la búsqueda y la vista del catálogo (cuadrícula o lista)",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-17T21:57:08.480Z"
+    },
+    {
+        "releaseKey": "backend:0.0.409:0.0.409-backend-1797544665534",
+        "version": "0.0.409",
+        "buildId": "0.0.409-backend-1797544665534",
+        "channel": "backend",
+        "title": "Versión 0.0.409",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-17T21:57:45.534Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

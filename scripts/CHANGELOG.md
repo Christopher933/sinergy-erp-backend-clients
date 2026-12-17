@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.409 · 17 dic
+
+- POS Ventas · POS: al refrescar se conserva la búsqueda y la vista del catálogo (cuadrícula o lista)
+
 #### Versión 0.0.408 · 17 dic
 
 - POS Ventas · POS: al agregar un precio desde la info del producto, el carrito muestra el nuevo precio al cerrar
