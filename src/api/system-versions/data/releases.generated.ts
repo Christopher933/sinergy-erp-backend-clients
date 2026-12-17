@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.343:0.0.343-1796932433881",
-    "version": "0.0.343",
-    "buildId": "0.0.343-1796932433881",
-    "channel": "frontend",
-    "title": "Versión 0.0.343",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Mesa de Control: el almacén captura el peso real de lo que va en kilos, y nuevo paso Verificar tarima que la deja lista o la regresa a frío/seco.",
-        "module": "inventory",
-        "moduleLabel": "Inventario"
-      }
-    ],
-    "releasedAt": "2026-12-10T19:53:53.881Z"
-  },
-  {
-    "releaseKey": "backend:0.0.311:0.0.311-backend-1796932470894",
-    "version": "0.0.311",
-    "buildId": "0.0.311-backend-1796932470894",
-    "channel": "backend",
-    "title": "Versión 0.0.311",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-10T19:54:30.894Z"
-  },
-  {
     "releaseKey": "frontend:0.0.344:0.0.344-1796934295921",
     "version": "0.0.344",
     "buildId": "0.0.344-1796934295921",
@@ -3247,5 +3217,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-17T22:03:53.617Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.445:0.0.445-1797545368415",
+    "version": "0.0.445",
+    "buildId": "0.0.445-1797545368415",
+    "channel": "frontend",
+    "title": "Versión 0.0.445",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Carta porte: PDF completo con logo, ruta con domicilios y km, mercancías, autotransporte, operador, QR y sellos del SAT",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T22:09:28.415Z"
+  },
+  {
+    "releaseKey": "backend:0.0.411:0.0.411-backend-1797545404458",
+    "version": "0.0.411",
+    "buildId": "0.0.411-backend-1797545404458",
+    "channel": "backend",
+    "title": "Versión 0.0.411",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en logística"
+      }
+    ],
+    "releasedAt": "2026-12-17T22:10:04.458Z"
   }
 ];

@@ -6894,6 +6894,16 @@
       "version": "0.0.410",
       "shippedAt": "2026-12-17T14:04:15-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-140926",
+      "at": "2026-12-17T14:09:26-08:00",
+      "scope": "backend",
+      "message": "Carta porte: PDF completo con logo, ruta con domicilios y km, mercancías, autotransporte, operador, QR y sellos del SAT",
+      "status": "shipped",
+      "version": "0.0.411",
+      "shippedAt": "2026-12-17T14:10:26-08:00",
+      "module": "logistics"
     }
   ]
 }

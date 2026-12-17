@@ -1,5 +1,10 @@
 # UI — Carta porte
 
+## 2026-12-17 — PDF de carta porte con formato de factura
+
+- El PDF se arma desde el XML timbrado (lo que vio el SAT): logo de la razón social, emisor con domicilio y régimen, recuadro con viaje/UUID/IdCCP/fechas, receptor, ruta (origen y destinos con domicilio, fecha y km), documentos del viaje (órdenes y TRF), mercancías con peso, autotransporte (placa, año, configuración, permiso SCT, seguro), operador, QR del SAT, sellos y certificados.
+- Antes solo listaba UUID, chofer y unidad, y los destinos de transferencias salían vacíos.
+
 ## 2026-12-17 — PDF de carta porte: error 500
 
 - El PDF fallaba con 500 porque la base regresa fechas como texto (`dateStrings: true`) y `formatDate` esperaba Date. Ahora acepta ambos.
