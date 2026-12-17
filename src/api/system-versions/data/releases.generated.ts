@@ -9,50 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.344:0.0.344-1796934295921",
-    "version": "0.0.344",
-    "buildId": "0.0.344-1796934295921",
-    "channel": "frontend",
-    "title": "Versión 0.0.344",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Sobreventa: lo que no hay en inventario se separa en otra orden marcada Sobreventa y Compras recibe aviso con número en el menú y la lista para comprar.",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      },
-      {
-        "scope": "frontend",
-        "message": "El total de la orden se ajusta al peso real que entregó el almacén (se cobra y factura lo entregado; se ve lo que pidió).",
-        "module": "sales-orders",
-        "moduleLabel": "Órdenes de venta"
-      }
-    ],
-    "releasedAt": "2026-12-10T20:24:55.921Z"
-  },
-  {
-    "releaseKey": "backend:0.0.312:0.0.312-backend-1796934337563",
-    "version": "0.0.312",
-    "buildId": "0.0.312-backend-1796934337563",
-    "channel": "backend",
-    "title": "Versión 0.0.312",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      }
-    ],
-    "releasedAt": "2026-12-10T20:25:37.563Z"
-  },
-  {
     "releaseKey": "frontend:0.0.345:0.0.345-1796935909657",
     "version": "0.0.345",
     "buildId": "0.0.345-1796935909657",
@@ -3247,5 +3203,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-17T22:10:04.458Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.446:0.0.446-1797546627266",
+    "version": "0.0.446",
+    "buildId": "0.0.446-1797546627266",
+    "channel": "frontend",
+    "title": "Versión 0.0.446",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Asistente IA: subir una foto a uno o varios productos desde el chat, con lista para marcar y ver la foto actual",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      }
+    ],
+    "releasedAt": "2026-12-17T22:30:27.266Z"
+  },
+  {
+    "releaseKey": "backend:0.0.412:0.0.412-backend-1797546664944",
+    "version": "0.0.412",
+    "buildId": "0.0.412-backend-1797546664944",
+    "channel": "backend",
+    "title": "Versión 0.0.412",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en ai"
+      }
+    ],
+    "releasedAt": "2026-12-17T22:31:04.944Z"
   }
 ];

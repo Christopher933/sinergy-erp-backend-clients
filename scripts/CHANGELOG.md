@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.412 · 17 dic
+
+- Configuración · Asistente IA: subir una foto a uno o varios productos desde el chat, con lista para marcar y ver la foto actual
+
 #### Versión 0.0.411 · 17 dic
 
 - Logística · Carta porte: PDF completo con logo, ruta con domicilios y km, mercancías, autotransporte, operador, QR y sellos del SAT

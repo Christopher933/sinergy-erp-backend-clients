@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import { PermissionService } from '../../rbac/services/permission.service';
+import { S3Service } from '../../../common/services/s3.service';
 export interface AssistantCaller {
     tenantId: string;
     userId: string;
@@ -20,6 +21,17 @@ export type AssistantAction = {
     label: string;
     url: string;
     query?: Record<string, string>;
+} | {
+    type: 'assign_product_photo';
+    image_number: number;
+    products: Array<{
+        id: string;
+        name: string;
+        sku: string;
+        search: string;
+        photo_url: string | null;
+        suggested: boolean;
+    }>;
 };
 export interface ToolRunResult {
     content: unknown;
@@ -28,8 +40,9 @@ export interface ToolRunResult {
 export declare class AssistantToolsService {
     private readonly dataSource;
     private readonly permissions;
+    private readonly s3;
     private readonly logger;
-    constructor(dataSource: DataSource, permissions: PermissionService);
+    constructor(dataSource: DataSource, permissions: PermissionService, s3: S3Service);
     private readonly tools;
     available(caller: AssistantCaller): Promise<{
         name: string;
@@ -43,6 +56,7 @@ export declare class AssistantToolsService {
     private getSalesOrder;
     private findCustomers;
     private findProducts;
+    private prepareProductPhoto;
     private listDrivers;
     private prepareDriver;
     private startSalesOrder;

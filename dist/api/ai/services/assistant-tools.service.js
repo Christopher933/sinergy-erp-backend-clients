@@ -14,16 +14,19 @@ exports.AssistantToolsService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const permission_service_1 = require("../../rbac/services/permission.service");
+const s3_service_1 = require("../../../common/services/s3.service");
 const RFC_PERSONA_FISICA = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsService {
     dataSource;
     permissions;
+    s3;
     logger = new common_1.Logger(AssistantToolsService_1.name);
-    constructor(dataSource, permissions) {
+    constructor(dataSource, permissions, s3) {
         this.dataSource = dataSource;
         this.permissions = permissions;
+        this.s3 = s3;
     }
     tools = [
         {
@@ -111,6 +114,19 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
             },
         },
         {
+            name: 'prepare_product_photo',
+            description: 'Para poner una foto adjunta como foto de uno o varios productos. Manda una búsqueda (nombre o SKU) por cada producto o grupo que pidió el usuario. La pantalla muestra la lista con la foto actual de cada producto para que el usuario marque y confirme; no sube nada por sí sola.',
+            permission: { entity: 'Product', action: 'Update' },
+            input_schema: {
+                type: 'object',
+                properties: {
+                    searches: { type: 'array', items: { type: 'string' }, description: 'Nombres o SKUs de los productos' },
+                    image_number: { type: 'integer', description: 'Qué foto adjunta usar (1 = la primera). Por omisión 1.' },
+                },
+                required: ['searches'],
+            },
+        },
+        {
             name: 'start_sales_order',
             description: 'Para crear una orden de venta: abre «Crear orden con IA» con el pedido ya escrito (cliente, productos, cantidades). Úsala cuando el usuario pida crear o levantar una orden.',
             permission: { entity: 'sales_orders', action: 'Create' },
@@ -154,6 +170,8 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
                     return this.prepareDriver(caller.tenantId, input);
                 case 'start_sales_order':
                     return this.startSalesOrder(input);
+                case 'prepare_product_photo':
+                    return await this.prepareProductPhoto(caller.tenantId, input);
             }
         }
         catch (error) {
@@ -287,6 +305,52 @@ let AssistantToolsService = AssistantToolsService_1 = class AssistantToolsServic
         LIMIT 15`, [tenantId, like, like, like]);
         return { count: rows.length, products: rows.map((row) => ({ ...row, is_active: !!Number(row.is_active) })) };
     }
+    async prepareProductPhoto(tenantId, input) {
+        const searches = (Array.isArray(input.searches) ? input.searches : [input.searches])
+            .map((value) => textArg(value))
+            .filter(Boolean)
+            .slice(0, 8);
+        if (!searches.length)
+            return { content: { error: 'Falta qué productos buscar' } };
+        const imageNumber = Math.max(1, Math.min(4, Math.round(Number(input.image_number) || 1)));
+        const seen = new Set();
+        const products = [];
+        const summary = [];
+        for (const search of searches) {
+            const like = `%${search}%`;
+            const rows = await this.dataSource.query(`SELECT p.id, p.sku, p.name, p.photo
+           FROM products p
+          WHERE p.tenant_id = ? AND p.is_active = 1 AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
+          ORDER BY (p.sku = ?) DESC, (p.name = ?) DESC, p.name
+          LIMIT 8`, [tenantId, like, like, like, search, search]);
+            const exact = rows.find((row) => row.sku?.toLowerCase() === search.toLowerCase() || row.name?.toLowerCase() === search.toLowerCase());
+            summary.push({ search, matches: rows.map((row) => ({ sku: row.sku, name: row.name })) });
+            for (const row of rows) {
+                if (seen.has(row.id))
+                    continue;
+                seen.add(row.id);
+                products.push({
+                    id: row.id,
+                    name: row.name,
+                    sku: row.sku,
+                    search,
+                    photo_url: row.photo ? await this.s3.getSignedUrl(row.photo, 1800).catch(() => null) : null,
+                    suggested: exact ? exact.id === row.id : rows.length === 1,
+                });
+            }
+        }
+        if (!products.length) {
+            return { content: { image_number: imageNumber, found: summary, note: 'No se encontró ningún producto activo con esas búsquedas.' } };
+        }
+        return {
+            content: {
+                image_number: imageNumber,
+                found: summary,
+                note: 'La pantalla muestra la lista para que el usuario marque los productos y suba la foto. Aún no se sube nada.',
+            },
+            action: { type: 'assign_product_photo', image_number: imageNumber, products },
+        };
+    }
     async listDrivers(tenantId, input) {
         const search = textArg(input.search);
         const params = [tenantId];
@@ -357,7 +421,8 @@ exports.AssistantToolsService = AssistantToolsService;
 exports.AssistantToolsService = AssistantToolsService = AssistantToolsService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
-        permission_service_1.PermissionService])
+        permission_service_1.PermissionService,
+        s3_service_1.S3Service])
 ], AssistantToolsService);
 function textArg(value) {
     return typeof value === 'string' ? value.trim().slice(0, 200) : value == null ? '' : String(value).trim().slice(0, 200);

@@ -166,6 +166,7 @@ let CentralAssistantService = CentralAssistantService_1 = class CentralAssistant
             '- No digas que algo quedó creado o guardado: las altas se confirman en una tarjeta de la pantalla.',
             '- Chofer: si mandan foto de la licencia, léela (nombre, número de licencia) y llama prepare_driver con lo que tengas; luego di qué datos faltan (correo, RFC, teléfono…). La contraseña la pone el usuario en la tarjeta; nunca la pidas por chat.',
             '- Orden de venta: usa start_sales_order con el pedido; la orden se arma y confirma en «Crear orden con IA».',
+            '- Fotos de producto: si adjuntan una foto y piden ponerla a uno o varios productos, llama prepare_product_photo con una búsqueda por producto (y image_number si hay varias fotos). Luego di en una línea cuántos encontraste y que marquen y confirmen en la lista. Si no adjuntaron foto, pídela.',
             '- "Hoy", "ayer", "esta semana" (lunes a hoy) y "este mes" se calculan con la fecha de hoy.',
             '- Sin tablas grandes: máximo 10 renglones en lista; si hay más, dilo y ofrece filtrar.',
         ].join('\n');

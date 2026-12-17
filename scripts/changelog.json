@@ -6904,6 +6904,16 @@
       "version": "0.0.411",
       "shippedAt": "2026-12-17T14:10:26-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261217-143010",
+      "at": "2026-12-17T14:30:10-08:00",
+      "scope": "both",
+      "message": "Asistente IA: subir una foto a uno o varios productos desde el chat, con lista para marcar y ver la foto actual",
+      "status": "shipped",
+      "version": "0.0.412",
+      "shippedAt": "2026-12-17T14:31:27-08:00",
+      "module": "settings"
     }
   ]
 }

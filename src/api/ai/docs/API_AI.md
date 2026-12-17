@@ -1,5 +1,10 @@
 # API · Inteligencia artificial por organización
 
+## 2026-12-17 — Herramienta prepare_product_photo
+
+- Nueva herramienta del asistente (permiso `Product:Update`): recibe búsquedas (nombre o SKU) y regresa una tarjeta `assign_product_photo` con hasta 8 productos activos por búsqueda, con URL firmada de su foto actual y `suggested` si el SKU/nombre coincide exacto o es el único resultado.
+- No sube nada: la pantalla sube la foto con el endpoint de siempre cuando el usuario confirma. `S3Service` se agregó a `AiModule`.
+
 ## 2026-12-17 — Asistente IA: solo administradores
 
 - `assistant/turn` responde 403 si el usuario no tiene rol Admin o un rol con `is_admin = 1` (revisado en la base). El menú y la página también se ocultan a quien no es administrador.

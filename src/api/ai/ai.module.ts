@@ -10,11 +10,12 @@ import { DriverLicenseReaderService } from './services/driver-license-reader.ser
 import { SalesOrderAssistantService } from './services/sales-order-assistant.service';
 import { CentralAssistantService } from './services/central-assistant.service';
 import { AssistantToolsService } from './services/assistant-tools.service';
+import { S3Service } from '../../common/services/s3.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ThirdPartyConfig]), RBACModule],
   controllers: [AiController],
-  providers: [AiSecretCipherService, AiSettingsService, AiClientService, DriverLicenseReaderService, SalesOrderAssistantService, CentralAssistantService, AssistantToolsService],
+  providers: [AiSecretCipherService, AiSettingsService, AiClientService, DriverLicenseReaderService, SalesOrderAssistantService, CentralAssistantService, AssistantToolsService, S3Service],
   exports: [AiClientService, AiSettingsService],
 })
 export class AiModule {}

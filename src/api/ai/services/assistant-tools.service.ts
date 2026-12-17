@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { PermissionService } from '../../rbac/services/permission.service';
+import { S3Service } from '../../../common/services/s3.service';
 
 /** Usuario que conversa con el asistente (sale del JWT, nunca de la IA). */
 export interface AssistantCaller {
@@ -22,7 +23,21 @@ export type AssistantAction =
         driver_rfc: string;
       };
     }
-  | { type: 'navigate'; label: string; url: string; query?: Record<string, string> };
+  | { type: 'navigate'; label: string; url: string; query?: Record<string, string> }
+  | {
+      type: 'assign_product_photo';
+      /** Qué foto adjunta del mensaje (1 = la primera). */
+      image_number: number;
+      products: Array<{
+        id: string;
+        name: string;
+        sku: string;
+        search: string;
+        photo_url: string | null;
+        /** Coincide exacto (SKU o único resultado): llega marcado. */
+        suggested: boolean;
+      }>;
+    };
 
 interface ToolDefinition {
   name: string;
@@ -54,6 +69,7 @@ export class AssistantToolsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly permissions: PermissionService,
+    private readonly s3: S3Service,
   ) {}
 
   private readonly tools: ToolDefinition[] = [
@@ -145,6 +161,20 @@ export class AssistantToolsService {
       },
     },
     {
+      name: 'prepare_product_photo',
+      description:
+        'Para poner una foto adjunta como foto de uno o varios productos. Manda una búsqueda (nombre o SKU) por cada producto o grupo que pidió el usuario. La pantalla muestra la lista con la foto actual de cada producto para que el usuario marque y confirme; no sube nada por sí sola.',
+      permission: { entity: 'Product', action: 'Update' },
+      input_schema: {
+        type: 'object',
+        properties: {
+          searches: { type: 'array', items: { type: 'string' }, description: 'Nombres o SKUs de los productos' },
+          image_number: { type: 'integer', description: 'Qué foto adjunta usar (1 = la primera). Por omisión 1.' },
+        },
+        required: ['searches'],
+      },
+    },
+    {
       name: 'start_sales_order',
       description:
         'Para crear una orden de venta: abre «Crear orden con IA» con el pedido ya escrito (cliente, productos, cantidades). Úsala cuando el usuario pida crear o levantar una orden.',
@@ -191,6 +221,8 @@ export class AssistantToolsService {
           return this.prepareDriver(caller.tenantId, input);
         case 'start_sales_order':
           return this.startSalesOrder(input);
+        case 'prepare_product_photo':
+          return await this.prepareProductPhoto(caller.tenantId, input);
       }
     } catch (error) {
       this.logger.warn(`Herramienta ${name} falló: ${(error as Error)?.message}`);
@@ -331,6 +363,56 @@ export class AssistantToolsService {
       [tenantId, like, like, like],
     );
     return { count: rows.length, products: rows.map((row: Record<string, unknown>) => ({ ...row, is_active: !!Number(row.is_active) })) };
+  }
+
+  /** Candidatos para la foto: por búsqueda, hasta 8; SKU exacto o resultado único llegan marcados. */
+  private async prepareProductPhoto(tenantId: string, input: Record<string, unknown>): Promise<ToolRunResult> {
+    const searches = (Array.isArray(input.searches) ? input.searches : [input.searches])
+      .map((value) => textArg(value))
+      .filter(Boolean)
+      .slice(0, 8);
+    if (!searches.length) return { content: { error: 'Falta qué productos buscar' } };
+    const imageNumber = Math.max(1, Math.min(4, Math.round(Number(input.image_number) || 1)));
+
+    const seen = new Set<string>();
+    const products: Extract<AssistantAction, { type: 'assign_product_photo' }>['products'] = [];
+    const summary: Array<{ search: string; matches: Array<{ sku: string; name: string }> }> = [];
+    for (const search of searches) {
+      const like = `%${search}%`;
+      const rows: Array<{ id: string; sku: string; name: string; photo: string | null }> = await this.dataSource.query(
+        `SELECT p.id, p.sku, p.name, p.photo
+           FROM products p
+          WHERE p.tenant_id = ? AND p.is_active = 1 AND (p.name LIKE ? OR p.sku LIKE ? OR p.external_sku LIKE ?)
+          ORDER BY (p.sku = ?) DESC, (p.name = ?) DESC, p.name
+          LIMIT 8`,
+        [tenantId, like, like, like, search, search],
+      );
+      const exact = rows.find((row) => row.sku?.toLowerCase() === search.toLowerCase() || row.name?.toLowerCase() === search.toLowerCase());
+      summary.push({ search, matches: rows.map((row) => ({ sku: row.sku, name: row.name })) });
+      for (const row of rows) {
+        if (seen.has(row.id)) continue;
+        seen.add(row.id);
+        products.push({
+          id: row.id,
+          name: row.name,
+          sku: row.sku,
+          search,
+          photo_url: row.photo ? await this.s3.getSignedUrl(row.photo, 1800).catch(() => null) : null,
+          suggested: exact ? exact.id === row.id : rows.length === 1,
+        });
+      }
+    }
+    if (!products.length) {
+      return { content: { image_number: imageNumber, found: summary, note: 'No se encontró ningún producto activo con esas búsquedas.' } };
+    }
+    return {
+      content: {
+        image_number: imageNumber,
+        found: summary,
+        note: 'La pantalla muestra la lista para que el usuario marque los productos y suba la foto. Aún no se sube nada.',
+      },
+      action: { type: 'assign_product_photo', image_number: imageNumber, products },
+    };
   }
 
   // ---------------------------------------------------------------- Choferes
