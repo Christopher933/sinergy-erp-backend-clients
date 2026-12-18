@@ -8,5 +8,6 @@ exports.EMPLOYEE_PORTAL_ACTIONS = [
     'Read',
     'Update',
     'RequestLeave',
+    'UpdateSchedule',
 ];
 //# sourceMappingURL=employee-portal.constants.js.map
