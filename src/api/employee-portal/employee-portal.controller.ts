@@ -176,7 +176,7 @@ export class EmployeePortalController {
   }
 
   @Put('me/work-schedule')
-  @RequirePermission(EMPLOYEE_PORTAL_ENTITY_CODE, 'Update')
+  @RequirePermission(EMPLOYEE_PORTAL_ENTITY_CODE, 'UpdateSchedule')
   @ApiOperation({ summary: 'Guardar mi horario laboral semanal' })
   upsertMyWorkSchedule(@Body() dto: UpsertWorkScheduleDto) {
     return this.service.upsertMyWorkSchedule(

@@ -10,4 +10,5 @@ export const EMPLOYEE_PORTAL_ACTIONS = [
   'Read', // ver mi información
   'Update', // actualizar mi perfil / foto / contraseña
   'RequestLeave', // solicitar vacaciones, faltas u horas extras
+  'UpdateSchedule', // editar mi horario laboral semanal (aparte de Update para que el admin decida quién)
 ];

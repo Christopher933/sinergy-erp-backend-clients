@@ -203,7 +203,7 @@ __decorate([
 ], EmployeePortalController.prototype, "createMyOvertimeRequest", null);
 __decorate([
     (0, common_1.Put)('me/work-schedule'),
-    (0, require_permissions_decorator_1.RequirePermission)(employee_portal_constants_1.EMPLOYEE_PORTAL_ENTITY_CODE, 'Update'),
+    (0, require_permissions_decorator_1.RequirePermission)(employee_portal_constants_1.EMPLOYEE_PORTAL_ENTITY_CODE, 'UpdateSchedule'),
     (0, swagger_1.ApiOperation)({ summary: 'Guardar mi horario laboral semanal' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
