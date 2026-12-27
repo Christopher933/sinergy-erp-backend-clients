@@ -9,28 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "backend:0.0.376:0.0.376-backend-1797378455329",
-    "version": "0.0.376",
-    "buildId": "0.0.376-backend-1797378455329",
-    "channel": "backend",
-    "title": "Versión 0.0.376",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en inventario"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      }
-    ],
-    "releasedAt": "2026-12-15T23:47:35.329Z"
-  },
-  {
     "releaseKey": "frontend:0.0.411:0.0.411-1797378713471",
     "version": "0.0.411",
     "buildId": "0.0.411-1797378713471",
@@ -3800,5 +3778,27 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-24T20:28:52.572Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.513:0.0.513-1798402212688",
+    "version": "0.0.513",
+    "buildId": "0.0.513-1798402212688",
+    "channel": "frontend",
+    "title": "Versión 0.0.513",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.",
+        "module": "pos",
+        "moduleLabel": "POS Ventas"
+      }
+    ],
+    "releasedAt": "2026-12-27T20:10:12.688Z"
   }
 ];

@@ -8,6 +8,7 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+- **27 dic** · POS Ventas · La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.
 - **24 dic** · Configuración · La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.
 
 ## Enviados
