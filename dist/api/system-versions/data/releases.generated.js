@@ -3,39 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.419:0.0.419-1797383190840",
-        "version": "0.0.419",
-        "buildId": "0.0.419-1797383190840",
-        "channel": "frontend",
-        "title": "Versión 0.0.419",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Folios (venta directa): la tarjeta de cada venta lleva «Ver ticket» y «Copiar a carrito» juntos a la derecha.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_direct_sale"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-16T01:06:30.840Z"
-    },
-    {
-        "releaseKey": "backend:0.0.385:0.0.385-backend-1797383227751",
-        "version": "0.0.385",
-        "buildId": "0.0.385-backend-1797383227751",
-        "channel": "backend",
-        "title": "Versión 0.0.385",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T01:07:07.751Z"
-    },
-    {
         "releaseKey": "frontend:0.0.420:0.0.420-1797386832969",
         "version": "0.0.420",
         "buildId": "0.0.420-1797386832969",
@@ -3900,6 +3867,50 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T22:28:08.655Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.523:0.0.523-1798500330516",
+        "version": "0.0.523",
+        "buildId": "0.0.523-1798500330516",
+        "channel": "frontend",
+        "title": "Versión 0.0.523",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nuevo filtro Cliente que busca por razón social, nombre, teléfono o RFC. Se puede elegir un cliente o todos los que comparten la razón social.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            },
+            {
+                "scope": "frontend",
+                "message": "Aplicar pagos: el importe recibido se llena con el total seleccionado y se puede editar. Las cuentas de depósito nuevas ya aparecen en la razón social que cobra.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            }
+        ],
+        "releasedAt": "2026-12-28T23:25:30.516Z"
+    },
+    {
+        "releaseKey": "backend:0.0.484:0.0.484-backend-1798500372898",
+        "version": "0.0.484",
+        "buildId": "0.0.484-backend-1798500372898",
+        "channel": "backend",
+        "title": "Versión 0.0.484",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Muestra el transportista externo en Facturación y Caja"
+            },
+            {
+                "scope": "backend",
+                "message": "Filtro de cliente en órdenes y mejoras en Aplicar pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "Envíos con transportista externo (sin unidad ni chofer propios)"
+            }
+        ],
+        "releasedAt": "2026-12-28T23:26:12.898Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

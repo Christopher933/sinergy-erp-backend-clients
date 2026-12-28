@@ -57,6 +57,7 @@ const customers_module_1 = require("../customers/customers.module");
 const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.module");
 const background_processes_module_1 = require("../background-processes/background-processes.module");
 const sales_order_stock_wait_service_1 = require("./services/sales-order-stock-wait.service");
+const customer_options_service_1 = require("./services/customer-options.service");
 const order_document_service_1 = require("./services/order-document.service");
 let SalesOrdersModule = class SalesOrdersModule {
 };
@@ -104,6 +105,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
         ],
         controllers: [sales_order_controller_1.SalesOrderController, remission_controller_1.RemissionController],
         providers: [
+            customer_options_service_1.CustomerOptionsService,
             sales_order_service_1.SalesOrderService,
             sales_order_folio_service_1.SalesOrderFolioService,
             sales_order_fulfillment_service_1.SalesOrderFulfillmentService,

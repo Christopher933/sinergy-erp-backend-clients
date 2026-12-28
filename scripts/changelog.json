@@ -8907,9 +8907,9 @@
       "at": "2026-12-28T15:24:02-08:00",
       "scope": "both",
       "message": "Órdenes de venta: nuevo filtro Cliente que busca por razón social, nombre, teléfono o RFC. Se puede elegir un cliente o todos los que comparten la razón social.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.484",
+      "shippedAt": "2026-12-28T15:26:38-08:00",
       "module": "sales-orders"
     },
     {
@@ -8917,9 +8917,9 @@
       "at": "2026-12-28T15:24:02-08:00",
       "scope": "frontend",
       "message": "Aplicar pagos: el importe recibido se llena con el total seleccionado y se puede editar. Las cuentas de depósito nuevas ya aparecen en la razón social que cobra.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.484",
+      "shippedAt": "2026-12-28T15:26:38-08:00",
       "module": "accounting"
     }
   ]

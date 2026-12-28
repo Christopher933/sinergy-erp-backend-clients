@@ -64,6 +64,7 @@ class QuerySalesOrderDto {
     fiscal_configuration_id;
     billing_branch_id;
     customer_id;
+    customer_razon;
     with_downloads;
     invoiced;
     remission;
@@ -142,6 +143,11 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], QuerySalesOrderDto.prototype, "customer_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], QuerySalesOrderDto.prototype, "customer_razon", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),

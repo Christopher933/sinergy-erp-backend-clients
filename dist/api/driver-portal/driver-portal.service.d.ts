@@ -25,7 +25,7 @@ export declare class DriverPortalService {
         folio: string | null;
         shipping_date: Date;
         status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
-        truck_name: string;
+        truck_name: string | null;
         truck_placa: string | null;
         origin_billing_branch_name: string | null;
         progress: import("../shippings/services/shipping-delivery.service").ShippingDeliveryProgress | null;

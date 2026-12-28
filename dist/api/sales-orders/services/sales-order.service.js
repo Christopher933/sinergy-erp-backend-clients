@@ -879,7 +879,7 @@ let SalesOrderService = class SalesOrderService {
         return (0, sales_order_list_stats_util_1.buildSalesOrderListStats)(rows);
     }
     applyListFilters(qb, filters) {
-        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, created_from, created_to, invoiced, with_ai, remission, document_kind, focus, } = filters;
+        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, customer_razon, created_from, created_to, invoiced, with_ai, remission, document_kind, focus, } = filters;
         if (search) {
             const uuidTerm = search.trim();
             const uuidSql = /^[0-9a-f-]{6,36}$/i.test(uuidTerm)
@@ -993,6 +993,9 @@ let SalesOrderService = class SalesOrderService {
         }
         if (customer_id)
             qb.andWhere('so.customer_id = :customer_id', { customer_id });
+        if (customer_razon?.trim()) {
+            qb.andWhere('so.customer_id IN (SELECT zc.id FROM customers zc WHERE zc.tenant_id = so.tenant_id AND TRIM(zc.fiscal_razon_social) = :customer_razon)', { customer_razon: customer_razon.trim() });
+        }
         if (created_from)
             qb.andWhere('so.created_at >= :created_from', { created_from: new Date(created_from) });
         if (created_to)

@@ -31,7 +31,7 @@ const SHIPPING_SQL = `
   SELECT sh.id, sh.folio, DATE_FORMAT(sh.shipping_date, '%Y-%m-%d') AS date, sh.status, sh.cash_started_at, sh.cash_closed_at,
          sh.cash_expected, sh.cash_received, sh.cash_notes, sh.returned_at, t.name AS truck_name, t.placa AS truck_placa,
          b.code AS branch_name,
-         COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email) AS driver_name,
+         COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email, sh.external_carrier_name) AS driver_name,
          NULLIF(TRIM(CONCAT_WS(' ', cu.first_name, cu.last_name)), '') AS cashier_name,
          (SELECT ps.name FROM planner_shipments ps WHERE ps.shipping_id = sh.id LIMIT 1) AS planner_name
     FROM shippings sh

@@ -13,6 +13,7 @@ export declare class QuerySalesOrderDto {
     fiscal_configuration_id?: string;
     billing_branch_id?: string;
     customer_id?: number;
+    customer_razon?: string;
     with_downloads?: boolean;
     invoiced?: boolean;
     remission?: boolean;

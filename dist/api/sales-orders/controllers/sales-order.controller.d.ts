@@ -23,6 +23,7 @@ import { SalesOrderChangeNoticeService } from '../services/sales-order-change-no
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
+import { CustomerOptionsService } from '../services/customer-options.service';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 export declare class SalesOrderController {
     private readonly salesOrderService;
@@ -41,7 +42,8 @@ export declare class SalesOrderController {
     private readonly confirmations;
     private readonly productMovements;
     private readonly dataSource;
-    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, confirmations: SalesOrderConfirmationService, productMovements: ProductMovementHistoryService, dataSource: DataSource);
+    private readonly customerOptions;
+    constructor(salesOrderService: SalesOrderService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, inventoryService: InventoryService, productsPicker: SalesOrderProductsPickerService, exportService: SalesOrderExportService, invoicingService: SalesOrderInvoicingService, invoiceEmailService: SalesOrderInvoiceEmailService, shippingsService: ShippingsService, creationSettings: SalesOrderCreationSettingsService, stockWait: SalesOrderStockWaitService, redeliveries: SalesOrderRedeliveryService, changeNotice: SalesOrderChangeNoticeService, confirmations: SalesOrderConfirmationService, productMovements: ProductMovementHistoryService, dataSource: DataSource, customerOptions: CustomerOptionsService);
     getSalesTrend(filters: QuerySalesOrderDto, req: any): Promise<{
         from: string;
         to: string;
@@ -51,6 +53,7 @@ export declare class SalesOrderController {
         currency: string;
     }>;
     getOperationStats(filters: QuerySalesOrderDto, req: any): Promise<import("../utils/sales-order-operation-stats.util").SalesOrderOperationStats>;
+    getCustomerOptions(search: string, req: any): Promise<import("../services/customer-options.service").CustomerOptions>;
     getNoticeGroups(req: any): Promise<{
         data: {
             id: string;
@@ -669,7 +672,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;
@@ -1290,7 +1293,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;
@@ -1902,7 +1905,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;
@@ -2516,7 +2519,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;
@@ -3128,7 +3131,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;
@@ -4362,7 +4365,7 @@ export declare class SalesOrderController {
                     }[];
                 };
                 driver_name: string | null;
-                truck_name: string;
+                truck_name: string | null;
                 stop_sequence: number;
                 route_summary: {
                     distance_km: number | null;

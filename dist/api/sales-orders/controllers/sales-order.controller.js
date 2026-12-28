@@ -46,6 +46,7 @@ const sales_order_change_notice_service_1 = require("../services/sales-order-cha
 const sales_order_redelivery_service_1 = require("../services/sales-order-redelivery.service");
 const sales_order_stock_wait_service_1 = require("../services/sales-order-stock-wait.service");
 const update_sales_order_stock_policy_dto_1 = require("../dto/update-sales-order-stock-policy.dto");
+const customer_options_service_1 = require("../services/customer-options.service");
 const update_manual_caja_settings_dto_1 = require("../dto/update-manual-caja-settings.dto");
 let SalesOrderController = class SalesOrderController {
     salesOrderService;
@@ -64,7 +65,8 @@ let SalesOrderController = class SalesOrderController {
     confirmations;
     productMovements;
     dataSource;
-    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, confirmations, productMovements, dataSource) {
+    customerOptions;
+    constructor(salesOrderService, documentsService, posReceiptService, inventoryService, productsPicker, exportService, invoicingService, invoiceEmailService, shippingsService, creationSettings, stockWait, redeliveries, changeNotice, confirmations, productMovements, dataSource, customerOptions) {
         this.salesOrderService = salesOrderService;
         this.documentsService = documentsService;
         this.posReceiptService = posReceiptService;
@@ -81,6 +83,7 @@ let SalesOrderController = class SalesOrderController {
         this.confirmations = confirmations;
         this.productMovements = productMovements;
         this.dataSource = dataSource;
+        this.customerOptions = customerOptions;
     }
     async getSalesTrend(filters, req) {
         this.assertCanViewSalesStats(req.user);
@@ -91,6 +94,9 @@ let SalesOrderController = class SalesOrderController {
             throw new common_1.ForbiddenException('No tienes permiso para ver el resumen de operación');
         }
         return this.salesOrderService.getOperationStats(req.user.tenant_id, filters);
+    }
+    getCustomerOptions(search, req) {
+        return this.customerOptions.search(req.user.tenant_id, String(search ?? ''));
     }
     getNoticeGroups(req) {
         return this.changeNotice.groups(req.user.tenant_id);
@@ -488,6 +494,15 @@ __decorate([
     __metadata("design:paramtypes", [dto_1.QuerySalesOrderDto, Object]),
     __metadata("design:returntype", void 0)
 ], SalesOrderController.prototype, "getOperationStats", null);
+__decorate([
+    (0, common_1.Get)('customer-options'),
+    (0, swagger_1.ApiOperation)({ summary: 'Clientes y razones sociales para el filtro del listado' }),
+    __param(0, (0, common_1.Query)('search')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], SalesOrderController.prototype, "getCustomerOptions", null);
 __decorate([
     (0, common_1.Get)('notice-groups'),
     (0, swagger_1.ApiOperation)({ summary: 'Grupos de WhatsApp para avisar cambios de la orden' }),
@@ -1372,6 +1387,7 @@ exports.SalesOrderController = SalesOrderController = __decorate([
         sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
         sales_order_confirmation_service_1.SalesOrderConfirmationService,
         product_movement_history_service_1.ProductMovementHistoryService,
-        typeorm_1.DataSource])
+        typeorm_1.DataSource,
+        customer_options_service_1.CustomerOptionsService])
 ], SalesOrderController);
 //# sourceMappingURL=sales-order.controller.js.map
