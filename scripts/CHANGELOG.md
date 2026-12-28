@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.480 · 28 dic
+
+- Órdenes de venta · Detalle de la orden: encabezado más compacto y claro, con «Modificar orden» arriba y más espacio para los productos.
+
 #### Versión 0.0.479 · 28 dic
 
 - Cobranza y pagos · Nueva sección Aplicar pagos: elige la razón social (junta todas sus sucursales por RFC) y aplica un solo pago a varias facturas y remisiones. Reemplaza a Remisiones.

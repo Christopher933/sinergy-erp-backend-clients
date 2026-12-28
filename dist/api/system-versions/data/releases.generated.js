@@ -3,39 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.415:0.0.415-1797381283167",
-        "version": "0.0.415",
-        "buildId": "0.0.415-1797381283167",
-        "channel": "frontend",
-        "title": "Versión 0.0.415",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Venta directa: Folios muestra todas las ventas del día sin buscar; se quitan Cotizaciones y el botón Cotizar.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_direct_sale"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-16T00:34:43.167Z"
-    },
-    {
-        "releaseKey": "backend:0.0.381:0.0.381-backend-1797381321974",
-        "version": "0.0.381",
-        "buildId": "0.0.381-backend-1797381321974",
-        "channel": "backend",
-        "title": "Versión 0.0.381",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T00:35:21.974Z"
-    },
-    {
         "releaseKey": "frontend:0.0.416:0.0.416-1797381997552",
         "version": "0.0.416",
         "buildId": "0.0.416-1797381997552",
@@ -3870,6 +3837,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T21:18:23.452Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.518:0.0.518-1798493247779",
+        "version": "0.0.518",
+        "buildId": "0.0.518-1798493247779",
+        "channel": "frontend",
+        "title": "Versión 0.0.518",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Detalle de la orden: encabezado más compacto y claro, con «Modificar orden» arriba y más espacio para los productos.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-28T21:27:27.779Z"
+    },
+    {
+        "releaseKey": "backend:0.0.480:0.0.480-backend-1798493288929",
+        "version": "0.0.480",
+        "buildId": "0.0.480-backend-1798493288929",
+        "channel": "backend",
+        "title": "Versión 0.0.480",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-28T21:28:08.929Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

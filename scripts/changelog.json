@@ -8786,6 +8786,16 @@
       "version": "0.0.479",
       "shippedAt": "2026-12-28T13:18:51-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261228-132719",
+      "at": "2026-12-28T13:27:19-08:00",
+      "scope": "frontend",
+      "message": "Detalle de la orden: encabezado más compacto y claro, con «Modificar orden» arriba y más espacio para los productos.",
+      "status": "shipped",
+      "version": "0.0.480",
+      "shippedAt": "2026-12-28T13:28:35-08:00",
+      "module": "sales-orders"
     }
   ]
 }
