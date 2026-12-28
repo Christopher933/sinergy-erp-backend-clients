@@ -256,7 +256,7 @@ let GpsTrackingService = class GpsTrackingService {
             const active = await this.shippingRepo.find({
                 where: { tenant_id: tenantId, status: (0, typeorm_2.In)(shipping_entity_1.ACTIVE_SHIPPING_STATUSES) },
             });
-            const busyByTruck = new Map(active.map((row) => [row.truck_id, row]));
+            const busyByTruck = new Map(active.filter((row) => !!row.truck_id).map((row) => [row.truck_id, row]));
             let units = rawUnits.map((unit) => this.withTruck(unit, trucks, busyByTruck));
             if (truckId)
                 units = units.filter((unit) => unit.truck_id === truckId);

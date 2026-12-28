@@ -5,8 +5,11 @@ export declare class ShippingOrderItemDto {
 }
 export declare class CreateShippingDto {
     shipping_date: string;
-    driver_id: string;
-    truck_id: string;
+    is_external_carrier?: boolean;
+    external_carrier_name?: string;
+    external_carrier_rfc?: string;
+    driver_id?: string;
+    truck_id?: string;
     billing_branch_id: string;
     notes?: string;
     orders?: ShippingOrderItemDto[];
@@ -55,8 +58,11 @@ export declare class QueryAvailableShippingOrdersDto {
     limit?: number;
 }
 export declare class UpdateShippingCrewDto {
-    driver_id: string;
-    truck_id: string;
+    is_external_carrier?: boolean;
+    external_carrier_name?: string;
+    external_carrier_rfc?: string;
+    driver_id?: string;
+    truck_id?: string;
 }
 export declare class MoveShippingStopDto {
     target_shipping_id?: string | null;

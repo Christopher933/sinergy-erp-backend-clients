@@ -87,9 +87,9 @@ export interface DeliveryShipmentView {
   folio: string | null;
   shipping_date: Date;
   status: string;
-  driver_id: string;
+  driver_id: string | null;
   driver_name: string | null;
-  truck_id: string;
+  truck_id: string | null;
   truck_name: string | null;
   truck_placa: string | null;
   origin_billing_branch_id: string | null;

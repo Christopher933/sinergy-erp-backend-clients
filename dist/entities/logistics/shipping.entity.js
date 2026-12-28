@@ -44,6 +44,9 @@ let Shipping = class Shipping {
     driver_id;
     truck;
     truck_id;
+    is_external_carrier;
+    external_carrier_name;
+    external_carrier_rfc;
     origin_billing_branch;
     origin_billing_branch_id;
     origin_warehouse;
@@ -116,23 +119,35 @@ __decorate([
     __metadata("design:type", Object)
 ], Shipping.prototype, "edited_by", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { onDelete: 'RESTRICT', nullable: false }),
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { onDelete: 'RESTRICT', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'driver_id' }),
-    __metadata("design:type", user_entity_1.User)
+    __metadata("design:type", Object)
 ], Shipping.prototype, "driver", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
 ], Shipping.prototype, "driver_id", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => truck_entity_1.Truck, { onDelete: 'RESTRICT', nullable: false }),
+    (0, typeorm_1.ManyToOne)(() => truck_entity_1.Truck, { onDelete: 'RESTRICT', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'truck_id' }),
-    __metadata("design:type", truck_entity_1.Truck)
+    __metadata("design:type", Object)
 ], Shipping.prototype, "truck", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 36 }),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
 ], Shipping.prototype, "truck_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Shipping.prototype, "is_external_carrier", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carrier_name", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 13, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carrier_rfc", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => billing_branch_entity_1.BillingBranch, { onDelete: 'RESTRICT', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'origin_billing_branch_id' }),
