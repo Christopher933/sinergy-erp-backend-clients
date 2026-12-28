@@ -59,6 +59,8 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
 import { BackgroundProcessesModule } from '../background-processes/background-processes.module';
 import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.service';
 
+import { OrderDocumentService } from './services/order-document.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -118,6 +120,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderChangeNoticeService,
     SalesOrderConfirmationService,
     RemissionService,
+    OrderDocumentService,
     ProductMovementHistoryService,
     S3Service,
   ],
@@ -132,6 +135,8 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
     SalesOrderStockWaitService,
     SalesOrderRedeliveryService,
     SalesOrderCreationSettingsService,
+    OrderDocumentService,
+    RemissionService,
   ],
 })
 export class SalesOrdersModule {}

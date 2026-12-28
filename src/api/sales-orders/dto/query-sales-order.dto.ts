@@ -1,5 +1,7 @@
 import { SALES_ORDER_FOCUS } from '../utils/sales-order-operation-stats.util';
 import type { SalesOrderFocus } from '../utils/sales-order-operation-stats.util';
+import { ORDER_DOCUMENT_KINDS } from '../../../entities/sales-orders/order-document.entity';
+import type { OrderDocumentKind } from '../../../entities/sales-orders/order-document.entity';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -127,6 +129,11 @@ export class QuerySalesOrderDto {
   @Transform(({ value }) => value === true || value === 'true' || value === '1')
   @IsBoolean()
   remission?: boolean;
+
+  /** Serie del documento: RE remisión, CN contado, CR crédito, N notificación. */
+  @IsOptional()
+  @IsIn([...ORDER_DOCUMENT_KINDS])
+  document_kind?: OrderDocumentKind;
 
   /** true = capturadas con IA; false = a mano. */
   @IsOptional()

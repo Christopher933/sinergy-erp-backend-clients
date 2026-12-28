@@ -6,6 +6,8 @@ import {
   Inject,
   forwardRef,
 } from '@nestjs/common';
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
+import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, QueryRunner, Repository, SelectQueryBuilder } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
@@ -238,6 +240,7 @@ export class SalesOrderService {
     private readonly exchangeRateService: ExchangeRateService,
     private readonly customerCreditService: CustomerCreditService,
     private readonly realtime: RealtimeGateway,
+    private readonly processRules: ControlDeskSettingsService,
   ) {}
 
   private async resolveDocumentCurrency(
@@ -774,6 +777,8 @@ export class SalesOrderService {
         exchange_rate: documentCurrency.exchangeRate,
         requires_selection_assembly: requiresSelectionAssembly,
         for_shipping: !!dto.for_shipping,
+        delivery_document: dto.delivery_document ?? null,
+        delivery_payment: dto.delivery_payment ?? null,
         created_by: userId,
         terminal_user_id: isPosSale ? userId : null,
         // Manual: vendedor = el que crea (o seller_user_id si viene en el body)
@@ -1230,6 +1235,10 @@ export class SalesOrderService {
       : await this.loadOrderInvoiceShortcuts(tenantId, orderIds);
 
     const stats = await statsPromise;
+    const { billing_before_departure } = await this.processRules.get(tenantId);
+    const documentsByOrder = billing_before_departure
+      ? await loadOrderDocuments(this.dataSource, tenantId, orderIds)
+      : null;
 
     return {
       ...(stats ? { stats } : {}),
@@ -1253,6 +1262,7 @@ export class SalesOrderService {
           ...(downloadsByOrder
             ? { downloads: downloadsByOrder.get(so.id) ?? emptyOrderDownloads() }
             : { invoice: invoiceByOrder?.get(so.id) ?? null }),
+          ...(documentsByOrder ? { document_folios: (documentsByOrder.get(so.id) ?? []).map((item) => item.folio) } : {}),
         };
       }),
       total,
@@ -1356,6 +1366,7 @@ export class SalesOrderService {
       invoiced,
       with_ai,
       remission,
+      document_kind,
       focus,
     } = filters;
 
@@ -1383,8 +1394,14 @@ export class SalesOrderService {
             WHERE eio.sales_order_id = so.id AND rei.uuid LIKE :uuidLike
           )`
         : '';
+      // «CR-201202»: folio de factura, remisión o notificación.
+      const [, documentKind, documentNumber] = /^(RE|CN|CR|N)-?(\d{1,9})$/i.exec(uuidTerm) ?? [];
+      const documentSql = documentKind
+        ? ` OR EXISTS (SELECT 1 FROM order_documents od WHERE od.tenant_id = so.tenant_id AND od.sales_order_id = so.id
+            AND od.kind = :odKind AND od.number = :odNumber)`
+        : '';
       qb.leftJoin('so.customer', 'customer').andWhere(
-        `(so.folio LIKE :s${uuidSql}
+        `(so.folio LIKE :s${uuidSql}${documentSql}
           OR so.walk_in_name LIKE :s
           OR so.walk_in_rfc LIKE :s
           OR so.walk_in_phone LIKE :s
@@ -1398,7 +1415,7 @@ export class SalesOrderService {
           OR customer.additional_name LIKE :s
           OR customer.additional_phone LIKE :s
           OR CONCAT(customer.name, ' ', COALESCE(customer.lastname, '')) LIKE :s)`,
-        { s: `%${search}%`, uuidLike: `%${uuidTerm}%` },
+        { s: `%${search}%`, uuidLike: `%${uuidTerm}%`, odKind: documentKind?.toUpperCase(), odNumber: Number(documentNumber) || 0 },
       );
     }
     if (general_status?.length) {
@@ -1461,6 +1478,14 @@ export class SalesOrderService {
     if (remission) {
       qb.andWhere(
         'so.customer_id IN (SELECT rc.id FROM customers rc WHERE rc.tenant_id = so.tenant_id AND rc.uses_remissions = 1)',
+      );
+    }
+    if (document_kind) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM order_documents od LEFT JOIN electronic_invoices odi ON odi.id = od.electronic_invoice_id
+          WHERE od.tenant_id = so.tenant_id AND od.sales_order_id = so.id AND od.kind = :document_kind AND od.cancelled_at IS NULL
+            AND (odi.id IS NULL OR (odi.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error') AND COALESCE(odi.sat_status, '') <> 'Cancelado')))`,
+        { document_kind },
       );
     }
     if (typeof with_ai === 'boolean') qb.andWhere('so.created_with_ai = :with_ai', { with_ai });
@@ -2966,6 +2991,8 @@ export class SalesOrderService {
       if (dto.notes !== undefined) {
         so.notes = dto.notes;
       }
+      if (dto.delivery_document !== undefined) so.delivery_document = dto.delivery_document;
+      if (dto.delivery_payment !== undefined) so.delivery_payment = dto.delivery_payment;
       const saleScope = resolveSaleScope(
         dto.sale_scope ?? so.sale_scope,
         so.sales_order_type === 'POS',
@@ -3246,6 +3273,15 @@ export class SalesOrderService {
       if (dto.notes !== undefined) {
         patch.notes = dto.notes?.trim() || null;
         summary.push(`Notas: ${patch.notes || 'sin notas'}`);
+      }
+      if (dto.delivery_document !== undefined) {
+        patch.delivery_document = dto.delivery_document;
+        summary.push(`Sale con: ${dto.delivery_document === 'remission' ? 'remisión' : 'factura'}`);
+      }
+      if (dto.delivery_payment !== undefined) {
+        patch.delivery_payment = dto.delivery_payment;
+        const labels = { cash: 'efectivo al chofer', transfer: 'transferencia', credit: 'crédito' };
+        summary.push(`Cobro: ${dto.delivery_payment ? labels[dto.delivery_payment] : 'sin indicar'}`);
       }
       if (Object.keys(patch).length) {
         await qr.manager.update(SalesOrder, { id: so.id }, { ...patch, updated_by: userId } as never);

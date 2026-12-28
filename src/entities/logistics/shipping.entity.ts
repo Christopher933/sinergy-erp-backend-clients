@@ -151,6 +151,26 @@ export class Shipping {
   @Column({ type: 'text', nullable: true })
   return_notes: string | null;
 
+  /** Caja empezó a recibir al chofer. */
+  @Column({ type: 'timestamp', nullable: true })
+  cash_started_at: Date | null;
+
+  /** Caja recibió todos los documentos y el efectivo. */
+  @Column({ type: 'timestamp', nullable: true })
+  cash_closed_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  cash_closed_by: string | null;
+
+  @Column({ type: 'decimal', precision: 14, scale: 2, nullable: true })
+  cash_expected: number | null;
+
+  @Column({ type: 'decimal', precision: 14, scale: 2, nullable: true })
+  cash_received: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  cash_notes: string | null;
+
   @OneToMany(() => ShippingStop, (stop) => stop.shipping)
   stops: ShippingStop[];
 

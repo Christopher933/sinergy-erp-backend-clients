@@ -23,6 +23,8 @@ import {
 } from '../shippings/services/shipping-delivery.service';
 import { DriverNoticesService } from '../shippings/services/driver-notices.service';
 import { ShippingsService } from '../shippings/shippings.service';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
+import { assertReadyToDepart } from '../delivery-billing/utils/delivery-gate.util';
 import { isOnTruckStatus } from '../sales-orders/sales-order-desk-status';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { ReportDeliveryDto } from './dto/report-delivery.dto';
@@ -53,6 +55,7 @@ export class DriverPortalService {
     private readonly delivery: ShippingDeliveryService,
     private readonly shippings: ShippingsService,
     private readonly notices: DriverNoticesService,
+    private readonly processRules: ControlDeskSettingsService,
   ) {}
 
   /** Envíos activos del chofer (Creado / En Ruta) con su avance. */
@@ -275,6 +278,7 @@ export class DriverPortalService {
       }
       // El chofer ya está entregando: el viaje queda En Ruta.
       if (shipping.status === 'Creado') {
+        await assertReadyToDepart(manager, await this.processRules.get(tenantId), tenantId, shipping.id);
         await manager.update(Shipping, { id: shipping.id }, { status: 'En Ruta' });
       }
     });

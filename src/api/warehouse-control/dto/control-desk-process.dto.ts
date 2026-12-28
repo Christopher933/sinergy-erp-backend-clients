@@ -24,6 +24,14 @@ export class UpdateControlDeskSettingsDto {
   @IsOptional()
   @IsBoolean()
   redelivery_on_return?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  billing_before_departure?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  cash_return?: boolean;
 }
 
 export class UpdateWarehouseStorageKindDto {

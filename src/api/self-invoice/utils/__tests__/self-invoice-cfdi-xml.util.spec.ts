@@ -87,6 +87,8 @@ describe('buildSelfInvoiceCfdiXml', () => {
     expect(xml).toContain('Periodicidad="04"');
     expect(xml).toContain('Meses="11"');
     expect(xml).toContain('Año="2026"');
+    // El XSD del SAT la exige antes del emisor.
+    expect(xml.indexOf('<cfdi:InformacionGlobal')).toBeLessThan(xml.indexOf('<cfdi:Emisor'));
     expect(xml).toContain('Moneda="USD"');
     expect(xml).toContain('TipoCambio="18.500000"');
     expect(xml).toContain('Rfc="XAXX010101000"');

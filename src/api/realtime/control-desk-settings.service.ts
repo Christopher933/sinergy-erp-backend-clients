@@ -15,6 +15,10 @@ export interface ControlDeskSettings {
   backorder_on_shortage: boolean;
   /** Retorno de unidad: por producto se decide si se repone (otra entrega) o ya no lo quiere (baja el total). */
   redelivery_on_return: boolean;
+  /** Facturación antes de salir: cada orden del envío lleva factura, remisión o notificación para iniciar el viaje. */
+  billing_before_departure: boolean;
+  /** Caja recibe al chofer: documentos y efectivo, antes de liberar la unidad. Depende de `billing_before_departure`. */
+  cash_return: boolean;
 }
 
 export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
@@ -24,6 +28,8 @@ export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
   'realtime',
   'backorder_on_shortage',
   'redelivery_on_return',
+  'billing_before_departure',
+  'cash_return',
 ];
 
 export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
@@ -33,6 +39,8 @@ export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
   realtime: false,
   backorder_on_shortage: false,
   redelivery_on_return: false,
+  billing_before_departure: false,
+  cash_return: false,
 };
 
 export function normalizeControlDeskSettings(raw: unknown): ControlDeskSettings {
@@ -50,6 +58,8 @@ export function normalizeControlDeskSettings(raw: unknown): ControlDeskSettings 
   for (const key of CONTROL_DESK_SETTING_KEYS) {
     if (key in source) out[key] = source[key] === true || source[key] === 1 || source[key] === '1';
   }
+  // Caja compara contra los documentos de Facturación: sin esa etapa no hay qué recibir.
+  if (!out.billing_before_departure) out.cash_return = false;
   return out;
 }
 

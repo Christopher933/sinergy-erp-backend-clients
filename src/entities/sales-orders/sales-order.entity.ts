@@ -108,6 +108,14 @@ export class SalesOrder {
   @Column({ type: 'boolean', default: false })
   invoice_requested: boolean;
 
+  /** Con qué debe salir la orden (lo indica quien la crea; Facturación decide al final). */
+  @Column({ type: 'varchar', length: 12, nullable: true })
+  delivery_document: 'invoice' | 'remission' | null;
+
+  /** Cómo se cobra: efectivo al chofer, transferencia o crédito. */
+  @Column({ type: 'varchar', length: 12, nullable: true })
+  delivery_payment: 'cash' | 'transfer' | 'credit' | null;
+
   @Column({
     type: 'enum',
     enum: [

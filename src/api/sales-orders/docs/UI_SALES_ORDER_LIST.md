@@ -1,5 +1,8 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-28 — Folios de entrega
+- Filtro `document_kind` (RE, CN, CR, N), búsqueda por folio y `document_folios` por orden, solo con la regla encendida.
+
 ## 2026-12-23 — Operación, IA y remisiones
 
 - `GET operation-stats` (permiso `ViewOperationStats`) y filtro `focus` = `today|late|missing|to_supply|in_desk|ready`. El día es el de Tijuana.

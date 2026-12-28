@@ -27,5 +27,6 @@ import { UnitReturnsService } from './unit-returns.service';
   ],
   controllers: [UnitReturnsController],
   providers: [UnitReturnsService],
+  exports: [UnitReturnsService],
 })
 export class UnitReturnsModule {}

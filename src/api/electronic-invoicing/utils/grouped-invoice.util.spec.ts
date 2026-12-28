@@ -1,4 +1,4 @@
-import { remissionLines } from '../../sales-orders/services/remission.service';
+import { remissionLines } from '../../sales-orders/utils/orders-invoice.util';
 import { groupedOrderIds, spreadGroupedInvoices } from './grouped-invoice.util';
 
 describe('factura de varias remisiones', () => {

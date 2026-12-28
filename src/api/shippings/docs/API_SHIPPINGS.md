@@ -1,5 +1,10 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-28 — Documentos antes de salir
+- `GET /:id` manda `departure_documents` (`total`, `ready`, `missing`) o `null` si la empresa no usa la regla.
+- Con `billing_before_departure`, iniciar viaje pide un documento por orden.
+- Las respuestas ya no incluyen la contraseña cifrada del chofer ni del creador (`User.toJSON`).
+
 ## 2026-12-23 — Reposiciones
 - `shipping_stops.redelivery_id` / `redelivery_number`: qué entrega de la orden lleva la parada. Una orden puede estar en varios viajes, uno por entrega; solo la entrega en curso bloquea asignarla otra vez.
 - Carta porte: solo la mercancía de esa entrega.

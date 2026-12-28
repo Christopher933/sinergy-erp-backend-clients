@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsDateString,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -38,6 +39,16 @@ export class ChangeNoticeGroupDto {
  * Mesa de Control pesó mientras la ventana estaba abierta.
  */
 export class ApplySalesOrderChangesDto {
+  /** Con qué sale: factura o remisión (solo empresas con Facturación antes de salir). */
+  @IsOptional()
+  @IsIn(['invoice', 'remission', null])
+  delivery_document?: 'invoice' | 'remission' | null;
+
+  /** Cómo se cobra: efectivo al chofer, transferencia o crédito. */
+  @IsOptional()
+  @IsIn(['cash', 'transfer', 'credit', null])
+  delivery_payment?: 'cash' | 'transfer' | 'credit' | null;
+
   @IsOptional()
   @IsDateString()
   expected_delivery_date?: string;

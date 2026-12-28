@@ -69,6 +69,9 @@ import {
 import { assertSalesOrderNotInGlobalInvoice } from '../../accounting/utils/global-invoice.util';
 import { assertOrderMonthStillOpen } from '../../accounting/utils/public-invoice-policy.util';
 import { isAdvanceInvoicingEnabled } from '../../rbac/utils/tenant-submodule.util';
+import type { BillingTerms } from '../../delivery-billing/utils/order-documents.util';
+import { OrderDocumentService } from './order-document.service';
+import type { StampNumbered } from './order-document.service';
 
 type ExistingCfdiOrigin = 'xml' | 'pdf' | 'uuid' | 'xml_pdf';
 
@@ -133,6 +136,7 @@ export class SalesOrderInvoicingService {
     private readonly posShiftsService: PosShiftsService,
     private readonly advancePayments: AdvanceShiftPaymentService,
     private readonly debtLedger: CustomerDebtLedgerService,
+    private readonly orderDocuments: OrderDocumentService,
     private readonly creditLedger: CustomerCreditLedgerService,
     private readonly paymentComplements: PaymentComplementService,
     @InjectRepository(ServiceSubscriptionPeriod)
@@ -437,6 +441,7 @@ export class SalesOrderInvoicingService {
     tenantId: string,
     userId: string,
     dto: StampSalesOrderInvoiceDto,
+    billing: { terms?: BillingTerms; collectsCash?: boolean } = {},
   ): Promise<ElectronicInvoice> {
     const order = await this.getSalesOrderWithRelations(salesOrderId, tenantId);
 
@@ -491,19 +496,19 @@ export class SalesOrderInvoicingService {
       parsedXml = null;
     }
 
-    const invoice = await this.electronicInvoiceService.stamp(tenantId, userId, {
+    const stamp = (data: StampNumbered) => this.electronicInvoiceService.stamp(tenantId, userId, {
       fiscal_configuration_id: order.fiscal_configuration_id,
       source_module: 'sales_orders',
       source_id: salesOrderId,
-      xml,
+      xml: data.xml,
       rfc_receptor: parsedXml?.receptor?.rfc || customer?.fiscal_rfc || xmlReceptorRfc,
       receptor_nombre:
         parsedXml?.receptor?.nombre || customer?.fiscal_razon_social || customer?.name || undefined,
       subtotal: Number(parsedXml?.subTotal) || Number(order.subtotal),
       total: Number(parsedXml?.total) || Number(order.total),
       currency: parsedXml?.moneda || order.currency || 'MXN',
-      series: dto.series,
-      folio: dto.folio ?? order.folio,
+      series: data.series,
+      folio: data.folio,
       tipo_comprobante: dto.tipo_comprobante ?? 'I',
       certificate_serial: dto.certificate_serial,
       environment: dto.environment,
@@ -512,6 +517,12 @@ export class SalesOrderInvoicingService {
         customer_id: order.customer_id,
       },
     });
+    const invoice = await this.orderDocuments.stampNumbered(
+      tenantId,
+      userId,
+      { orders: [order], customer, xml, series: dto.series, folio: dto.folio ?? order.folio, ...billing },
+      stamp,
+    );
 
     await this.periodRepo.update(
       { tenant_id: tenantId, sales_order_id: salesOrderId },

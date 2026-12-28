@@ -8816,6 +8816,73 @@
       "version": "0.0.481",
       "shippedAt": "2026-12-28T13:39:31-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-142535",
+      "at": "2026-12-28T14:25:35-08:00",
+      "scope": "both",
+      "message": "Facturación de envíos: genera la factura o remisión de cada orden armada antes de iniciar el viaje e imprime la hoja del chofer con sus documentos. Se activa por empresa.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
+    },
+    {
+      "id": "20261228-142536",
+      "at": "2026-12-28T14:25:36-08:00",
+      "scope": "both",
+      "message": "Recepción de choferes en Caja: revisa documento por documento, muestra el efectivo que debe entregar y no libera la unidad hasta cerrar. Incluye recibo y reporte de choferes.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics"
+    },
+    {
+      "id": "20261228-142536-2",
+      "at": "2026-12-28T14:25:36-08:00",
+      "scope": "both",
+      "message": "Folios independientes para remisión (RE), contado (CN), crédito (CR) y notificación (N), con filtro y búsqueda.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261228-142536-3",
+      "at": "2026-12-28T14:25:36-08:00",
+      "scope": "both",
+      "message": "Al crear o modificar una orden con envío se indica si sale con factura o remisión y cómo se cobra.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders"
+    },
+    {
+      "id": "20261228-142536-4",
+      "at": "2026-12-28T14:25:36-08:00",
+      "scope": "both",
+      "message": "Nuevos interruptores en Proceso de Mesa de Control: Facturación antes de salir y Caja recibe al chofer.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "settings",
+      "requires": [
+        "warehouse_control"
+      ]
+    },
+    {
+      "id": "20261228-142536-5",
+      "at": "2026-12-28T14:25:36-08:00",
+      "scope": "backend",
+      "message": "Corregido el timbrado de facturas a público en general.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
     }
   ]
 }

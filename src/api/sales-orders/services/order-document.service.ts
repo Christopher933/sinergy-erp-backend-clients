@@ -1,0 +1,179 @@
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
+import { Customer } from '../../../entities/customers/customer.entity';
+import { ElectronicInvoice } from '../../../entities/electronic-invoicing/electronic-invoice.entity';
+import { ORDER_DOCUMENT_KINDS, OrderDocumentKind } from '../../../entities/sales-orders/order-document.entity';
+import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
+import {
+  BillingTerms,
+  documentFolio,
+  invoiceKind,
+  orderTerms,
+  withSeriesAndFolio,
+} from '../../delivery-billing/utils/order-documents.util';
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
+
+export interface StampNumberedInput {
+  orders: SalesOrder[];
+  customer: Customer | null;
+  xml: string;
+  series: string | null | undefined;
+  folio: string;
+  /** Lo que eligió Facturación; si falta se deduce de la orden y del cliente. */
+  terms?: BillingTerms;
+  collectsCash?: boolean;
+}
+
+export interface StampNumbered {
+  xml: string;
+  series: string | undefined;
+  folio: string;
+}
+
+/** Folios RE, CN, CR y N. Cada serie lleva su consecutivo por empresa; solo avanza si el documento se generó. */
+@Injectable()
+export class OrderDocumentService {
+  private readonly logger = new Logger(OrderDocumentService.name);
+
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly settings: ControlDeskSettingsService,
+  ) {}
+
+  /** Timbra con la serie CN o CR. Si la empresa no usa Facturación antes de salir, timbra como siempre. */
+  async stampNumbered(
+    tenantId: string,
+    userId: string | null,
+    input: StampNumberedInput,
+    stamp: (data: StampNumbered) => Promise<ElectronicInvoice>,
+  ): Promise<ElectronicInvoice> {
+    const { billing_before_departure } = await this.settings.get(tenantId);
+    if (!billing_before_departure) {
+      return stamp({ xml: input.xml, series: input.series ?? undefined, folio: input.folio });
+    }
+    const terms = input.terms ?? orderTerms(input.orders[0], !!input.customer?.credit_enabled);
+    const kind = invoiceKind(input.xml, terms);
+    return this.numbered(tenantId, kind, async (number) => {
+      const folio = String(number);
+      const invoice = await stamp({ xml: withSeriesAndFolio(input.xml, kind, folio), series: kind, folio });
+      return {
+        result: invoice,
+        rows: input.orders.map((order) => ({
+          orderId: order.id,
+          invoiceId: invoice.id,
+          collectsCash: input.collectsCash ?? order.delivery_payment === 'cash',
+        })),
+        userId,
+      };
+    });
+  }
+
+  /** Remisión o notificación: no pasa por el SAT. */
+  async create(
+    tenantId: string,
+    userId: string,
+    orderId: string,
+    kind: 'RE' | 'N',
+    collectsCash: boolean,
+  ): Promise<{ folio: string }> {
+    return this.numbered(tenantId, kind, async (number) => ({
+      result: { folio: documentFolio(kind, number) },
+      rows: [{ orderId, invoiceId: null, collectsCash }],
+      userId,
+    }));
+  }
+
+  /** Siguiente número de cada serie. */
+  async series(tenantId: string): Promise<Record<OrderDocumentKind, number>> {
+    const entries = await Promise.all(
+      ORDER_DOCUMENT_KINDS.map(async (kind) => [kind, await this.next(this.dataSource, tenantId, kind)] as const),
+    );
+    return Object.fromEntries(entries) as Record<OrderDocumentKind, number>;
+  }
+
+  /** Continúa el consecutivo del sistema anterior. Nunca hacia atrás de lo ya usado. */
+  async setNext(tenantId: string, kind: OrderDocumentKind, nextNumber: number): Promise<void> {
+    await this.exclusive(tenantId, kind, async (query) => {
+      const used = await this.lastUsed(query, tenantId, kind);
+      if (nextNumber <= used) {
+        throw new BadRequestException(`Ya existe ${documentFolio(kind, used)}. El siguiente debe ser mayor.`);
+      }
+      await this.saveNext(query, tenantId, kind, nextNumber);
+    });
+  }
+
+  private numbered<T>(
+    tenantId: string,
+    kind: OrderDocumentKind,
+    action: (number: number) => Promise<{
+      result: T;
+      rows: Array<{ orderId: string; invoiceId: string | null; collectsCash: boolean }>;
+      userId: string | null;
+    }>,
+  ): Promise<T> {
+    return this.exclusive(tenantId, kind, async (query) => {
+      const number = await this.next(query, tenantId, kind);
+      const { result, rows, userId } = await action(number);
+      await this.saveNext(query, tenantId, kind, number + 1);
+      try {
+        for (const row of rows) {
+          await query.query(
+            `INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [uuidv4(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, userId],
+          );
+        }
+      } catch (error) {
+        // Ya timbrada ante el SAT: no se pierde, sigue contando como factura de la orden.
+        this.logger.error(`${documentFolio(kind, number)}: ${(error as Error).message}`);
+        if (!rows.some((row) => row.invoiceId)) throw error;
+      }
+      return result;
+    });
+  }
+
+  private async next(query: Pick<DataSource, 'query'>, tenantId: string, kind: OrderDocumentKind): Promise<number> {
+    const [row] = await query.query(`SELECT next_number AS next FROM order_document_series WHERE tenant_id = ? AND kind = ?`, [
+      tenantId,
+      kind,
+    ]);
+    return Math.max(Number(row?.next ?? 1), (await this.lastUsed(query, tenantId, kind)) + 1);
+  }
+
+  private async lastUsed(query: Pick<DataSource, 'query'>, tenantId: string, kind: OrderDocumentKind): Promise<number> {
+    const [row] = await query.query(`SELECT MAX(number) AS last FROM order_documents WHERE tenant_id = ? AND kind = ?`, [tenantId, kind]);
+    return Number(row?.last ?? 0);
+  }
+
+  private saveNext(query: Pick<DataSource, 'query'>, tenantId: string, kind: OrderDocumentKind, next: number) {
+    return query.query(
+      `INSERT INTO order_document_series (tenant_id, kind, next_number) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE next_number = VALUES(next_number)`,
+      [tenantId, kind, next],
+    );
+  }
+
+  /** Un documento a la vez por serie: dos personas no toman el mismo número. */
+  private async exclusive<T>(
+    tenantId: string,
+    kind: OrderDocumentKind,
+    action: (query: Pick<DataSource, 'query'>) => Promise<T>,
+  ): Promise<T> {
+    const runner = this.dataSource.createQueryRunner();
+    const key = `odoc:${tenantId}:${kind}`;
+    try {
+      const [row] = await runner.query('SELECT GET_LOCK(?, 30) AS free', [key]);
+      if (Number(row?.free) !== 1) {
+        throw new BadRequestException('Se está generando otro documento de la misma serie. Intenta de nuevo.');
+      }
+      try {
+        return await action(runner as unknown as Pick<DataSource, 'query'>);
+      } finally {
+        await runner.query('SELECT RELEASE_LOCK(?)', [key]);
+      }
+    } finally {
+      await runner.release();
+    }
+  }
+}

@@ -23,6 +23,8 @@ import {
   SalesOrderRedeliveryService,
 } from '../sales-orders/services/sales-order-redelivery.service';
 import { applyRedelivery, deliveryFolio, redeliveriesById } from '../sales-orders/utils/current-delivery.util';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
+import { assertCashReturned } from '../delivery-billing/utils/delivery-gate.util';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { SalesOrderDetail } from '../../entities/sales-orders/sales-order-detail.entity';
 import { SalesOrderBatchAllocation } from '../../entities/sales-orders/sales-order-batch-allocation.entity';
@@ -93,6 +95,7 @@ export class UnitReturnsService {
     private readonly transfers: InventoryTransferService,
     private readonly waste: WasteService,
     private readonly redeliveries: SalesOrderRedeliveryService,
+    private readonly processRules: ControlDeskSettingsService,
   ) {}
 
   // ---------------------------------------------------------------- Lectura
@@ -237,11 +240,12 @@ export class UnitReturnsService {
 
   /** La vista dice si hay que decidir qué se repone (configuración de la organización). */
   private async view(id: string, tenantId: string) {
-    const [view, managed] = await Promise.all([
+    const [view, managed, rules] = await Promise.all([
       this.delivery.getShipmentView(id, tenantId),
       this.redeliveries.isEnabled(tenantId),
+      this.processRules.get(tenantId),
     ]);
-    return { ...view, redelivery_enabled: managed };
+    return { ...view, redelivery_enabled: managed, cash_return_pending: rules.cash_return && !view.cash_closed_at };
   }
 
   // ---------------------------------------------------------------- Aprobación
@@ -446,6 +450,8 @@ export class UnitReturnsService {
           : `Faltan aprobar ${pending.length} órdenes antes de cerrar`,
       );
     }
+
+    assertCashReturned(await this.processRules.get(tenantId), shipping);
 
     const warnings: string[] = [];
     const managed = await this.redeliveries.isEnabled(tenantId);

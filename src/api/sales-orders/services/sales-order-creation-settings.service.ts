@@ -7,6 +7,7 @@ import {
   normalizeSalesOrderCreationFields,
   SalesOrderCreationFields,
 } from '../utils/sales-order-creation-settings.util';
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
 import { normalizeSalesOrderRules, readSalesOrderRules, SalesOrderRules } from '../utils/sales-order-rules.util';
 
 /** Por razón social: caja de órdenes manuales y valores iniciales del alta de orden. */
@@ -27,6 +28,7 @@ export class SalesOrderCreationSettingsService {
     @InjectRepository(SalesOrderCreationSettings)
     private readonly repo: Repository<SalesOrderCreationSettings>,
     private readonly logisticsRoutes: LogisticsRoutesService,
+    private readonly processRules: ControlDeskSettingsService,
   ) {}
 
   async get(tenantId: string): Promise<{
@@ -36,8 +38,11 @@ export class SalesOrderCreationSettingsService {
     manual_caja: FiscalOrderDefaults[];
     allow_out_of_stock: boolean;
     rules: SalesOrderRules;
+    /** Facturación antes de salir: folios RE, CN, CR y N. */
+    delivery_billing: boolean;
   }> {
     const { fields, rules } = await this.readSettings(tenantId);
+    const { billing_before_departure } = await this.processRules.get(tenantId);
     const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
     const routes = routesEnabled
       ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
@@ -48,7 +53,7 @@ export class SalesOrderCreationSettingsService {
       : [];
     const manualCaja = await this.getManualCaja(tenantId);
     const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
-    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules };
+    return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules, delivery_billing: billing_before_departure };
   }
 
   /** ¿La organización puede crear órdenes sin stock? (quedan «Creada» y esperan inventario). */

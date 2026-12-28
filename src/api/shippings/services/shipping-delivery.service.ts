@@ -97,6 +97,7 @@ export interface DeliveryShipmentView {
   origin_latitude: number | null;
   origin_longitude: number | null;
   return_started_at: Date | null;
+  cash_closed_at: Date | null;
   notes: string | null;
   returned_at: Date | null;
   return_notes: string | null;
@@ -279,6 +280,7 @@ export class ShippingDeliveryService {
       origin_latitude: toCoord(shipping.origin_billing_branch?.latitude),
       origin_longitude: toCoord(shipping.origin_billing_branch?.longitude),
       return_started_at: shipping.return_started_at ?? null,
+      cash_closed_at: shipping.cash_closed_at ?? null,
       notes: shipping.notes,
       returned_at: shipping.returned_at ?? null,
       return_notes: shipping.return_notes ?? null,

@@ -28,6 +28,12 @@ import {
   isOnTruckStatus,
 } from '../sales-orders/sales-order-desk-status';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
+import {
+  assertCashReturned,
+  assertReadyToDepart,
+  departureDocuments,
+} from '../delivery-billing/utils/delivery-gate.util';
 import {
   assessDriver,
   decorateShippingCartaPorte,
@@ -159,6 +165,7 @@ export class ShippingsService {
     private readonly transfers: InventoryTransferService,
     private readonly delivery: ShippingDeliveryService,
     private readonly notices: DriverNoticesService,
+    private readonly processRules: ControlDeskSettingsService,
   ) {}
 
   async preview(dto: PreviewShippingDto, tenantId: string) {
@@ -559,8 +566,11 @@ export class ShippingsService {
     }
 
     await this.attachCustomerAddresses(shipping, tenantId);
+    const rules = await this.processRules.get(tenantId);
     return Object.assign(decorateShippingCartaPorte(this.attachTransferView(shipping)), {
       delivery_progress: this.delivery.progressFromStops(shipping.stops ?? []),
+      /** null = la empresa no usa Facturación antes de salir. */
+      departure_documents: await departureDocuments(this.dataSource, rules, tenantId, shipping.id),
     });
   }
 
@@ -1253,8 +1263,10 @@ export class ShippingsService {
         }
         const truck = await this.getActiveTruck(shipping.truck_id, tenantId);
         await this.assertCrewNotInRoute(qr.manager, tenantId, truck, shipping.driver_id, shipping.id);
+        await assertReadyToDepart(qr.manager, await this.processRules.get(tenantId), tenantId, shipping.id);
       }
       if (next === 'Completado') {
+        if (shipping.stops?.length) assertCashReturned(await this.processRules.get(tenantId), shipping);
         // Si el chofer ya reportó entregas, el cierre va por Retorno de unidad (aprueba y mueve inventario).
         const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
         if (reported && !shipping.returned_at) {

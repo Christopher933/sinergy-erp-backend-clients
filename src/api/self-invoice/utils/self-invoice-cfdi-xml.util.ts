@@ -196,9 +196,10 @@ export function buildSelfInvoiceCfdiXml(input: SelfInvoiceCfdiInput): string {
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<cfdi:Comprobante ${comprobanteAttrs}>`,
+    // El SAT exige este orden: InformacionGlobal, Emisor, Receptor, Conceptos.
+    informacionGlobalXml,
     `  <cfdi:Emisor Rfc="${xmlAttr(input.emisor.rfc)}" Nombre="${xmlAttr(input.emisor.nombre)}" RegimenFiscal="${xmlAttr(input.emisor.regimenFiscal)}"/>`,
     `  <cfdi:Receptor Rfc="${xmlAttr(input.receptor.rfc)}" Nombre="${xmlAttr(input.receptor.nombre)}" DomicilioFiscalReceptor="${xmlAttr(input.receptor.domicilioFiscal)}" RegimenFiscalReceptor="${xmlAttr(input.receptor.regimenFiscal)}" UsoCFDI="${xmlAttr(input.receptor.usoCfdi)}"/>`,
-    informacionGlobalXml,
     `  <cfdi:Conceptos>`,
     conceptos.join('\n'),
     `  </cfdi:Conceptos>`,

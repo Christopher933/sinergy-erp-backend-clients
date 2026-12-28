@@ -2,6 +2,9 @@
 
 Cuando el camión regresa: por envío se revisa lo que vuelve contra el pre-reporte del chofer, se aprueba el resultado de cada orden y se cierra el envío (la unidad queda libre).
 
+## 2026-12-28 — Recepción en Caja
+- La vista del retorno manda `cash_return_pending`. Con la regla `cash_return`, el envío no se completa hasta que Caja cierra. Apagada, igual que antes.
+
 ## 2026-12-23 — Reposiciones (`redelivery_on_return`)
 - La vista trae `redelivery_enabled` y, por línea, `pending_action`. Al aprobar, cada línea con devolución lleva `pending_action`: `redeliver` o `drop` (400 si falta).
 - `reason` y `reason_notes` por línea: motivo de quien revisa (`shipping_stop_lines.approved_reason` / `approved_notes`). El del chofer se conserva.

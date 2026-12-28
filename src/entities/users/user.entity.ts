@@ -96,4 +96,10 @@ export class User {
 
     @UpdateDateColumn({ type: 'timestamp' })
     updated_at: Date;
+
+    /** El hash de la contraseña nunca sale en una respuesta, aunque se cargue la relación completa. */
+    toJSON(): Omit<this, 'password' | 'toJSON'> {
+      const { password: _password, ...visible } = this;
+      return visible;
+    }
 }

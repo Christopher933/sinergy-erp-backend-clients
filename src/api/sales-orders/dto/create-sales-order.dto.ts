@@ -5,6 +5,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -261,6 +262,16 @@ export class CreateSalesOrderDto {
   @IsOptional()
   @IsBoolean()
   for_shipping?: boolean;
+
+  /** Con qué sale: factura o remisión (solo empresas con Facturación antes de salir). */
+  @IsOptional()
+  @IsIn(['invoice', 'remission', null])
+  delivery_document?: 'invoice' | 'remission' | null;
+
+  /** Cómo se cobra: efectivo al chofer, transferencia o crédito. */
+  @IsOptional()
+  @IsIn(['cash', 'transfer', 'credit', null])
+  delivery_payment?: 'cash' | 'transfer' | 'credit' | null;
 
   @ApiProperty({
     required: false,
