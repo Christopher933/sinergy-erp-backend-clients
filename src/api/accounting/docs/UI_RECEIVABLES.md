@@ -2,6 +2,13 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-28 — Los Excel de cobranza, como los originales
+- Cobranza pidió el mismo acomodo de los reportes que ya usaba: encabezado azul, «SALDOS VENCIDOS» y «SALDOS POR VENCER» en rojo, el total antes de sus tramos y renglones con borde.
+- Una columna angosta en blanco separa lo vencido de lo por vencer.
+- `detail=branch` es el reporte original: un renglón por código, en orden alfabético. Agente, días de crédito y documentos van ocultos (se abren con el «+»). `document` agrega «Días por Vencer».
+- Estado de cuenta: bloque Cliente/Nombre, saldo inicial, movimientos, suma y Resumen. No lleva «Tipo de Cambio» ni «Estado del Documento»; en su lugar van la factura y los días vencidos.
+- Código: `receivables-export.service.ts`.
+
 ## 2026-12-28 — Complementos de pago (CEP)
 - `GET /tenant/receivables/complements?date_from&date_to&fiscal_configuration_id&search&state=live|cancelled`: `{ has_more, complements }`, tope 1,000. Fecha, importe y facturas salen del XML; si un CEP mezcla monedas, `amount` va en pesos.
 - `POST /tenant/receivables/complements/download`: mismos filtros más `content` (`all`, `pdf`, `xml`, `excel`) e `ids` opcional. Responde el ZIP o el Excel. Más de 1,000 → 400.

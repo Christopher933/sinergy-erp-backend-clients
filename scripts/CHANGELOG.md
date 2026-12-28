@@ -12,6 +12,10 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.482 · 28 dic
+
+- Cobranza y pagos · Cobranza: los Excel de antigüedad de saldos y estado de cuenta tienen el acomodo de los reportes originales y salen primero en Descargar Excel, con su nombre de siempre.
+
 #### Versión 0.0.481 · 28 dic
 
 - Cobranza y pagos · Nueva pestaña Complementos (CEP): todos los complementos de pago por periodo, con PDF, XML y descarga en ZIP con su relación en Excel.

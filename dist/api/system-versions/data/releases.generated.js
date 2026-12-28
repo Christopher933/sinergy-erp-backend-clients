@@ -3,39 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.417:0.0.417-1797382396722",
-        "version": "0.0.417",
-        "buildId": "0.0.417-1797382396722",
-        "channel": "frontend",
-        "title": "Versión 0.0.417",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Venta directa: cada uno de los 2 tickets sale cortado, y en Folios cada venta tiene botón para ver y reimprimir su ticket.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_direct_sale"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-16T00:53:16.722Z"
-    },
-    {
-        "releaseKey": "backend:0.0.383:0.0.383-backend-1797382437090",
-        "version": "0.0.383",
-        "buildId": "0.0.383-backend-1797382437090",
-        "channel": "backend",
-        "title": "Versión 0.0.383",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T00:53:57.090Z"
-    },
-    {
         "releaseKey": "frontend:0.0.418:0.0.418-1797382771983",
         "version": "0.0.418",
         "buildId": "0.0.418-1797382771983",
@@ -3861,6 +3828,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T21:39:05.405Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.520:0.0.520-1798496234310",
+        "version": "0.0.520",
+        "buildId": "0.0.520-1798496234310",
+        "channel": "frontend",
+        "title": "Versión 0.0.520",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cobranza: los Excel de antigüedad de saldos y estado de cuenta tienen el acomodo de los reportes originales y salen primero en Descargar Excel, con su nombre de siempre.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            }
+        ],
+        "releasedAt": "2026-12-28T22:17:14.310Z"
+    },
+    {
+        "releaseKey": "backend:0.0.482:0.0.482-backend-1798496280840",
+        "version": "0.0.482",
+        "buildId": "0.0.482-backend-1798496280840",
+        "channel": "backend",
+        "title": "Versión 0.0.482",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en cobranza y pagos"
+            }
+        ],
+        "releasedAt": "2026-12-28T22:18:00.840Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
