@@ -38,6 +38,8 @@ import {
   assessDriver,
   decorateShippingCartaPorte,
   isDriverFlag,
+  isValidRfc,
+  normalizeRfc,
 } from './utils/carta-porte.util';
 import { resolveCargoKind } from './utils/shipping-cargo.util';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
@@ -187,8 +189,10 @@ export class ShippingsService {
         'El envío necesita órdenes de entrega, transferencias o ambas',
       );
     }
-    const truck = await this.getActiveTruck(dto.truck_id, tenantId);
-    const driver = await this.getDriver(dto.driver_id, tenantId);
+    // Transportista externo: sin unidad ni chofer propios.
+    const carrier = this.externalCarrierFields(dto);
+    const truck = carrier.is_external_carrier ? null : await this.getActiveTruck(dto.truck_id!, tenantId);
+    const driver = carrier.is_external_carrier ? null : await this.getDriver(dto.driver_id!, tenantId);
     const origin = await this.getRouteOriginFromBranch(
       dto.billing_branch_id,
       tenantId,
@@ -230,8 +234,9 @@ export class ShippingsService {
         folio,
         shipping_date: dto.shipping_date as any,
         created_by: userId,
-        driver_id: driver.id,
-        truck_id: truck.id,
+        driver_id: driver?.id ?? null,
+        truck_id: truck?.id ?? null,
+        ...carrier,
         origin_billing_branch_id: origin.billing_branch_id,
         origin_warehouse_id: null,
         status: 'Creado',
@@ -1170,28 +1175,37 @@ export class ShippingsService {
       );
     }
 
-    const driver = await this.getDriver(dto.driver_id, tenantId);
-    if (!isDriverFlag(driver.is_driver)) {
-      throw new BadRequestException('El usuario no está marcado como chofer');
+    const carrier = this.externalCarrierFields(dto);
+    let driver: User | null = null;
+    let truck: Truck | null = null;
+    if (!carrier.is_external_carrier) {
+      driver = await this.getDriver(dto.driver_id!, tenantId);
+      if (!isDriverFlag(driver.is_driver)) {
+        throw new BadRequestException('El usuario no está marcado como chofer');
+      }
+      const statusCode = driver.status?.code?.toLowerCase();
+      if (statusCode === 'inactive' || statusCode === 'deleted') {
+        throw new BadRequestException('El chofer está inactivo');
+      }
+      truck = await this.getActiveTruck(dto.truck_id!, tenantId);
     }
-    const statusCode = driver.status?.code?.toLowerCase();
-    if (statusCode === 'inactive' || statusCode === 'deleted') {
-      throw new BadRequestException('El chofer está inactivo');
-    }
-    const truck = await this.getActiveTruck(dto.truck_id, tenantId);
+    const newDriverId = driver?.id ?? null;
     const changed =
-      driver.id !== current.driver_id || truck.id !== current.truck_id;
+      newDriverId !== current.driver_id ||
+      (truck?.id ?? null) !== current.truck_id ||
+      carrier.is_external_carrier !== !!current.is_external_carrier;
 
     const qr = this.dataSource.createQueryRunner();
     await qr.connect();
     await qr.startTransaction();
     try {
-      if (current.status === 'En Ruta') {
+      if (current.status === 'En Ruta' && truck && driver) {
         await this.assertCrewNotInRoute(qr.manager, tenantId, truck, driver.id, current.id);
       }
       const patch: QueryDeepPartialEntity<Shipping> = {
-        driver_id: driver.id,
-        truck_id: truck.id,
+        driver_id: newDriverId,
+        truck_id: truck?.id ?? null,
+        ...carrier,
       };
       if (changed && current.carta_porte_environment === 'demo') {
         patch.carta_porte_uuid = null;
@@ -1211,16 +1225,18 @@ export class ShippingsService {
       await qr.release();
     }
     // Con el viaje en la calle, los dos choferes deben enterarse del cambio.
-    if (current.status === 'En Ruta' && driver.id !== current.driver_id) {
+    if (current.status === 'En Ruta' && newDriverId !== current.driver_id) {
       await this.notices.notify(tenantId, {
         driverId: current.driver_id,
         kind: 'trip_removed',
         shippingId: id,
         createdBy: userId,
-        message: 'Tu viaje pasó a otro chofer. Ya no entregues sus órdenes.',
+        message: carrier.is_external_carrier
+          ? 'Tu viaje pasó a un transportista externo. Ya no entregues sus órdenes.'
+          : 'Tu viaje pasó a otro chofer. Ya no entregues sus órdenes.',
       });
       await this.notices.notify(tenantId, {
-        driverId: driver.id,
+        driverId: newDriverId,
         kind: 'trip_assigned',
         shippingId: id,
         createdBy: userId,
@@ -1261,8 +1277,14 @@ export class ShippingsService {
             `Faltan órdenes por cargar en la unidad: ${folios}. Cárgalas en Mesa de Control o quítalas del viaje.`,
           );
         }
-        const truck = await this.getActiveTruck(shipping.truck_id, tenantId);
-        await this.assertCrewNotInRoute(qr.manager, tenantId, truck, shipping.driver_id, shipping.id);
+        // Con transportista externo no hay unidad ni chofer que validar.
+        if (!shipping.is_external_carrier) {
+          if (!shipping.truck_id || !shipping.driver_id) {
+            throw new BadRequestException('Asigna unidad y chofer antes de salir a ruta');
+          }
+          const truck = await this.getActiveTruck(shipping.truck_id, tenantId);
+          await this.assertCrewNotInRoute(qr.manager, tenantId, truck, shipping.driver_id, shipping.id);
+        }
         await assertReadyToDepart(qr.manager, await this.processRules.get(tenantId), tenantId, shipping.id);
       }
       if (next === 'Completado') {
@@ -2173,6 +2195,24 @@ ${note}` : note },
     );
   }
 
+  /** Campos del transportista externo; sin él, los deja en blanco (envío con unidad propia). */
+  private externalCarrierFields(dto: {
+    is_external_carrier?: boolean;
+    external_carrier_name?: string;
+    external_carrier_rfc?: string;
+  }): Pick<Shipping, 'is_external_carrier' | 'external_carrier_name' | 'external_carrier_rfc'> {
+    if (dto.is_external_carrier !== true) {
+      return { is_external_carrier: false, external_carrier_name: null, external_carrier_rfc: null };
+    }
+    const name = (dto.external_carrier_name ?? '').trim();
+    if (!name) throw new BadRequestException('Indica el nombre del transportista externo');
+    const rfc = normalizeRfc(dto.external_carrier_rfc) || null;
+    if (rfc && !isValidRfc(rfc)) {
+      throw new BadRequestException('El RFC del transportista no es válido');
+    }
+    return { is_external_carrier: true, external_carrier_name: name, external_carrier_rfc: rfc };
+  }
+
   private async getActiveTruck(id: string, tenantId: string): Promise<Truck> {
     const truck = await this.truckRepo.findOne({
       where: { id, tenant_id: tenantId, status: 'active' },
@@ -2285,6 +2325,7 @@ ${note}` : note },
       relations: { truck: true },
     });
     for (const row of rows) {
+      if (!row.driver_id) continue;
       const current = busy.get(row.driver_id);
       const rowDay = this.shippingDay(row.shipping_date);
       const currentDay = current ? this.shippingDay(current.shipping_date) : null;

@@ -235,7 +235,7 @@ export declare class ShippingsService {
             }[];
         };
         driver_name: string | null;
-        truck_name: string;
+        truck_name: string | null;
         stop_sequence: number;
         route_summary: {
             distance_km: number | null;
@@ -265,6 +265,7 @@ export declare class ShippingsService {
     private getRouteOriginFromBranch;
     private getRouteOriginFromShipping;
     private assertCrewNotInRoute;
+    private externalCarrierFields;
     private getActiveTruck;
     listDrivers(tenantId: string, userId?: string, billingBranchId?: string, unrestricted?: boolean): Promise<{
         data: {

@@ -66,6 +66,9 @@ export class CartaPorteService {
         if (shipping.status === 'Cancelado') {
             throw new BadRequestException('Un viaje cancelado no genera carta porte');
         }
+        if (shipping.is_external_carrier) {
+            throw new BadRequestException('Este viaje lo hace un transportista externo: la carta porte la emite el transportista.');
+        }
         if (shipping.carta_porte_uuid && shipping.carta_porte_environment !== 'demo') {
             throw new BadRequestException('Este viaje ya tiene carta porte timbrada');
         }
@@ -331,8 +334,9 @@ export class CartaPorteService {
         const transferDestinations = uniqueTransferDestinations(shipping.transfer_links ?? []);
         const shares = legKm.map((km) => km ?? 0);
         const totalKm = Math.round(shares.reduce((sum, km) => sum + km, 0) * 100) / 100;
-        const truck = shipping.truck;
-        const driver = shipping.driver;
+        // collectMissing ya exige unidad y chofer (y stamp rechaza transportista externo).
+        const truck = shipping.truck!;
+        const driver = shipping.driver!;
         const orderDestinations: CartaPorteLocation[] = stops.map((stop, index) => {
             const customer = stop.sales_order.customer;
             const address = stop.customer_address;

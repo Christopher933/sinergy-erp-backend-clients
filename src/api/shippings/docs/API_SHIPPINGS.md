@@ -1,5 +1,12 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-28 — Transportista externo
+- Pedido por la Maderería: a veces contratan a un transportista ajeno (Ensenada ↔ Tijuana) y no podían ligar el envío porque unidad y chofer eran obligatorios.
+- `POST /` y `PATCH /:id/crew` aceptan `is_external_carrier: true` + `external_carrier_name` (obligatorio) + `external_carrier_rfc` (opcional, se valida). Con la bandera, `truck_id`/`driver_id` no se piden y quedan `null`.
+- Columnas nuevas en `shippings`: `is_external_carrier`, `external_carrier_name`, `external_carrier_rfc`; `driver_id`/`truck_id` aceptan `NULL` (migración `1799450000000-external-carrier-shippings`).
+- Iniciar ruta no valida unidad ni chofer; no se mandan avisos al chofer (no hay).
+- Carta porte: `POST /:id/carta-porte` responde 400 «la carta porte la emite el transportista».
+
 ## 2026-12-28 — Documentos antes de salir
 - `GET /:id` manda `departure_documents` (`total`, `ready`, `missing`) o `null` si la empresa no usa la regla.
 - Con `billing_before_departure`, iniciar viaje pide un documento por orden.

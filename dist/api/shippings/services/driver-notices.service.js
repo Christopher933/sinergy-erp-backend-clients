@@ -29,6 +29,8 @@ let DriverNoticesService = DriverNoticesService_1 = class DriverNoticesService {
         this.realtime = realtime;
     }
     async notify(tenantId, notice) {
+        if (!notice.driverId)
+            return;
         try {
             await this.repo.save(this.repo.create({
                 tenant_id: tenantId,

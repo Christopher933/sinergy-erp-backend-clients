@@ -3,7 +3,7 @@ import { DriverNoticeKind, ShippingDriverNotice } from '../../../entities/logist
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 export declare const DRIVER_NOTICE_EVENT = "driver:notice";
 export interface NewDriverNotice {
-    driverId: string;
+    driverId: string | null;
     kind: DriverNoticeKind;
     message: string;
     shippingId?: string | null;
