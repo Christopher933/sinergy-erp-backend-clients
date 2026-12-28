@@ -27,7 +27,7 @@ export const DELIVERY_BILLING_EVENT = 'delivery-billing:changed';
 const ORDERS_SQL = `
   SELECT sh.id AS shipping_id, sh.folio AS shipping_folio, DATE_FORMAT(sh.shipping_date, '%Y-%m-%d') AS shipping_date,
          sh.status AS shipping_status, t.name AS truck_name, t.placa AS truck_placa, b.code AS branch_name,
-         COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email) AS driver_name,
+         COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email, sh.external_carrier_name) AS driver_name,
          (SELECT ps.name FROM planner_shipments ps WHERE ps.shipping_id = sh.id LIMIT 1) AS planner_name,
          st.stop_sequence, so.id, so.folio, so.general_status, so.corroborated_at, so.total, so.currency, so.is_credit,
          so.delivery_document, so.delivery_payment, so.advance_invoice_id,
