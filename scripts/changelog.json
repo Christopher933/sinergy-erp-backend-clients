@@ -8716,6 +8716,36 @@
       "version": "0.0.477",
       "shippedAt": "2026-12-28T12:57:32-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261228-130140",
+      "at": "2026-12-28T13:01:40-08:00",
+      "scope": "frontend",
+      "message": "Cuentas por cobrar: el agente se cambia con un clic y el nombre del cliente pregunta si quieres ir a su perfil.",
+      "status": "shipped",
+      "version": "0.0.478",
+      "shippedAt": "2026-12-28T13:02:55-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-130140-2",
+      "at": "2026-12-28T13:01:40-08:00",
+      "scope": "frontend",
+      "message": "El reporte de costo promedio solo aparece en Maderería.",
+      "status": "shipped",
+      "version": "0.0.478",
+      "shippedAt": "2026-12-28T13:02:55-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-130140-3",
+      "at": "2026-12-28T13:01:40-08:00",
+      "scope": "frontend",
+      "message": "El aviso «Orden sin terminar» solo sale en Órdenes de venta.",
+      "status": "shipped",
+      "version": "0.0.478",
+      "shippedAt": "2026-12-28T13:02:55-08:00",
+      "module": "sales-orders"
     }
   ]
 }

@@ -12,6 +12,12 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.478 · 28 dic
+
+- Cobranza y pagos · Cuentas por cobrar: el agente se cambia con un clic y el nombre del cliente pregunta si quieres ir a su perfil.
+- Cobranza y pagos · El reporte de costo promedio solo aparece en Maderería.
+- Órdenes de venta · El aviso «Orden sin terminar» solo sale en Órdenes de venta.
+
 #### Versión 0.0.477 · 28 dic
 
 - Configuración · Ya se puede eliminar un producto o un proveedor desde su lista: el aviso no mostraba el botón para confirmar.

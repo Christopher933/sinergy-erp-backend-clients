@@ -3,42 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.413:0.0.413-1797379852989",
-        "version": "0.0.413",
-        "buildId": "0.0.413-1797379852989",
-        "channel": "frontend",
-        "title": "Versión 0.0.413",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Tableta: el botón de sesión del POS muestra solo la sucursal; el vendedor sigue en el menú.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Tickets: hora de 12 h (am/pm) y, en tableta, el precio de cada producto en un solo renglón. La Góndola: encabezado «La Góndola de Venecia».",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T00:10:52.989Z"
-    },
-    {
-        "releaseKey": "backend:0.0.379:0.0.379-backend-1797379891518",
-        "version": "0.0.379",
-        "buildId": "0.0.379-backend-1797379891518",
-        "channel": "backend",
-        "title": "Versión 0.0.379",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T00:11:31.518Z"
-    },
-    {
         "releaseKey": "frontend:0.0.414:0.0.414-1797380143468",
         "version": "0.0.414",
         "buildId": "0.0.414-1797380143468",
@@ -3834,6 +3798,48 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T20:57:01.321Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.516:0.0.516-1798491708262",
+        "version": "0.0.516",
+        "buildId": "0.0.516-1798491708262",
+        "channel": "frontend",
+        "title": "Versión 0.0.516",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Cuentas por cobrar: el agente se cambia con un clic y el nombre del cliente pregunta si quieres ir a su perfil.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "El reporte de costo promedio solo aparece en Maderería.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "El aviso «Orden sin terminar» solo sale en Órdenes de venta.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-28T21:01:48.262Z"
+    },
+    {
+        "releaseKey": "backend:0.0.478:0.0.478-backend-1798491749248",
+        "version": "0.0.478",
+        "buildId": "0.0.478-backend-1798491749248",
+        "channel": "backend",
+        "title": "Versión 0.0.478",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Actualización de la plataforma."
+            }
+        ],
+        "releasedAt": "2026-12-28T21:02:29.248Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
