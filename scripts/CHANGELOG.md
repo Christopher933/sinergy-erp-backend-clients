@@ -12,6 +12,13 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.479 · 28 dic
+
+- Cobranza y pagos · Nueva sección Aplicar pagos: elige la razón social (junta todas sus sucursales por RFC) y aplica un solo pago a varias facturas y remisiones. Reemplaza a Remisiones.
+- Cobranza y pagos · Varias remisiones, aunque sean de distintas sucursales, se facturan juntas desde Aplicar pagos.
+- Cobranza y pagos · El recibo electrónico de pago (CEP) sale con el logo, el color y los datos de contacto de la empresa. Se configura en la razón social.
+- Órdenes de venta · La orden de venta tiene su nota de remisión en PDF, en Documentos.
+
 #### Versión 0.0.478 · 28 dic
 
 - Cobranza y pagos · Cuentas por cobrar: el agente se cambia con un clic y el nombre del cliente pregunta si quieres ir a su perfil.

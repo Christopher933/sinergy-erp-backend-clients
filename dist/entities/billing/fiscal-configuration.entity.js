@@ -31,6 +31,8 @@ let FiscalConfiguration = class FiscalConfiguration {
     brand_color_start;
     brand_color_mid;
     brand_color_end;
+    payment_receipt_color;
+    payment_receipt_contact;
     pos_sales_bar_color;
     pos_cash_bar_color;
     status;
@@ -160,6 +162,14 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", Object)
 ], FiscalConfiguration.prototype, "brand_color_end", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 7, nullable: true }),
+    __metadata("design:type", Object)
+], FiscalConfiguration.prototype, "payment_receipt_color", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 200, nullable: true }),
+    __metadata("design:type", Object)
+], FiscalConfiguration.prototype, "payment_receipt_contact", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 7, nullable: true }),
     (0, class_validator_1.IsOptional)(),

@@ -1,5 +1,10 @@
 # UI — Comprobante electrónico de pago (CEP)
 
+## 2026-12-28 — Recibo electrónico de pago con la imagen de la empresa
+- Con `fiscal_configurations.payment_receipt_color` el PDF del CEP sale con logo grande, color, contacto, marca de agua y la cadena original completa. Sin color sigue el formato general.
+- `payment_receipt_contact`: correo y teléfonos, un renglón por dato. Se configura por razón social en Logo y color. Activo en La Verdulería.
+- Los PDF ya guardados no cambian. Código: `payment-receipt-pdf.util.ts`.
+
 ## 2026-12-23 — Complemento de factura agrupada
 
 - Las órdenes que comparten factura comparten saldo y parcialidad: un solo documento relacionado por factura.

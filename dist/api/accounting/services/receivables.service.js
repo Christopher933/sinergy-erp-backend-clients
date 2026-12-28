@@ -16,6 +16,7 @@ const bank_account_entity_1 = require("../../../entities/accounting/bank-account
 const customer_entity_1 = require("../../../entities/customers/customer.entity");
 const fiscal_configuration_entity_1 = require("../../../entities/billing/fiscal-configuration.entity");
 const user_entity_1 = require("../../../entities/users/user.entity");
+const invoiced_order_sql_util_1 = require("../../sales-orders/utils/invoiced-order-sql.util");
 const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
 const customer_debt_ledger_util_1 = require("../utils/customer-debt-ledger.util");
 const pending_sale_debt_util_1 = require("../utils/pending-sale-debt.util");
@@ -113,8 +114,9 @@ let ReceivablesService = class ReceivablesService {
             inList('so.id', filter.orderIds);
         if (!filter.settled) {
             where.push(`(so.payment_status = 'Pendiente' OR EXISTS (
-        SELECT 1 FROM inv_s_sales_order_payments lp WHERE lp.sales_order_id = so.id AND lp.payment_date > ?))`);
-            params.push(filter.cutDate);
+        SELECT 1 FROM inv_s_sales_order_payments lp WHERE lp.sales_order_id = so.id AND lp.payment_date > ?)
+        ${filter.uninvoicedSince ? `OR (so.created_at >= ? AND NOT ${invoiced_order_sql_util_1.INVOICED_ORDER_SQL})` : ''})`);
+            params.push(filter.cutDate, ...(filter.uninvoicedSince ? [filter.uninvoicedSince] : []));
         }
         const rows = await this.dataSource.query(`SELECT so.id, so.folio, so.total, so.payment_status, so.general_status, so.is_credit,
               so.fiscal_configuration_id, so.customer_id,
@@ -207,8 +209,10 @@ let ReceivablesService = class ReceivablesService {
                     customer_id: Number(order.customer_id),
                     folio: order.folio,
                     invoice: income ? invoiceFolio(income) : null,
+                    invoice_id: income?.id ?? null,
                     payment_method: income ? (Number(income.is_ppd) ? 'PPD' : 'PUE') : null,
                     is_credit: Number(order.is_credit) === 1 || order.credit_days != null,
+                    status: order.general_status,
                     currency: order.currency === 'USD' ? 'USD' : 'MXN',
                     date: order.day,
                     due_date: order.ledger_due ?? addDays(order.day, creditDays),
@@ -252,15 +256,26 @@ let ReceivablesService = class ReceivablesService {
             ...(query.fiscal_configuration_id ? [query.fiscal_configuration_id] : []),
             ...(like ? Array(6).fill(like) : []),
         ]);
+        const complements = await this.complementsByPayment(tenantId, rows.filter((row) => row.complement_status === 'stamped').map((row) => row.id));
         return {
             has_more: rows.length > 500,
             payments: rows.slice(0, 500).map((row) => ({
                 ...row,
+                complement_id: complements.get(row.id) ?? null,
                 amount: (0, customer_debt_ledger_util_1.roundDebtMoney)(Number(row.amount)),
                 documents: Number(row.documents),
                 customer_id: Number(row.customer_id),
             })),
         };
+    }
+    async complementsByPayment(tenantId, ids) {
+        if (!ids.length)
+            return new Map();
+        const rows = await this.dataSource.query(`SELECT ei.id, JSON_UNQUOTE(JSON_EXTRACT(ei.metadata, '$.receivable_payment_id')) AS payment_id
+         FROM electronic_invoices ei
+        WHERE ei.tenant_id = ? AND ei.tipo_comprobante = 'P' AND ${LIVE_SQL}
+          AND JSON_UNQUOTE(JSON_EXTRACT(ei.metadata, '$.receivable_payment_id')) IN (?)`, [tenantId, ids]);
+        return new Map(rows.map((row) => [row.payment_id, row.id]));
     }
     async agents(tenantId) {
         const rows = await this.dataSource.query(`SELECT u.id, u.first_name, u.last_name, u.email,

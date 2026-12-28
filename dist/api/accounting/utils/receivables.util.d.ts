@@ -22,8 +22,10 @@ export interface ReceivableDocument {
     customer_id: number;
     folio: string;
     invoice: string | null;
+    invoice_id: string | null;
     payment_method: 'PUE' | 'PPD' | null;
     is_credit: boolean;
+    status: string;
     currency: ReceivableCurrency;
     date: string;
     due_date: string;

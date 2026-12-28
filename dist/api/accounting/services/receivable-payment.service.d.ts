@@ -10,6 +10,7 @@ export interface PaymentPart {
     amount: number;
 }
 export declare function distributePayment(documents: ReceivableDocument[], amount: number): PaymentPart[];
+export declare function explicitParts(documents: ReceivableDocument[], orderIds: string[], amounts: number[], total: number): PaymentPart[];
 export declare class ReceivablePaymentService {
     private readonly dataSource;
     private readonly receivables;
@@ -30,6 +31,7 @@ export declare class ReceivablePaymentService {
         complement: {
             status: ReceivableComplementStatus;
             message: string | null;
+            invoice_ids: string[];
         };
     }>;
     private register;

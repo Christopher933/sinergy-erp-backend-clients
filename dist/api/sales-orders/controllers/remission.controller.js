@@ -25,40 +25,28 @@ let RemissionController = class RemissionController {
     constructor(remissions) {
         this.remissions = remissions;
     }
-    customers(req, search) {
-        return this.remissions.customers(req.user.tenant_id, search);
-    }
-    orders(customerId, req) {
-        return this.remissions.orders(req.user.tenant_id, customerId);
+    async pdf(id, req, res) {
+        const { buffer, fileName } = await this.remissions.pdf(req.user.tenant_id, id);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
+        res.send(buffer);
     }
     invoice(dto, req) {
         return this.remissions.invoice(req.user.tenant_id, req.user.id, dto);
     }
-    pay(dto, req) {
-        return this.remissions.pay(req.user.tenant_id, req.user.id, dto);
-    }
 };
 exports.RemissionController = RemissionController;
 __decorate([
-    (0, common_1.Get)('customers'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Clientes con remisiones por facturar o por pagar' }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Query)('search')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", void 0)
-], RemissionController.prototype, "customers", null);
-__decorate([
-    (0, common_1.Get)('customers/:customerId'),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Remisiones abiertas de un cliente' }),
-    __param(0, (0, common_1.Param)('customerId', common_1.ParseIntPipe)),
+    (0, common_1.Get)('orders/:id/pdf'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'sales_orders', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Nota de remisión de una orden' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
     __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
-    __metadata("design:returntype", void 0)
-], RemissionController.prototype, "orders", null);
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], RemissionController.prototype, "pdf", null);
 __decorate([
     (0, common_1.Post)('invoice'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }, { entityType: 'electronic_invoices', action: 'Stamp' }),
@@ -69,17 +57,6 @@ __decorate([
     __metadata("design:paramtypes", [remission_dto_1.InvoiceRemissionsDto, Object]),
     __metadata("design:returntype", void 0)
 ], RemissionController.prototype, "invoice", null);
-__decorate([
-    (0, common_1.Post)('payment'),
-    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
-    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Accounting', action: 'Read' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Registrar un pago para varias remisiones' }),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [remission_dto_1.PayRemissionsDto, Object]),
-    __metadata("design:returntype", void 0)
-], RemissionController.prototype, "pay", null);
 exports.RemissionController = RemissionController = __decorate([
     (0, swagger_1.ApiTags)('Remissions'),
     (0, swagger_1.ApiBearerAuth)(),

@@ -65,6 +65,7 @@ const cfdi_qr_util_1 = require("../utils/cfdi-qr.util");
 const cfdi_catalog_labels_1 = require("../utils/cfdi-catalog-labels");
 const amount_in_words_util_1 = require("../../../common/utils/amount-in-words.util");
 const payment_cfdi_util_1 = require("../utils/payment-cfdi.util");
+const payment_receipt_pdf_util_1 = require("../utils/payment-receipt-pdf.util");
 let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class ElectronicInvoicePdfService {
     s3Service;
     billingBranchRepo;
@@ -150,6 +151,23 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
             ? await (0, cfdi_qr_util_1.generateCfdiQrDataUrl)((0, cfdi_qr_util_1.buildCfdiVerificationUrl)(cfdi))
             : null;
         const emisorAddress = this.formatEmisorAddress(branch);
+        if (cfdi.tipoComprobante === 'P' && options.xml && fiscal.payment_receipt_color) {
+            const address = branch?.address?.trim() ?? '';
+            return this.renderPdf(printer, (0, payment_receipt_pdf_util_1.buildPaymentReceiptDocument)({
+                cfdi,
+                payments: (0, payment_cfdi_util_1.readPaymentComplement)(options.xml),
+                color: fiscal.payment_receipt_color,
+                issuerName: fiscal.razon_social || cfdi.emisor.nombre,
+                issuerAddress: branch?.postal_code && address.includes(branch.postal_code) ? address : emisorAddress,
+                issuerContact: fiscal.payment_receipt_contact,
+                regimen: (0, cfdi_catalog_labels_1.labelRegimenFiscal)(cfdi.emisor.regimenFiscal),
+                receiverAddress: this.formatReceptorAddress(receptor, cfdi.receptor.domicilioFiscalReceptor),
+                formaPagoLabel: (code) => (0, cfdi_catalog_labels_1.labelFormaPago)(code) || code,
+                logo: logoImage,
+                qr: qrImage,
+                preview: isPreview,
+            }));
+        }
         const serieFolio = [cfdi.serie, cfdi.folio].filter(Boolean).join(' / ') || '—';
         const conceptRows = [
             [

@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -23,11 +24,13 @@ import {
   AssignCollectionAgentDto,
   CreateReceivablePaymentDto,
   ExportReceivablesDto,
+  QueryPaymentApplicationDto,
   QueryReceivablePaymentsDto,
   QueryReceivablesDto,
   QueryStatementDto,
   SaveBankAccountDto,
 } from './dto/receivables.dto';
+import { PaymentApplicationService } from './services/payment-application.service';
 import { ReceivablePaymentService } from './services/receivable-payment.service';
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
@@ -45,6 +48,7 @@ export class ReceivablesController {
     private readonly receivables: ReceivablesService,
     private readonly exports: ReceivablesExportService,
     private readonly payments: ReceivablePaymentService,
+    private readonly applications: PaymentApplicationService,
   ) {}
 
   @Get()
@@ -82,6 +86,24 @@ export class ReceivablesController {
   @ApiOperation({ summary: 'Estado de cuenta en PDF' })
   async statementPdf(@Query() query: QueryStatementDto, @Req() req: any, @Res() res: any): Promise<void> {
     this.send(res, await this.exports.statementPdf(req.user.tenant_id, query), 'application/pdf');
+  }
+
+  @Get('application')
+  @RequirePermissions(READ)
+  @ApiOperation({ summary: 'Aplicar pagos: razones sociales con facturas o remisiones abiertas' })
+  applicationCompanies(@Query() query: QueryPaymentApplicationDto, @Req() req: any) {
+    return this.applications.companies(req.user.tenant_id, query);
+  }
+
+  @Get('application/:customerId')
+  @RequirePermissions(READ)
+  @ApiOperation({ summary: 'Facturas y remisiones abiertas de toda la razón social' })
+  applicationDocuments(
+    @Param('customerId', ParseIntPipe) customerId: number,
+    @Query() query: QueryPaymentApplicationDto,
+    @Req() req: any,
+  ) {
+    return this.applications.documents(req.user.tenant_id, customerId, query);
   }
 
   @Get('payments')

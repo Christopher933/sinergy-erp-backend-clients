@@ -31,6 +31,22 @@ export function distributePayment(documents: ReceivableDocument[], amount: numbe
     .filter((part) => part.amount > 0.009);
 }
 
+/** Lo que quien cobra puso en cada venta; error si no cuadra con el pago o con el saldo. */
+export function explicitParts(documents: ReceivableDocument[], orderIds: string[], amounts: number[], total: number): PaymentPart[] {
+  if (amounts.length !== orderIds.length) throw new BadRequestException('Falta indicar cuánto se aplica a cada venta.');
+  if (Math.abs(amounts.reduce((sum, value) => sum + value, 0) - total) > 0.005) {
+    throw new BadRequestException('Lo aplicado a cada venta no suma el importe del pago.');
+  }
+  const byId = new Map(documents.map((document) => [document.sales_order_id, document]));
+  return orderIds.map((id, index) => {
+    const document = byId.get(id)!;
+    if (amounts[index] > document.balance + 0.001) {
+      throw new BadRequestException(`Lo aplicado a ${document.folio} pasa de su saldo ($${document.balance.toFixed(2)}).`);
+    }
+    return { document, amount: roundDebtMoney(amounts[index]) };
+  });
+}
+
 /** Un pago del cliente para una o varias ventas, con su complemento si hay facturas PPD. */
 @Injectable()
 export class ReceivablePaymentService {
@@ -77,10 +93,12 @@ export class ReceivablePaymentService {
         throw new BadRequestException(`La factura de ${document.folio} está en dólares. Cóbrala desde la orden.`);
       }
     }
+    const parts = dto.amounts
+      ? explicitParts(documents, dto.order_ids, dto.amounts, dto.amount)
+      : distributePayment(documents, dto.amount);
     const account = await this.account(tenantId, dto, documents[0].fiscal_configuration_id);
 
     const header = await this.createHeader(tenantId, userId, account?.id ?? null);
-    const parts = distributePayment(documents, dto.amount);
     const lines: ComplementPaymentLine[] = [];
     const paid: Array<{ folio: string; amount: number; balance: number }> = [];
     let failure: string | null = null;
@@ -137,9 +155,10 @@ export class ReceivablePaymentService {
     header: ReceivablePayment,
     account: BankAccount | null,
     lines: ComplementPaymentLine[],
-  ): Promise<{ status: ReceivableComplementStatus; message: string | null }> {
+  ): Promise<{ status: ReceivableComplementStatus; message: string | null; invoice_ids: string[] }> {
     let status: ReceivableComplementStatus;
     let message: string | null = null;
+    let invoiceIds: string[] = [];
     try {
       const result = await this.complements.stamp(
         tenantId,
@@ -158,6 +177,7 @@ export class ReceivablePaymentService {
         ],
         { receivable_payment_id: header.id },
       );
+      invoiceIds = result.stamped.map((item) => item.invoice.id);
       status = result.failed.length ? 'failed' : result.stamped.length ? 'stamped' : 'none';
       if (result.failed.length) message = [...new Set(result.failed.map((item) => item.reason))].join(' ');
     } catch (error) {
@@ -169,7 +189,7 @@ export class ReceivablePaymentService {
     await this.dataSource
       .getRepository(ReceivablePayment)
       .update({ id: header.id }, { complement_status: status, complement_message: message });
-    return { status, message };
+    return { status, message, invoice_ids: invoiceIds };
   }
 
   private async account(tenantId: string, dto: CreateReceivablePaymentDto, fiscalId: string): Promise<BankAccount | null> {

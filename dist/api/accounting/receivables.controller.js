@@ -20,6 +20,7 @@ const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const receivables_dto_1 = require("./dto/receivables.dto");
+const payment_application_service_1 = require("./services/payment-application.service");
 const receivable_payment_service_1 = require("./services/receivable-payment.service");
 const receivables_export_service_1 = require("./services/receivables-export.service");
 const receivables_service_1 = require("./services/receivables.service");
@@ -30,10 +31,12 @@ let ReceivablesController = class ReceivablesController {
     receivables;
     exports;
     payments;
-    constructor(receivables, exports, payments) {
+    applications;
+    constructor(receivables, exports, payments, applications) {
         this.receivables = receivables;
         this.exports = exports;
         this.payments = payments;
+        this.applications = applications;
     }
     async aging(query, req) {
         const { documents: _documents, parties: _parties, ...report } = await this.receivables.aging(req.user.tenant_id, query);
@@ -52,6 +55,12 @@ let ReceivablesController = class ReceivablesController {
     }
     async statementPdf(query, req, res) {
         this.send(res, await this.exports.statementPdf(req.user.tenant_id, query), 'application/pdf');
+    }
+    applicationCompanies(query, req) {
+        return this.applications.companies(req.user.tenant_id, query);
+    }
+    applicationDocuments(customerId, query, req) {
+        return this.applications.documents(req.user.tenant_id, customerId, query);
     }
     listPayments(query, req) {
         return this.receivables.payments(req.user.tenant_id, query);
@@ -140,6 +149,27 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ReceivablesController.prototype, "statementPdf", null);
 __decorate([
+    (0, common_1.Get)('application'),
+    (0, require_permissions_decorator_1.RequirePermissions)(READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Aplicar pagos: razones sociales con facturas o remisiones abiertas' }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [receivables_dto_1.QueryPaymentApplicationDto, Object]),
+    __metadata("design:returntype", void 0)
+], ReceivablesController.prototype, "applicationCompanies", null);
+__decorate([
+    (0, common_1.Get)('application/:customerId'),
+    (0, require_permissions_decorator_1.RequirePermissions)(READ),
+    (0, swagger_1.ApiOperation)({ summary: 'Facturas y remisiones abiertas de toda la razón social' }),
+    __param(0, (0, common_1.Param)('customerId', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, receivables_dto_1.QueryPaymentApplicationDto, Object]),
+    __metadata("design:returntype", void 0)
+], ReceivablesController.prototype, "applicationDocuments", null);
+__decorate([
     (0, common_1.Get)('payments'),
     (0, require_permissions_decorator_1.RequirePermissions)(READ),
     (0, swagger_1.ApiOperation)({ summary: 'Pagos recibidos en un periodo' }),
@@ -225,6 +255,7 @@ exports.ReceivablesController = ReceivablesController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionGuard),
     __metadata("design:paramtypes", [receivables_service_1.ReceivablesService,
         receivables_export_service_1.ReceivablesExportService,
-        receivable_payment_service_1.ReceivablePaymentService])
+        receivable_payment_service_1.ReceivablePaymentService,
+        payment_application_service_1.PaymentApplicationService])
 ], ReceivablesController);
 //# sourceMappingURL=receivables.controller.js.map

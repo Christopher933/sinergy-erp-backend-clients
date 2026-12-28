@@ -4,6 +4,7 @@ import { BankAccount } from '../../../entities/accounting/bank-account.entity';
 import { Customer } from '../../../entities/customers/customer.entity';
 import { FiscalConfiguration } from '../../../entities/billing/fiscal-configuration.entity';
 import { User } from '../../../entities/users/user.entity';
+import { INVOICED_ORDER_SQL } from '../../sales-orders/utils/invoiced-order-sql.util';
 import { getTodayDateString, posCalendarDateSql } from '../../pos-shifts/utils/unclosed-shift-alert';
 import {
   AssignCollectionAgentDto,
@@ -38,6 +39,8 @@ export interface DocumentFilter {
   cutDate: string;
   /** Incluye lo ya pagado (estado de cuenta con todos los movimientos). */
   settled?: boolean;
+  /** Suma las ya pagadas desde ese día que siguen sin factura. */
+  uninvoicedSince?: string;
 }
 
 export interface CollectionAgent {
@@ -150,8 +153,9 @@ export class ReceivablesService {
     if (filter.orderIds) inList('so.id', filter.orderIds);
     if (!filter.settled) {
       where.push(`(so.payment_status = 'Pendiente' OR EXISTS (
-        SELECT 1 FROM inv_s_sales_order_payments lp WHERE lp.sales_order_id = so.id AND lp.payment_date > ?))`);
-      params.push(filter.cutDate);
+        SELECT 1 FROM inv_s_sales_order_payments lp WHERE lp.sales_order_id = so.id AND lp.payment_date > ?)
+        ${filter.uninvoicedSince ? `OR (so.created_at >= ? AND NOT ${INVOICED_ORDER_SQL})` : ''})`);
+      params.push(filter.cutDate, ...(filter.uninvoicedSince ? [filter.uninvoicedSince] : []));
     }
     const rows: Array<Record<string, any>> = await this.dataSource.query(
       `SELECT so.id, so.folio, so.total, so.payment_status, so.general_status, so.is_credit,
@@ -252,8 +256,10 @@ export class ReceivablesService {
           customer_id: Number(order.customer_id),
           folio: order.folio,
           invoice: income ? invoiceFolio(income) : null,
+          invoice_id: income?.id ?? null,
           payment_method: income ? (Number(income.is_ppd) ? 'PPD' : 'PUE') : null,
           is_credit: Number(order.is_credit) === 1 || order.credit_days != null,
+          status: order.general_status,
           currency: order.currency === 'USD' ? 'USD' : 'MXN',
           date: order.day,
           due_date: order.ledger_due ?? addDays(order.day, creditDays),
@@ -301,15 +307,30 @@ export class ReceivablesService {
         ...(like ? Array(6).fill(like) : []),
       ],
     );
+    const complements = await this.complementsByPayment(tenantId, rows.filter((row) => row.complement_status === 'stamped').map((row) => row.id));
     return {
       has_more: rows.length > 500,
       payments: rows.slice(0, 500).map((row) => ({
         ...row,
+        complement_id: complements.get(row.id) ?? null,
         amount: roundDebtMoney(Number(row.amount)),
         documents: Number(row.documents),
         customer_id: Number(row.customer_id),
       })),
     };
+  }
+
+  /** CEP vigente de cada pago, para abrirlo desde la lista. */
+  private async complementsByPayment(tenantId: string, ids: string[]): Promise<Map<string, string>> {
+    if (!ids.length) return new Map();
+    const rows: Array<{ id: string; payment_id: string }> = await this.dataSource.query(
+      `SELECT ei.id, JSON_UNQUOTE(JSON_EXTRACT(ei.metadata, '$.receivable_payment_id')) AS payment_id
+         FROM electronic_invoices ei
+        WHERE ei.tenant_id = ? AND ei.tipo_comprobante = 'P' AND ${LIVE_SQL}
+          AND JSON_UNQUOTE(JSON_EXTRACT(ei.metadata, '$.receivable_payment_id')) IN (?)`,
+      [tenantId, ids],
+    );
+    return new Map(rows.map((row) => [row.payment_id, row.id]));
   }
 
   // --- Agentes de cobranza ---------------------------------------------------
@@ -421,7 +442,8 @@ export class ReceivablesService {
     return toParty(id, customer as any, null);
   }
 
-  private async relatedCustomers(tenantId: string, id: number, scope: 'company' | 'branch'): Promise<number[]> {
+  /** Las sucursales comparten RFC; sin RFC propio, solo ese cliente. */
+  async relatedCustomers(tenantId: string, id: number, scope: 'company' | 'branch'): Promise<number[]> {
     const party = await this.party(tenantId, id);
     if (scope === 'branch' || !receivableGroupKey(party).startsWith('rfc:')) return [id];
     const rows: Array<{ id: number }> = await this.dataSource.query(

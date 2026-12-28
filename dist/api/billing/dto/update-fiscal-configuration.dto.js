@@ -39,6 +39,8 @@ class UpdateFiscalConfigurationDto {
     brand_color_start;
     brand_color_mid;
     brand_color_end;
+    payment_receipt_color;
+    payment_receipt_contact;
     pos_sales_bar_color;
     pos_cash_bar_color;
     status;
@@ -199,6 +201,22 @@ __decorate([
     }),
     __metadata("design:type", Object)
 ], UpdateFiscalConfigurationDto.prototype, "brand_color_end", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Color del recibo de pago (CEP). Vacío usa el formato general.', example: '#0b6b0b', nullable: true }),
+    (0, class_transformer_1.Transform)(({ value }) => normalizeOptionalBrandColor(value)),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateIf)((_, value) => value !== null && value !== undefined),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^#[0-9A-Fa-f]{6}$/, { message: 'El color del recibo debe ser hexadecimal de 6 dígitos, por ejemplo #0b6b0b.' }),
+    __metadata("design:type", Object)
+], UpdateFiscalConfigurationDto.prototype, "payment_receipt_color", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Correo y teléfonos del recibo de pago.', nullable: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", Object)
+], UpdateFiscalConfigurationDto.prototype, "payment_receipt_contact", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
         description: 'Color de la barra de POS Ventas. Vacío deja la barra oscura de siempre.',

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.414:0.0.414-1797380143468",
-        "version": "0.0.414",
-        "buildId": "0.0.414-1797380143468",
-        "channel": "frontend",
-        "title": "Versión 0.0.414",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "POS: ya no sale «Ocurrió un error en el POS» por cargas que se cortan al volver de imprimir; si una venta falla, el aviso dice el código.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T00:15:43.468Z"
-    },
-    {
-        "releaseKey": "backend:0.0.380:0.0.380-backend-1797380184770",
-        "version": "0.0.380",
-        "buildId": "0.0.380-backend-1797380184770",
-        "channel": "backend",
-        "title": "Versión 0.0.380",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T00:16:24.770Z"
-    },
-    {
         "releaseKey": "frontend:0.0.415:0.0.415-1797381283167",
         "version": "0.0.415",
         "buildId": "0.0.415-1797381283167",
@@ -3840,6 +3810,66 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T21:02:29.248Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.517:0.0.517-1798492661254",
+        "version": "0.0.517",
+        "buildId": "0.0.517-1798492661254",
+        "channel": "frontend",
+        "title": "Versión 0.0.517",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nueva sección Aplicar pagos: elige la razón social (junta todas sus sucursales por RFC) y aplica un solo pago a varias facturas y remisiones. Reemplaza a Remisiones.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Varias remisiones, aunque sean de distintas sucursales, se facturan juntas desde Aplicar pagos.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "El recibo electrónico de pago (CEP) sale con el logo, el color y los datos de contacto de la empresa. Se configura en la razón social.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "La orden de venta tiene su nota de remisión en PDF, en Documentos.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta"
+            }
+        ],
+        "releasedAt": "2026-12-28T21:17:41.254Z"
+    },
+    {
+        "releaseKey": "backend:0.0.479:0.0.479-backend-1798492703452",
+        "version": "0.0.479",
+        "buildId": "0.0.479-backend-1798492703452",
+        "channel": "backend",
+        "title": "Versión 0.0.479",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en cobranza y pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-28T21:18:23.452Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

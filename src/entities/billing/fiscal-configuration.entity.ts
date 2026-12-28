@@ -100,6 +100,14 @@ export class FiscalConfiguration {
   @IsString()
   brand_color_end: string | null;
 
+  /** Color del recibo de pago (CEP). Vacío = formato general; con color se usa el formato con logo grande. */
+  @Column({ type: 'varchar', length: 7, nullable: true })
+  payment_receipt_color: string | null;
+
+  /** Correo y teléfonos que salen en el recibo de pago; un renglón por dato. */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  payment_receipt_contact: string | null;
+
   /** Barra de POS Ventas (#rrggbb). Vacío = la barra queda en el tono oscuro de siempre. */
   @Column({ type: 'varchar', length: 7, nullable: true })
   @IsOptional()

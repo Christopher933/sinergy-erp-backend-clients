@@ -62,6 +62,17 @@ export class QueryReceivablesDto {
   search?: string;
 }
 
+export class QueryPaymentApplicationDto {
+  @IsOptional()
+  @IsUUID()
+  fiscal_configuration_id?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  search?: string;
+}
+
 export class ExportReceivablesDto extends QueryReceivablesDto {
   @IsOptional()
   @IsIn(['company', 'branch', 'document'])
@@ -123,7 +134,15 @@ export class CreateReceivablePaymentDto {
   @IsUUID('all', { each: true })
   order_ids: string[];
 
-  /** Si es menos que el saldo, cubre primero las que vencen antes. */
+  /** Lo que se aplica a cada venta, en el orden de `order_ids`; debe sumar `amount`. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsNumber({ maxDecimalPlaces: 2 }, { each: true })
+  @Min(0.01, { each: true })
+  amounts?: number[];
+
+  /** Sin `amounts`, si es menos que el saldo cubre primero las que vencen antes. */
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   amount: number;

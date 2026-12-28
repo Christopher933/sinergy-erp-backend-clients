@@ -21,6 +21,7 @@ import {
 } from '../utils/cfdi-catalog-labels';
 import { amountInWords } from '../../../common/utils/amount-in-words.util';
 import { readPaymentComplement } from '../utils/payment-cfdi.util';
+import { buildPaymentReceiptDocument } from '../utils/payment-receipt-pdf.util';
 
 export interface ElectronicInvoicePdfUploadResult {
   s3Key: string;
@@ -141,6 +142,27 @@ export class ElectronicInvoicePdfService {
         ? await generateCfdiQrDataUrl(buildCfdiVerificationUrl(cfdi))
         : null;
     const emisorAddress = this.formatEmisorAddress(branch);
+    if (cfdi.tipoComprobante === 'P' && options.xml && fiscal.payment_receipt_color) {
+      const address = branch?.address?.trim() ?? '';
+      return this.renderPdf(
+        printer,
+        buildPaymentReceiptDocument({
+          cfdi,
+          payments: readPaymentComplement(options.xml),
+          color: fiscal.payment_receipt_color,
+          issuerName: fiscal.razon_social || cfdi.emisor.nombre,
+          // Hay domicilios capturados completos: no se les repite ciudad ni código postal.
+          issuerAddress: branch?.postal_code && address.includes(branch.postal_code) ? address : emisorAddress,
+          issuerContact: fiscal.payment_receipt_contact,
+          regimen: labelRegimenFiscal(cfdi.emisor.regimenFiscal),
+          receiverAddress: this.formatReceptorAddress(receptor, cfdi.receptor.domicilioFiscalReceptor),
+          formaPagoLabel: (code) => labelFormaPago(code) || code,
+          logo: logoImage,
+          qr: qrImage,
+          preview: isPreview,
+        }),
+      );
+    }
     const serieFolio = [cfdi.serie, cfdi.folio].filter(Boolean).join(' / ') || '—';
 
     const conceptRows: any[] = [

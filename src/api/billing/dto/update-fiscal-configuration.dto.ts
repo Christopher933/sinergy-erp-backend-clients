@@ -144,6 +144,20 @@ export class UpdateFiscalConfigurationDto {
   })
   brand_color_end?: string | null;
 
+  @ApiPropertyOptional({ description: 'Color del recibo de pago (CEP). Vacío usa el formato general.', example: '#0b6b0b', nullable: true })
+  @Transform(({ value }) => normalizeOptionalBrandColor(value))
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsString()
+  @Matches(/^#[0-9A-Fa-f]{6}$/, { message: 'El color del recibo debe ser hexadecimal de 6 dígitos, por ejemplo #0b6b0b.' })
+  payment_receipt_color?: string | null;
+
+  @ApiPropertyOptional({ description: 'Correo y teléfonos del recibo de pago.', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  payment_receipt_contact?: string | null;
+
   @ApiPropertyOptional({
     description: 'Color de la barra de POS Ventas. Vacío deja la barra oscura de siempre.',
     example: '#1b4332',

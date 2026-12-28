@@ -12,6 +12,7 @@ var ReceivablePaymentService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReceivablePaymentService = void 0;
 exports.distributePayment = distributePayment;
+exports.explicitParts = explicitParts;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const uuid_1 = require("uuid");
@@ -35,6 +36,21 @@ function distributePayment(documents, amount) {
         return { document, amount: part };
     })
         .filter((part) => part.amount > 0.009);
+}
+function explicitParts(documents, orderIds, amounts, total) {
+    if (amounts.length !== orderIds.length)
+        throw new common_1.BadRequestException('Falta indicar cuánto se aplica a cada venta.');
+    if (Math.abs(amounts.reduce((sum, value) => sum + value, 0) - total) > 0.005) {
+        throw new common_1.BadRequestException('Lo aplicado a cada venta no suma el importe del pago.');
+    }
+    const byId = new Map(documents.map((document) => [document.sales_order_id, document]));
+    return orderIds.map((id, index) => {
+        const document = byId.get(id);
+        if (amounts[index] > document.balance + 0.001) {
+            throw new common_1.BadRequestException(`Lo aplicado a ${document.folio} pasa de su saldo ($${document.balance.toFixed(2)}).`);
+        }
+        return { document, amount: (0, customer_debt_ledger_util_1.roundDebtMoney)(amounts[index]) };
+    });
 }
 let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaymentService {
     dataSource;
@@ -82,9 +98,11 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
                 throw new common_1.BadRequestException(`La factura de ${document.folio} está en dólares. Cóbrala desde la orden.`);
             }
         }
+        const parts = dto.amounts
+            ? explicitParts(documents, dto.order_ids, dto.amounts, dto.amount)
+            : distributePayment(documents, dto.amount);
         const account = await this.account(tenantId, dto, documents[0].fiscal_configuration_id);
         const header = await this.createHeader(tenantId, userId, account?.id ?? null);
-        const parts = distributePayment(documents, dto.amount);
         const lines = [];
         const paid = [];
         let failure = null;
@@ -131,6 +149,7 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
     async stampComplement(tenantId, userId, dto, header, account, lines) {
         let status;
         let message = null;
+        let invoiceIds = [];
         try {
             const result = await this.complements.stamp(tenantId, userId, header.folio, [
                 {
@@ -143,6 +162,7 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
                     lines,
                 },
             ], { receivable_payment_id: header.id });
+            invoiceIds = result.stamped.map((item) => item.invoice.id);
             status = result.failed.length ? 'failed' : result.stamped.length ? 'stamped' : 'none';
             if (result.failed.length)
                 message = [...new Set(result.failed.map((item) => item.reason))].join(' ');
@@ -156,7 +176,7 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
         await this.dataSource
             .getRepository(receivable_payment_entity_1.ReceivablePayment)
             .update({ id: header.id }, { complement_status: status, complement_message: message });
-        return { status, message };
+        return { status, message, invoice_ids: invoiceIds };
     }
     async account(tenantId, dto, fiscalId) {
         if (!dto.bank_account_id || dto.payment_method === pos_sale_payment_method_enum_1.PosSalePaymentMethod.CASH)

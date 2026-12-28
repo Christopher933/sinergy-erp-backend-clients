@@ -22,6 +22,11 @@ Guía de implementación para Pollux. Una OV puede tener **varias facturas** tim
 
 ---
 
+## 2026-12-28 — Remisiones: factura entre sucursales y nota en PDF
+- `POST /tenant/remissions/invoice` acepta órdenes de varios clientes si comparten RFC.
+- `GET /tenant/remissions/orders/:id/pdf`: nota de remisión. Botón en Documentos de la orden y en Aplicar pagos.
+- Se quitan `customers`, `customers/:id` y `payment`: los saldos y pagos viven en `/tenant/receivables`.
+
 ## 2026-12-23 — Remisiones: una factura para varias órdenes
 
 - `tenant/remissions`: `GET customers`, `GET customers/:id`, `POST invoice`, `POST payment`. Exige la regla `remissions`.

@@ -2,6 +2,13 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-28 — Aplicar pagos
+- `GET /tenant/receivables/application?search=`: razones sociales con algo abierto (pendiente, vencido, facturas, remisiones). La búsqueda no recorta el saldo.
+- `GET /tenant/receivables/application/:customerId`: facturas y remisiones de todas las sucursales con el mismo RFC, con `to_weigh`.
+- `POST /tenant/receivables/payments` acepta `amounts` (en el orden de `order_ids`): lo aplicado a cada venta; debe sumar `amount`. Sin él reparte por vencimiento, como antes. Responde `complement.invoice_ids`.
+- Los pagos recibidos traen `complement_id`.
+- Código: `payment-application.service.ts`, `payment-application.util.ts`.
+
 ## 2026-12-28 — Proceso de cobranza
 
 Sustituye en pantalla a «Cuentas por cobrar» y «Flujo de deuda», que daban dos versiones de lo mismo. Los endpoints viejos siguen.

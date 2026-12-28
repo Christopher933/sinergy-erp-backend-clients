@@ -4,27 +4,15 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
-  IsDateString,
   IsIn,
   IsInt,
-  IsNumber,
   IsOptional,
-  IsString,
   IsUUID,
   Matches,
-  MaxLength,
-  Min,
 } from 'class-validator';
-import { PosSalePaymentMethod } from '../../../entities/pos/pos-sale-payment-method.enum';
 
-const METHODS = [
-  PosSalePaymentMethod.CASH,
-  PosSalePaymentMethod.TRANSFER,
-  PosSalePaymentMethod.CHECK,
-  PosSalePaymentMethod.CARD,
-] as const;
-
-class RemissionSelectionDto {
+export class InvoiceRemissionsDto {
+  /** Sucursal con la que se factura; las órdenes pueden ser de otras con el mismo RFC. */
   @Type(() => Number)
   @IsInt()
   customer_id: number;
@@ -35,9 +23,7 @@ class RemissionSelectionDto {
   @ArrayUnique()
   @IsUUID('all', { each: true })
   order_ids: string[];
-}
 
-export class InvoiceRemissionsDto extends RemissionSelectionDto {
   @Matches(/^[A-Z]{1,2}\d{2}$/)
   uso_cfdi: string;
 
@@ -54,27 +40,4 @@ export class InvoiceRemissionsDto extends RemissionSelectionDto {
   @IsOptional()
   @Matches(/^\d{3}$/)
   regimen_fiscal?: string;
-}
-
-export class PayRemissionsDto extends RemissionSelectionDto {
-  /** Omitido: liquida todo. Si es menos, paga primero las más viejas. */
-  @IsOptional()
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0.01)
-  amount?: number;
-
-  @IsIn(METHODS)
-  payment_method: (typeof METHODS)[number];
-
-  @IsDateString()
-  payment_date: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  reference_number?: string;
-
-  /** Saldo que veía quien cobra: si ya cambió, se rechaza (evita cobrar dos veces). */
-  @IsNumber()
-  expected_pending: number;
 }

@@ -1,4 +1,5 @@
-import { AssignCollectionAgentDto, CreateReceivablePaymentDto, ExportReceivablesDto, QueryReceivablePaymentsDto, QueryReceivablesDto, QueryStatementDto, SaveBankAccountDto } from './dto/receivables.dto';
+import { AssignCollectionAgentDto, CreateReceivablePaymentDto, ExportReceivablesDto, QueryPaymentApplicationDto, QueryReceivablePaymentsDto, QueryReceivablesDto, QueryStatementDto, SaveBankAccountDto } from './dto/receivables.dto';
+import { PaymentApplicationService } from './services/payment-application.service';
 import { ReceivablePaymentService } from './services/receivable-payment.service';
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
@@ -6,7 +7,8 @@ export declare class ReceivablesController {
     private readonly receivables;
     private readonly exports;
     private readonly payments;
-    constructor(receivables: ReceivablesService, exports: ReceivablesExportService, payments: ReceivablePaymentService);
+    private readonly applications;
+    constructor(receivables: ReceivablesService, exports: ReceivablesExportService, payments: ReceivablePaymentService, applications: PaymentApplicationService);
     aging(query: QueryReceivablesDto, req: any): Promise<{
         settled_customers: import("./utils/receivables.util").ReceivableParty[];
         cut_date: string;
@@ -45,9 +47,42 @@ export declare class ReceivablesController {
     }>;
     statementExcel(query: QueryStatementDto, req: any, res: any): Promise<void>;
     statementPdf(query: QueryStatementDto, req: any, res: any): Promise<void>;
+    applicationCompanies(query: QueryPaymentApplicationDto, req: any): Promise<{
+        companies: import("./utils/payment-application.util").ApplicationCompany[];
+    }>;
+    applicationDocuments(customerId: number, query: QueryPaymentApplicationDto, req: any): Promise<{
+        customer: {
+            id: number;
+            name: string;
+            razon_social: string | null;
+            rfc: string | null;
+            postal_code: string | null;
+            regimen: string | null;
+        };
+        documents: {
+            branch: string;
+            to_weigh: boolean;
+            sales_order_id: string;
+            fiscal_configuration_id: string;
+            customer_id: number;
+            folio: string;
+            invoice: string | null;
+            invoice_id: string | null;
+            payment_method: "PUE" | "PPD" | null;
+            is_credit: boolean;
+            status: string;
+            currency: import("./utils/receivables.util").ReceivableCurrency;
+            date: string;
+            due_date: string;
+            total: number;
+            paid: number;
+            balance: number;
+        }[];
+    }>;
     listPayments(query: QueryReceivablePaymentsDto, req: any): Promise<{
         has_more: boolean;
         payments: {
+            complement_id: string | null;
             amount: number;
             documents: number;
             customer_id: number;
@@ -66,6 +101,7 @@ export declare class ReceivablesController {
         complement: {
             status: import("../../entities/accounting/receivable-payment.entity").ReceivableComplementStatus;
             message: string | null;
+            invoice_ids: string[];
         };
     }>;
     assignAgent(dto: AssignCollectionAgentDto, req: any): Promise<{

@@ -1,0 +1,81 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PaymentApplicationService = void 0;
+const common_1 = require("@nestjs/common");
+const typeorm_1 = require("typeorm");
+const customer_entity_1 = require("../../../entities/customers/customer.entity");
+const advance_cfdi_util_1 = require("../../electronic-invoicing/utils/advance-cfdi.util");
+const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
+const payment_application_util_1 = require("../utils/payment-application.util");
+const receivables_service_1 = require("./receivables.service");
+let PaymentApplicationService = class PaymentApplicationService {
+    dataSource;
+    receivables;
+    constructor(dataSource, receivables) {
+        this.dataSource = dataSource;
+        this.receivables = receivables;
+    }
+    async companies(tenantId, query) {
+        const today = (0, unclosed_shift_alert_1.getTodayDateString)();
+        const { documents, parties } = await this.receivables.documents(tenantId, {
+            fiscalConfigurationId: query.fiscal_configuration_id,
+            cutDate: today,
+            uninvoicedSince: (0, payment_application_util_1.previousMonthStart)(today),
+        });
+        return { companies: (0, payment_application_util_1.buildApplicationCompanies)(documents, parties, today, query.search) };
+    }
+    async documents(tenantId, customerId, query) {
+        const today = (0, unclosed_shift_alert_1.getTodayDateString)();
+        const customerIds = await this.receivables.relatedCustomers(tenantId, customerId, 'company');
+        const [{ documents, parties }, customer] = await Promise.all([
+            this.receivables.documents(tenantId, {
+                fiscalConfigurationId: query.fiscal_configuration_id,
+                customerIds,
+                cutDate: today,
+                uninvoicedSince: (0, payment_application_util_1.previousMonthStart)(today),
+            }),
+            this.dataSource.getRepository(customer_entity_1.Customer).findOneOrFail({ where: { id: customerId, tenant_id: tenantId } }),
+        ]);
+        const open = documents.filter((document) => document.balance > 0.009 || !document.invoice);
+        const toWeigh = await this.toWeigh(tenantId, open.filter((document) => !document.invoice).map((document) => document.sales_order_id));
+        return {
+            customer: {
+                id: customer.id,
+                name: customer.fiscal_razon_social?.trim() || customer.company_name || [customer.name, customer.lastname].filter(Boolean).join(' '),
+                razon_social: customer.fiscal_razon_social?.trim() || null,
+                rfc: customer.fiscal_rfc?.trim().toUpperCase() || null,
+                postal_code: (0, advance_cfdi_util_1.fiveDigitPostalCode)(customer.fiscal_postal_code) || null,
+                regimen: customer.fiscal_regimen ?? null,
+            },
+            documents: open.map(({ movements: _movements, ...document }) => ({
+                ...document,
+                branch: parties.get(document.customer_id).code,
+                to_weigh: toWeigh.has(document.sales_order_id),
+            })),
+        };
+    }
+    async toWeigh(tenantId, ids) {
+        if (!ids.length)
+            return new Set();
+        const rows = await this.dataSource.query(`SELECT DISTINCT so.id FROM inv_s_sales_orders so
+         INNER JOIN inv_s_sales_order_details d ON d.sales_order_id = so.id
+        WHERE so.tenant_id = ? AND so.id IN (?) AND d.quantity <= 0`, [tenantId, ids]);
+        return new Set(rows.map((row) => row.id));
+    }
+};
+exports.PaymentApplicationService = PaymentApplicationService;
+exports.PaymentApplicationService = PaymentApplicationService = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [typeorm_1.DataSource,
+        receivables_service_1.ReceivablesService])
+], PaymentApplicationService);
+//# sourceMappingURL=payment-application.service.js.map

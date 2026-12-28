@@ -38,6 +38,7 @@ const receivable_payment_entity_1 = require("../../entities/accounting/receivabl
 const customer_entity_1 = require("../../entities/customers/customer.entity");
 const sales_orders_module_1 = require("../sales-orders/sales-orders.module");
 const receivables_controller_1 = require("./receivables.controller");
+const payment_application_service_1 = require("./services/payment-application.service");
 const receivable_payment_service_1 = require("./services/receivable-payment.service");
 const receivables_export_service_1 = require("./services/receivables-export.service");
 const receivables_service_1 = require("./services/receivables.service");
@@ -84,6 +85,7 @@ exports.AccountingModule = AccountingModule = __decorate([
             receivables_service_1.ReceivablesService,
             receivables_export_service_1.ReceivablesExportService,
             receivable_payment_service_1.ReceivablePaymentService,
+            payment_application_service_1.PaymentApplicationService,
         ],
         exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService],
     })

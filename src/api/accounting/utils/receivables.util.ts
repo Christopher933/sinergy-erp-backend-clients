@@ -34,9 +34,12 @@ export interface ReceivableDocument {
   customer_id: number;
   folio: string;
   invoice: string | null;
+  /** Varias ventas pueden compartir factura. */
+  invoice_id: string | null;
   /** PUE o PPD; `null` sin factura. */
   payment_method: 'PUE' | 'PPD' | null;
   is_credit: boolean;
+  status: string;
   currency: ReceivableCurrency;
   date: string;
   due_date: string;

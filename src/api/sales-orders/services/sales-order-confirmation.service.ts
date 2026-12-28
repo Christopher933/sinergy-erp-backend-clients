@@ -19,6 +19,7 @@ import {
   OrderConfirmationDocument,
 } from '../utils/order-confirmation.util';
 import { renderWhatsappCard } from '../utils/invoice-whatsapp-image.util';
+import { REMISSION_PDF_LABELS } from './remission.service';
 import { SalesOrderCreationSettingsService } from './sales-order-creation-settings.service';
 import { SalesOrderInvoiceEmailService } from './sales-order-invoice-email.service';
 import { SalesOrderPdfService } from './sales-order-pdf.service';
@@ -183,6 +184,7 @@ export class SalesOrderConfirmationService {
       ...(invoice ? (['invoice'] as const) : []),
       ...(rules.remissions && customer.uses_remissions ? (['remission'] as const) : []),
       'order',
+      ...(rules.remissions && !customer.uses_remissions ? (['remission'] as const) : []),
     ];
     return { order, customer, invoice, documents };
   }
@@ -208,7 +210,7 @@ export class SalesOrderConfirmationService {
     const buffer = await this.orderPdf.generatePdf(
       order,
       DocumentLanguage.ES,
-      document === 'remission' ? { title: 'REMISIÓN', subtitle: 'Nota de remisión' } : undefined,
+      document === 'remission' ? REMISSION_PDF_LABELS : undefined,
     );
     return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Orden'}-${order.folio}.pdf` };
   }

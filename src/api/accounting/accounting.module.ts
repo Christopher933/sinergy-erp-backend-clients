@@ -29,6 +29,7 @@ import { ReceivablePayment } from '../../entities/accounting/receivable-payment.
 import { Customer } from '../../entities/customers/customer.entity';
 import { SalesOrdersModule } from '../sales-orders/sales-orders.module';
 import { ReceivablesController } from './receivables.controller';
+import { PaymentApplicationService } from './services/payment-application.service';
 import { ReceivablePaymentService } from './services/receivable-payment.service';
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
@@ -72,6 +73,7 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
     ReceivablesService,
     ReceivablesExportService,
     ReceivablePaymentService,
+    PaymentApplicationService,
   ],
   exports: [AccountingService, AverageCostReportService],
 })

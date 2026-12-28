@@ -8,6 +8,7 @@ export interface DocumentFilter {
     orderIds?: string[];
     cutDate: string;
     settled?: boolean;
+    uninvoicedSince?: string;
 }
 export interface CollectionAgent {
     id: string;
@@ -62,11 +63,13 @@ export declare class ReceivablesService {
     payments(tenantId: string, query: QueryReceivablePaymentsDto): Promise<{
         has_more: boolean;
         payments: {
+            complement_id: string | null;
             amount: number;
             documents: number;
             customer_id: number;
         }[];
     }>;
+    private complementsByPayment;
     agents(tenantId: string): Promise<CollectionAgent[]>;
     assignAgent(tenantId: string, dto: AssignCollectionAgentDto): Promise<{
         updated: number;
@@ -77,7 +80,7 @@ export declare class ReceivablesService {
     filterDocuments(documents: ReceivableDocument[], parties: Map<number, ReceivableParty>, query: QueryReceivablesDto, cutDate: string): ReceivableDocument[];
     private searchCustomers;
     private party;
-    private relatedCustomers;
+    relatedCustomers(tenantId: string, id: number, scope: 'company' | 'branch'): Promise<number[]>;
     private invoicesByOrder;
 }
 export type AgingReport = Awaited<ReturnType<ReceivablesService['aging']>>;

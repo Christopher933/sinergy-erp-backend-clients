@@ -26,6 +26,7 @@ const whatsapp_session_service_1 = require("../../whatsapp/services/whatsapp-ses
 const document_language_enum_1 = require("../../../common/enums/document-language.enum");
 const order_confirmation_util_1 = require("../utils/order-confirmation.util");
 const invoice_whatsapp_image_util_1 = require("../utils/invoice-whatsapp-image.util");
+const remission_service_1 = require("./remission.service");
 const sales_order_creation_settings_service_1 = require("./sales-order-creation-settings.service");
 const sales_order_invoice_email_service_1 = require("./sales-order-invoice-email.service");
 const sales_order_pdf_service_1 = require("./sales-order-pdf.service");
@@ -176,6 +177,7 @@ let SalesOrderConfirmationService = SalesOrderConfirmationService_1 = class Sale
             ...(invoice ? ['invoice'] : []),
             ...(rules.remissions && customer.uses_remissions ? ['remission'] : []),
             'order',
+            ...(rules.remissions && !customer.uses_remissions ? ['remission'] : []),
         ];
         return { order, customer, invoice, documents };
     }
@@ -188,7 +190,7 @@ let SalesOrderConfirmationService = SalesOrderConfirmationService_1 = class Sale
             await this.invoices.getPdfDownload(invoice.id, tenantId);
             return this.invoicePdf.getPdfBuffer(await this.invoices.findOne(invoice.id, tenantId));
         }
-        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, document === 'remission' ? { title: 'REMISIÓN', subtitle: 'Nota de remisión' } : undefined);
+        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, document === 'remission' ? remission_service_1.REMISSION_PDF_LABELS : undefined);
         return { buffer, fileName: `${document === 'remission' ? 'Remision' : 'Orden'}-${order.folio}.pdf` };
     }
     card(order, customer, document, invoice) {

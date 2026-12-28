@@ -8,6 +8,10 @@ export declare class QueryReceivablesDto {
     agent?: string;
     search?: string;
 }
+export declare class QueryPaymentApplicationDto {
+    fiscal_configuration_id?: string;
+    search?: string;
+}
 export declare class ExportReceivablesDto extends QueryReceivablesDto {
     detail?: 'company' | 'branch' | 'document';
 }
@@ -27,6 +31,7 @@ export declare class QueryReceivablePaymentsDto {
 }
 export declare class CreateReceivablePaymentDto {
     order_ids: string[];
+    amounts?: number[];
     amount: number;
     payment_method: PosSalePaymentMethod.TRANSFER | PosSalePaymentMethod.CASH | PosSalePaymentMethod.CHECK | PosSalePaymentMethod.CARD;
     payment_date: string;

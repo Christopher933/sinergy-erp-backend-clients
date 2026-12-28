@@ -159,6 +159,12 @@ let FiscalConfigurationService = class FiscalConfigurationService {
         if (dto.brand_color_end !== undefined) {
             patch.brand_color_end = dto.brand_color_end;
         }
+        if (dto.payment_receipt_color !== undefined) {
+            patch.payment_receipt_color = dto.payment_receipt_color;
+        }
+        if (dto.payment_receipt_contact !== undefined) {
+            patch.payment_receipt_contact = dto.payment_receipt_contact?.trim() || null;
+        }
         if (dto.pos_sales_bar_color !== undefined) {
             patch.pos_sales_bar_color = dto.pos_sales_bar_color;
         }

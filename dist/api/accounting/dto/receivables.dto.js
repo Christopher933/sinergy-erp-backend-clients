@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SaveBankAccountDto = exports.AssignCollectionAgentDto = exports.CreateReceivablePaymentDto = exports.QueryReceivablePaymentsDto = exports.QueryStatementDto = exports.ExportReceivablesDto = exports.QueryReceivablesDto = void 0;
+exports.SaveBankAccountDto = exports.AssignCollectionAgentDto = exports.CreateReceivablePaymentDto = exports.QueryReceivablePaymentsDto = exports.QueryStatementDto = exports.ExportReceivablesDto = exports.QueryPaymentApplicationDto = exports.QueryReceivablesDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
@@ -68,6 +68,22 @@ __decorate([
     (0, class_validator_1.MaxLength)(80),
     __metadata("design:type", String)
 ], QueryReceivablesDto.prototype, "search", void 0);
+class QueryPaymentApplicationDto {
+    fiscal_configuration_id;
+    search;
+}
+exports.QueryPaymentApplicationDto = QueryPaymentApplicationDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], QueryPaymentApplicationDto.prototype, "fiscal_configuration_id", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(80),
+    __metadata("design:type", String)
+], QueryPaymentApplicationDto.prototype, "search", void 0);
 class ExportReceivablesDto extends QueryReceivablesDto {
     detail;
 }
@@ -146,6 +162,7 @@ __decorate([
 ], QueryReceivablePaymentsDto.prototype, "search", void 0);
 class CreateReceivablePaymentDto {
     order_ids;
+    amounts;
     amount;
     payment_method;
     payment_date;
@@ -162,6 +179,14 @@ __decorate([
     (0, class_validator_1.IsUUID)('all', { each: true }),
     __metadata("design:type", Array)
 ], CreateReceivablePaymentDto.prototype, "order_ids", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(200),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }, { each: true }),
+    (0, class_validator_1.Min)(0.01, { each: true }),
+    __metadata("design:type", Array)
+], CreateReceivablePaymentDto.prototype, "amounts", void 0);
 __decorate([
     (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
     (0, class_validator_1.Min)(0.01),
