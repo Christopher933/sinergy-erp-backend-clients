@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.477 · 28 dic
+
+- Configuración · Ya se puede eliminar un producto o un proveedor desde su lista: el aviso no mostraba el botón para confirmar.
+- Órdenes de venta · Los avisos para descartar, eliminar o cancelar tienen un diseño más claro, con el botón de borrar en rojo.
+
 #### Versión 0.0.476 · 28 dic
 
 - Configuración · La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.

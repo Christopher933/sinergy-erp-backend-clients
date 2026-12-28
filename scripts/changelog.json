@@ -8696,6 +8696,26 @@
       "version": "0.0.476",
       "shippedAt": "2026-12-28T12:50:36-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-125555",
+      "at": "2026-12-28T12:55:55-08:00",
+      "scope": "frontend",
+      "message": "Ya se puede eliminar un producto o un proveedor desde su lista: el aviso no mostraba el botón para confirmar.",
+      "status": "shipped",
+      "version": "0.0.477",
+      "shippedAt": "2026-12-28T12:57:32-08:00",
+      "module": "settings"
+    },
+    {
+      "id": "20261228-125615",
+      "at": "2026-12-28T12:56:15-08:00",
+      "scope": "frontend",
+      "message": "Los avisos para descartar, eliminar o cancelar tienen un diseño más claro, con el botón de borrar en rojo.",
+      "status": "shipped",
+      "version": "0.0.477",
+      "shippedAt": "2026-12-28T12:57:32-08:00",
+      "module": "sales-orders"
     }
   ]
 }
