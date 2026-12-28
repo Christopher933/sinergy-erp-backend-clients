@@ -20,10 +20,13 @@ export declare class Shipping {
     created_by: string;
     editor: User | null;
     edited_by: string | null;
-    driver: User;
-    driver_id: string;
-    truck: Truck;
-    truck_id: string;
+    driver: User | null;
+    driver_id: string | null;
+    truck: Truck | null;
+    truck_id: string | null;
+    is_external_carrier: boolean;
+    external_carrier_name: string | null;
+    external_carrier_rfc: string | null;
     origin_billing_branch: BillingBranch | null;
     origin_billing_branch_id: string | null;
     origin_warehouse: Warehouse | null;

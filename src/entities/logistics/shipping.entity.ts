@@ -72,19 +72,31 @@ export class Shipping {
   @Column({ type: 'varchar', length: 36, nullable: true })
   edited_by: string | null;
 
-  @ManyToOne(() => User, { onDelete: 'RESTRICT', nullable: false })
+  /** Null cuando el envío lo hace un transportista externo. */
+  @ManyToOne(() => User, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'driver_id' })
-  driver: User;
+  driver: User | null;
 
-  @Column({ type: 'varchar', length: 36 })
-  driver_id: string;
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  driver_id: string | null;
 
-  @ManyToOne(() => Truck, { onDelete: 'RESTRICT', nullable: false })
+  /** Null cuando el envío lo hace un transportista externo. */
+  @ManyToOne(() => Truck, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'truck_id' })
-  truck: Truck;
+  truck: Truck | null;
 
-  @Column({ type: 'varchar', length: 36 })
-  truck_id: string;
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  truck_id: string | null;
+
+  /** Transportista contratado: sin unidad ni chofer propios; la carta porte la emite él. */
+  @Column({ type: 'boolean', default: false })
+  is_external_carrier: boolean;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  external_carrier_name: string | null;
+
+  @Column({ type: 'varchar', length: 13, nullable: true })
+  external_carrier_rfc: string | null;
 
   @ManyToOne(() => BillingBranch, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'origin_billing_branch_id' })

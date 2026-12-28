@@ -41,6 +41,9 @@ let CartaPorteService = class CartaPorteService {
         if (shipping.status === 'Cancelado') {
             throw new common_1.BadRequestException('Un viaje cancelado no genera carta porte');
         }
+        if (shipping.is_external_carrier) {
+            throw new common_1.BadRequestException('Este viaje lo hace un transportista externo: la carta porte la emite el transportista.');
+        }
         if (shipping.carta_porte_uuid && shipping.carta_porte_environment !== 'demo') {
             throw new common_1.BadRequestException('Este viaje ya tiene carta porte timbrada');
         }

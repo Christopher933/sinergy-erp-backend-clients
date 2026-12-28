@@ -11,7 +11,7 @@ import { RealtimeGateway } from '../../realtime/realtime.gateway';
 export const DRIVER_NOTICE_EVENT = 'driver:notice';
 
 export interface NewDriverNotice {
-  driverId: string;
+  driverId: string | null;
   kind: DriverNoticeKind;
   message: string;
   shippingId?: string | null;
@@ -32,11 +32,13 @@ export class DriverNoticesService {
 
   /** Nunca detiene el cambio de Logística: si falla, solo queda en el log. */
   async notify(tenantId: string, notice: NewDriverNotice): Promise<void> {
+    // Envíos con transportista externo no tienen chofer a quien avisar.
+    if (!notice.driverId) return;
     try {
       await this.repo.save(
         this.repo.create({
           tenant_id: tenantId,
-          driver_id: notice.driverId,
+          driver_id: notice.driverId as string,
           kind: notice.kind,
           message: notice.message.slice(0, 500),
           shipping_id: notice.shippingId ?? null,

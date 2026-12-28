@@ -330,7 +330,10 @@ export class GpsTrackingService {
       const active = await this.shippingRepo.find({
         where: { tenant_id: tenantId, status: In(ACTIVE_SHIPPING_STATUSES) },
       });
-      const busyByTruck = new Map(active.map((row) => [row.truck_id, row]));
+      // Los envíos con transportista externo no tienen unidad.
+      const busyByTruck = new Map(
+        active.filter((row) => !!row.truck_id).map((row) => [row.truck_id as string, row]),
+      );
 
       let units = rawUnits.map((unit) => this.withTruck(unit, trucks, busyByTruck));
       if (truckId) units = units.filter((unit) => unit.truck_id === truckId);

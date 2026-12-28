@@ -285,6 +285,7 @@ export class TrucksService {
 
     const busy = new Map<string, Shipping>();
     for (const row of active) {
+      if (!row.truck_id) continue;
       const current = busy.get(row.truck_id);
       const rowDay = shippingDay(row.shipping_date);
       const currentDay = current ? shippingDay(current.shipping_date) : null;
