@@ -1,5 +1,9 @@
 # UI — Listado de órdenes de venta (razón social + sucursal)
 
+## 2026-12-28 — Filtro por cliente o razón social
+- `GET /tenant/sales-orders/customer-options?search=` devuelve `groups` (razones sociales con más de un cliente) y `customers`. Mínimo 2 letras; todas las palabras deben coincidir y el teléfono se busca sin espacios ni guiones.
+- Filtro `customer_razon` en listado, tarjetas, tendencia y Excel; `customer_id` sigue igual.
+
 ## 2026-12-28 — Folios de entrega
 - Filtro `document_kind` (RE, CN, CR, N), búsqueda por folio y `document_folios` por orden, solo con la regla encendida.
 

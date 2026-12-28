@@ -59,6 +59,7 @@ import { SalesOrderChangeNoticeService } from '../services/sales-order-change-no
 import { SalesOrderRedeliveryService } from '../services/sales-order-redelivery.service';
 import { SalesOrderStockWaitService } from '../services/sales-order-stock-wait.service';
 import { UpdateSalesOrderStockPolicyDto } from '../dto/update-sales-order-stock-policy.dto';
+import { CustomerOptionsService } from '../services/customer-options.service';
 import { UpdateManualCajaSettingsDto } from '../dto/update-manual-caja-settings.dto';
 
 @ApiTags('Sales Orders')
@@ -83,6 +84,7 @@ export class SalesOrderController {
     private readonly confirmations: SalesOrderConfirmationService,
     private readonly productMovements: ProductMovementHistoryService,
     private readonly dataSource: DataSource,
+    private readonly customerOptions: CustomerOptionsService,
   ) {}
 
   @Get('sales-trend')
@@ -105,6 +107,12 @@ export class SalesOrderController {
       throw new ForbiddenException('No tienes permiso para ver el resumen de operación');
     }
     return this.salesOrderService.getOperationStats(req.user.tenant_id, filters);
+  }
+
+  @Get('customer-options')
+  @ApiOperation({ summary: 'Clientes y razones sociales para el filtro del listado' })
+  getCustomerOptions(@Query('search') search: string, @Req() req: any) {
+    return this.customerOptions.search(req.user.tenant_id, String(search ?? ''));
   }
 
   @Get('notice-groups')

@@ -1361,6 +1361,7 @@ export class SalesOrderService {
       fiscal_configuration_id,
       billing_branch_id,
       customer_id,
+      customer_razon,
       created_from,
       created_to,
       invoiced,
@@ -1494,6 +1495,12 @@ export class SalesOrderService {
       qb.andWhere(condition.sql, condition.params);
     }
     if (customer_id) qb.andWhere('so.customer_id = :customer_id', { customer_id });
+    if (customer_razon?.trim()) {
+      qb.andWhere(
+        'so.customer_id IN (SELECT zc.id FROM customers zc WHERE zc.tenant_id = so.tenant_id AND TRIM(zc.fiscal_razon_social) = :customer_razon)',
+        { customer_razon: customer_razon.trim() },
+      );
+    }
     if (created_from) qb.andWhere('so.created_at >= :created_from', { created_from: new Date(created_from) });
     if (created_to) qb.andWhere('so.created_at <= :created_to', { created_to: new Date(created_to) });
   }

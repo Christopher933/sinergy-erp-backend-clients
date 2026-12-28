@@ -113,6 +113,11 @@ export class QuerySalesOrderDto {
   @IsNumber()
   customer_id?: number;
 
+  /** Razón social del cliente: incluye las órdenes de todos los clientes que la comparten. */
+  @IsOptional()
+  @IsString()
+  customer_razon?: string;
+
   @IsOptional()
   @Transform(({ obj, key }) => parseYesNo(obj[key]))
   @IsBoolean()

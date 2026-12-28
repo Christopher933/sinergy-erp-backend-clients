@@ -59,6 +59,7 @@ import { LogisticsRoutesModule } from '../logistics-routes/logistics-routes.modu
 import { BackgroundProcessesModule } from '../background-processes/background-processes.module';
 import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.service';
 
+import { CustomerOptionsService } from './services/customer-options.service';
 import { OrderDocumentService } from './services/order-document.service';
 
 @Module({
@@ -103,6 +104,7 @@ import { OrderDocumentService } from './services/order-document.service';
   ],
   controllers: [SalesOrderController, RemissionController],
   providers: [
+    CustomerOptionsService,
     SalesOrderService,
     SalesOrderFolioService,
     SalesOrderFulfillmentService,
