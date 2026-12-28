@@ -43,6 +43,7 @@ const credit_note_util_1 = require("../utils/credit-note.util");
 const global_invoice_util_1 = require("../../accounting/utils/global-invoice.util");
 const public_invoice_policy_util_1 = require("../../accounting/utils/public-invoice-policy.util");
 const tenant_submodule_util_1 = require("../../rbac/utils/tenant-submodule.util");
+const order_document_service_1 = require("./order-document.service");
 let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrderInvoicingService {
     salesOrderRepo;
     paymentRepo;
@@ -52,11 +53,12 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
     posShiftsService;
     advancePayments;
     debtLedger;
+    orderDocuments;
     creditLedger;
     paymentComplements;
     periodRepo;
     logger = new common_1.Logger(SalesOrderInvoicingService_1.name);
-    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, creditLedger, paymentComplements, periodRepo) {
+    constructor(salesOrderRepo, paymentRepo, customerRepo, electronicInvoiceService, advanceCfdi, posShiftsService, advancePayments, debtLedger, orderDocuments, creditLedger, paymentComplements, periodRepo) {
         this.salesOrderRepo = salesOrderRepo;
         this.paymentRepo = paymentRepo;
         this.customerRepo = customerRepo;
@@ -65,6 +67,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         this.posShiftsService = posShiftsService;
         this.advancePayments = advancePayments;
         this.debtLedger = debtLedger;
+        this.orderDocuments = orderDocuments;
         this.creditLedger = creditLedger;
         this.paymentComplements = paymentComplements;
         this.periodRepo = periodRepo;
@@ -297,7 +300,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         invoice.stamped_at = next;
         await this.electronicInvoiceService.saveStampDate(invoice.id, invoice.tenant_id, next);
     }
-    async stampInvoice(salesOrderId, tenantId, userId, dto) {
+    async stampInvoice(salesOrderId, tenantId, userId, dto, billing = {}) {
         const order = await this.getSalesOrderWithRelations(salesOrderId, tenantId);
         if (order.general_status === 'Cancelada') {
             throw new common_1.BadRequestException('No se puede facturar una orden cancelada');
@@ -334,18 +337,18 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         catch {
             parsedXml = null;
         }
-        const invoice = await this.electronicInvoiceService.stamp(tenantId, userId, {
+        const stamp = (data) => this.electronicInvoiceService.stamp(tenantId, userId, {
             fiscal_configuration_id: order.fiscal_configuration_id,
             source_module: 'sales_orders',
             source_id: salesOrderId,
-            xml,
+            xml: data.xml,
             rfc_receptor: parsedXml?.receptor?.rfc || customer?.fiscal_rfc || xmlReceptorRfc,
             receptor_nombre: parsedXml?.receptor?.nombre || customer?.fiscal_razon_social || customer?.name || undefined,
             subtotal: Number(parsedXml?.subTotal) || Number(order.subtotal),
             total: Number(parsedXml?.total) || Number(order.total),
             currency: parsedXml?.moneda || order.currency || 'MXN',
-            series: dto.series,
-            folio: dto.folio ?? order.folio,
+            series: data.series,
+            folio: data.folio,
             tipo_comprobante: dto.tipo_comprobante ?? 'I',
             certificate_serial: dto.certificate_serial,
             environment: dto.environment,
@@ -354,6 +357,7 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
                 customer_id: order.customer_id,
             },
         });
+        const invoice = await this.orderDocuments.stampNumbered(tenantId, userId, { orders: [order], customer, xml, series: dto.series, folio: dto.folio ?? order.folio, ...billing }, stamp);
         await this.periodRepo.update({ tenant_id: tenantId, sales_order_id: salesOrderId }, {
             electronic_invoice_id: invoice.id,
             status: service_subscription_period_status_enum_1.ServiceSubscriptionPeriodStatus.Invoiced,
@@ -1057,7 +1061,7 @@ exports.SalesOrderInvoicingService = SalesOrderInvoicingService = SalesOrderInvo
     __param(1, (0, typeorm_1.InjectRepository)(sales_order_payment_entity_1.SalesOrderPayment)),
     __param(2, (0, typeorm_1.InjectRepository)(customer_entity_1.Customer)),
     __param(5, (0, common_1.Inject)((0, common_1.forwardRef)(() => pos_shifts_service_1.PosShiftsService))),
-    __param(10, (0, typeorm_1.InjectRepository)(service_subscription_period_entity_1.ServiceSubscriptionPeriod)),
+    __param(11, (0, typeorm_1.InjectRepository)(service_subscription_period_entity_1.ServiceSubscriptionPeriod)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
@@ -1066,6 +1070,7 @@ exports.SalesOrderInvoicingService = SalesOrderInvoicingService = SalesOrderInvo
         pos_shifts_service_1.PosShiftsService,
         advance_shift_payment_service_1.AdvanceShiftPaymentService,
         customer_debt_ledger_service_1.CustomerDebtLedgerService,
+        order_document_service_1.OrderDocumentService,
         customer_credit_ledger_service_1.CustomerCreditLedgerService,
         payment_complement_service_1.PaymentComplementService,
         typeorm_2.Repository])

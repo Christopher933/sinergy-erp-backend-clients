@@ -30,6 +30,8 @@ export declare class SalesOrder {
     payment_status: string;
     is_credit: boolean;
     invoice_requested: boolean;
+    delivery_document: 'invoice' | 'remission' | null;
+    delivery_payment: 'cash' | 'transfer' | 'credit' | null;
     general_status: string;
     notes: string | null;
     walk_in_name: string | null;

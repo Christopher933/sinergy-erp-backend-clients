@@ -8832,9 +8832,9 @@
       "at": "2026-12-28T14:25:35-08:00",
       "scope": "both",
       "message": "Facturación de envíos: genera la factura o remisión de cada orden armada antes de iniciar el viaje e imprime la hoja del chofer con sus documentos. Se activa por empresa.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "logistics",
       "requires": [
         "delivery_billing"
@@ -8845,9 +8845,9 @@
       "at": "2026-12-28T14:25:36-08:00",
       "scope": "both",
       "message": "Recepción de choferes en Caja: revisa documento por documento, muestra el efectivo que debe entregar y no libera la unidad hasta cerrar. Incluye recibo y reporte de choferes.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "logistics",
       "requires": [
         "driver_returns"
@@ -8858,9 +8858,9 @@
       "at": "2026-12-28T14:25:36-08:00",
       "scope": "both",
       "message": "Folios independientes para remisión (RE), contado (CN), crédito (CR) y notificación (N), con filtro y búsqueda.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "sales-orders",
       "requires": [
         "delivery_billing"
@@ -8871,9 +8871,9 @@
       "at": "2026-12-28T14:25:36-08:00",
       "scope": "both",
       "message": "Al crear o modificar una orden con envío se indica si sale con factura o remisión y cómo se cobra.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "sales-orders",
       "requires": [
         "delivery_billing"
@@ -8884,9 +8884,9 @@
       "at": "2026-12-28T14:25:36-08:00",
       "scope": "both",
       "message": "Nuevos interruptores en Proceso de Mesa de Control: Facturación antes de salir y Caja recibe al chofer.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "settings",
       "requires": [
         "warehouse_control"
@@ -8897,9 +8897,9 @@
       "at": "2026-12-28T14:25:36-08:00",
       "scope": "backend",
       "message": "Corregido el timbrado de facturas a público en general.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.483",
+      "shippedAt": "2026-12-28T14:28:34-08:00",
       "module": "accounting"
     }
   ]

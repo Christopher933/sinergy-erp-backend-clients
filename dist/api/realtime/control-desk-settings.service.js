@@ -21,6 +21,8 @@ exports.CONTROL_DESK_SETTING_KEYS = [
     'realtime',
     'backorder_on_shortage',
     'redelivery_on_return',
+    'billing_before_departure',
+    'cash_return',
 ];
 exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     planner_shipments: false,
@@ -29,6 +31,8 @@ exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     realtime: false,
     backorder_on_shortage: false,
     redelivery_on_return: false,
+    billing_before_departure: false,
+    cash_return: false,
 };
 function normalizeControlDeskSettings(raw) {
     let source = {};
@@ -48,6 +52,8 @@ function normalizeControlDeskSettings(raw) {
         if (key in source)
             out[key] = source[key] === true || source[key] === 1 || source[key] === '1';
     }
+    if (!out.billing_before_departure)
+        out.cash_return = false;
     return out;
 }
 let ControlDeskSettingsService = ControlDeskSettingsService_1 = class ControlDeskSettingsService {

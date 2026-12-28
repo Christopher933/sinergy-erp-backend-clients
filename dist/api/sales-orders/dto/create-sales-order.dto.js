@@ -154,6 +154,8 @@ class CreateSalesOrderDto {
     walk_in_rfc;
     requires_selection_assembly;
     for_shipping;
+    delivery_document;
+    delivery_payment;
     sale_scope;
     global_discount_id;
     created_with_ai;
@@ -304,6 +306,16 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], CreateSalesOrderDto.prototype, "for_shipping", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['invoice', 'remission', null]),
+    __metadata("design:type", Object)
+], CreateSalesOrderDto.prototype, "delivery_document", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['cash', 'transfer', 'credit', null]),
+    __metadata("design:type", Object)
+], CreateSalesOrderDto.prototype, "delivery_payment", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         required: false,

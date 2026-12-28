@@ -19,17 +19,21 @@ const typeorm_2 = require("typeorm");
 const sales_order_creation_settings_entity_1 = require("../../../entities/sales-orders/sales-order-creation-settings.entity");
 const logistics_routes_service_1 = require("../../logistics-routes/logistics-routes.service");
 const sales_order_creation_settings_util_1 = require("../utils/sales-order-creation-settings.util");
+const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
 const sales_order_rules_util_1 = require("../utils/sales-order-rules.util");
 const MISSING_TABLE_MESSAGE = 'Falta aplicar la actualización de base de datos de la configuración de órdenes de venta.';
 let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService {
     repo;
     logisticsRoutes;
-    constructor(repo, logisticsRoutes) {
+    processRules;
+    constructor(repo, logisticsRoutes, processRules) {
         this.repo = repo;
         this.logisticsRoutes = logisticsRoutes;
+        this.processRules = processRules;
     }
     async get(tenantId) {
         const { fields, rules } = await this.readSettings(tenantId);
+        const { billing_before_departure } = await this.processRules.get(tenantId);
         const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
         const routes = routesEnabled
             ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
@@ -40,7 +44,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             : [];
         const manualCaja = await this.getManualCaja(tenantId);
         const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
-        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules };
+        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules, delivery_billing: billing_before_departure };
     }
     async isOutOfStockAllowed(tenantId) {
         try {
@@ -184,6 +188,7 @@ exports.SalesOrderCreationSettingsService = SalesOrderCreationSettingsService = 
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(sales_order_creation_settings_entity_1.SalesOrderCreationSettings)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
-        logistics_routes_service_1.LogisticsRoutesService])
+        logistics_routes_service_1.LogisticsRoutesService,
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], SalesOrderCreationSettingsService);
 //# sourceMappingURL=sales-order-creation-settings.service.js.map

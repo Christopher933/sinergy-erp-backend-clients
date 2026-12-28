@@ -5,6 +5,8 @@ export declare class UpdateControlDeskSettingsDto {
     realtime?: boolean;
     backorder_on_shortage?: boolean;
     redelivery_on_return?: boolean;
+    billing_before_departure?: boolean;
+    cash_return?: boolean;
 }
 export declare class UpdateWarehouseStorageKindDto {
     storage_kind?: 'cold' | 'dry' | null;

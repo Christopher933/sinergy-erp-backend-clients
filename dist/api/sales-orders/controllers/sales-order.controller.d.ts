@@ -97,6 +97,7 @@ export declare class SalesOrderController {
         manual_caja: import("../services/sales-order-creation-settings.service").FiscalOrderDefaults[];
         allow_out_of_stock: boolean;
         rules: import("../utils/sales-order-rules.util").SalesOrderRules;
+        delivery_billing: boolean;
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
@@ -488,6 +489,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;
@@ -1107,6 +1110,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;
@@ -1717,6 +1722,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;
@@ -2329,6 +2336,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;
@@ -2939,6 +2948,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;
@@ -3452,6 +3463,7 @@ export declare class SalesOrderController {
     }[]>;
     findAll(filters: QuerySalesOrderDto, req: any): Promise<{
         data: ({
+            document_folios?: string[] | undefined;
             downloads: import("../utils/sales-order-downloads.util").OrderDownloads | {
                 invoice: import("../utils/sales-order-downloads.util").OrderDownloads["invoice"];
                 ticket: {
@@ -3514,6 +3526,8 @@ export declare class SalesOrderController {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;
@@ -3565,6 +3579,7 @@ export declare class SalesOrderController {
             created_with_ai: boolean;
             line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
         } | {
+            document_folios?: string[] | undefined;
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
             customer_display_name: string | null;
             customer_summary: {
@@ -3615,6 +3630,8 @@ export declare class SalesOrderController {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;
@@ -4165,6 +4182,8 @@ export declare class SalesOrderController {
                 payment_status: string;
                 is_credit: boolean;
                 invoice_requested: boolean;
+                delivery_document: "invoice" | "remission" | null;
+                delivery_payment: "cash" | "transfer" | "credit" | null;
                 general_status: string;
                 notes: string | null;
                 walk_in_name: string | null;

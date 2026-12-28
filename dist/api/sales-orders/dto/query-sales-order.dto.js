@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuerySalesOrderDto = void 0;
 const sales_order_operation_stats_util_1 = require("../utils/sales-order-operation-stats.util");
+const order_document_entity_1 = require("../../../entities/sales-orders/order-document.entity");
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const GENERAL_STATUS_VALUES = [
@@ -66,6 +67,7 @@ class QuerySalesOrderDto {
     with_downloads;
     invoiced;
     remission;
+    document_kind;
     with_ai;
     focus;
     created_from;
@@ -158,6 +160,11 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QuerySalesOrderDto.prototype, "remission", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)([...order_document_entity_1.ORDER_DOCUMENT_KINDS]),
+    __metadata("design:type", String)
+], QuerySalesOrderDto.prototype, "document_kind", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_transformer_1.Transform)(({ obj, key }) => parseYesNo(obj[key])),

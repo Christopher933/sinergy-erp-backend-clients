@@ -8,6 +8,8 @@ export declare class ChangeNoticeGroupDto {
     name?: string;
 }
 export declare class ApplySalesOrderChangesDto {
+    delivery_document?: 'invoice' | 'remission' | null;
+    delivery_payment?: 'cash' | 'transfer' | 'credit' | null;
     expected_delivery_date?: string;
     expected_delivery_time?: string | null;
     notes?: string | null;

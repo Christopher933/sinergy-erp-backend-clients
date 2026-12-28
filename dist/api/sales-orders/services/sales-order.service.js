@@ -15,6 +15,8 @@ var SalesOrderService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderService = void 0;
 const common_1 = require("@nestjs/common");
+const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
+const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const uuid_1 = require("uuid");
@@ -122,11 +124,12 @@ let SalesOrderService = class SalesOrderService {
     exchangeRateService;
     customerCreditService;
     realtime;
+    processRules;
     logger = new common_1.Logger(SalesOrderService_1.name);
     static DOC_TYPE_DOCUMENTO_ORIGINAL = 1;
     static DOC_TYPE_NAME_ENTREGA = 'ENTREGA';
     static DOC_TYPE_NAMES_ENTREGA = ['ENTREGA', 'RECIBO'];
-    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService, realtime) {
+    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService, realtime, processRules) {
         this.soRepo = soRepo;
         this.detailRepo = detailRepo;
         this.allocationRepo = allocationRepo;
@@ -155,6 +158,7 @@ let SalesOrderService = class SalesOrderService {
         this.exchangeRateService = exchangeRateService;
         this.customerCreditService = customerCreditService;
         this.realtime = realtime;
+        this.processRules = processRules;
     }
     async resolveDocumentCurrency(tenantId, dto, isPosSale) {
         if (isPosSale || (0, sales_order_currency_util_1.normalizeSalesOrderCurrency)(dto.currency) !== 'USD') {
@@ -480,6 +484,8 @@ let SalesOrderService = class SalesOrderService {
                 exchange_rate: documentCurrency.exchangeRate,
                 requires_selection_assembly: requiresSelectionAssembly,
                 for_shipping: !!dto.for_shipping,
+                delivery_document: dto.delivery_document ?? null,
+                delivery_payment: dto.delivery_payment ?? null,
                 created_by: userId,
                 terminal_user_id: isPosSale ? userId : null,
                 seller_user_id: sellerUserId,
@@ -786,6 +792,10 @@ let SalesOrderService = class SalesOrderService {
             ? null
             : await this.loadOrderInvoiceShortcuts(tenantId, orderIds);
         const stats = await statsPromise;
+        const { billing_before_departure } = await this.processRules.get(tenantId);
+        const documentsByOrder = billing_before_departure
+            ? await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, orderIds)
+            : null;
         return {
             ...(stats ? { stats } : {}),
             data: rows.map((so) => {
@@ -806,6 +816,7 @@ let SalesOrderService = class SalesOrderService {
                     ...(downloadsByOrder
                         ? { downloads: downloadsByOrder.get(so.id) ?? (0, sales_order_downloads_util_1.emptyOrderDownloads)() }
                         : { invoice: invoiceByOrder?.get(so.id) ?? null }),
+                    ...(documentsByOrder ? { document_folios: (documentsByOrder.get(so.id) ?? []).map((item) => item.folio) } : {}),
                 };
             }),
             total,
@@ -868,7 +879,7 @@ let SalesOrderService = class SalesOrderService {
         return (0, sales_order_list_stats_util_1.buildSalesOrderListStats)(rows);
     }
     applyListFilters(qb, filters) {
-        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, created_from, created_to, invoiced, with_ai, remission, focus, } = filters;
+        const { search, general_status, payment_status, exclude_paid, has_advance, is_credit, sales_order_type, sale_scope, collection_channel, fiscal_configuration_id, billing_branch_id, customer_id, created_from, created_to, invoiced, with_ai, remission, document_kind, focus, } = filters;
         if (search) {
             const uuidTerm = search.trim();
             const uuidSql = /^[0-9a-f-]{6,36}$/i.test(uuidTerm)
@@ -891,7 +902,12 @@ let SalesOrderService = class SalesOrderService {
             WHERE eio.sales_order_id = so.id AND rei.uuid LIKE :uuidLike
           )`
                 : '';
-            qb.leftJoin('so.customer', 'customer').andWhere(`(so.folio LIKE :s${uuidSql}
+            const [, documentKind, documentNumber] = /^(RE|CN|CR|N)-?(\d{1,9})$/i.exec(uuidTerm) ?? [];
+            const documentSql = documentKind
+                ? ` OR EXISTS (SELECT 1 FROM order_documents od WHERE od.tenant_id = so.tenant_id AND od.sales_order_id = so.id
+            AND od.kind = :odKind AND od.number = :odNumber)`
+                : '';
+            qb.leftJoin('so.customer', 'customer').andWhere(`(so.folio LIKE :s${uuidSql}${documentSql}
           OR so.walk_in_name LIKE :s
           OR so.walk_in_rfc LIKE :s
           OR so.walk_in_phone LIKE :s
@@ -904,7 +920,7 @@ let SalesOrderService = class SalesOrderService {
           OR customer.phone LIKE :s
           OR customer.additional_name LIKE :s
           OR customer.additional_phone LIKE :s
-          OR CONCAT(customer.name, ' ', COALESCE(customer.lastname, '')) LIKE :s)`, { s: `%${search}%`, uuidLike: `%${uuidTerm}%` });
+          OR CONCAT(customer.name, ' ', COALESCE(customer.lastname, '')) LIKE :s)`, { s: `%${search}%`, uuidLike: `%${uuidTerm}%`, odKind: documentKind?.toUpperCase(), odNumber: Number(documentNumber) || 0 });
         }
         if (general_status?.length) {
             if (general_status.length === 1) {
@@ -963,6 +979,11 @@ let SalesOrderService = class SalesOrderService {
         }
         if (remission) {
             qb.andWhere('so.customer_id IN (SELECT rc.id FROM customers rc WHERE rc.tenant_id = so.tenant_id AND rc.uses_remissions = 1)');
+        }
+        if (document_kind) {
+            qb.andWhere(`EXISTS (SELECT 1 FROM order_documents od LEFT JOIN electronic_invoices odi ON odi.id = od.electronic_invoice_id
+          WHERE od.tenant_id = so.tenant_id AND od.sales_order_id = so.id AND od.kind = :document_kind AND od.cancelled_at IS NULL
+            AND (odi.id IS NULL OR (odi.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error') AND COALESCE(odi.sat_status, '') <> 'Cancelado')))`, { document_kind });
         }
         if (typeof with_ai === 'boolean')
             qb.andWhere('so.created_with_ai = :with_ai', { with_ai });
@@ -2023,6 +2044,10 @@ let SalesOrderService = class SalesOrderService {
             if (dto.notes !== undefined) {
                 so.notes = dto.notes;
             }
+            if (dto.delivery_document !== undefined)
+                so.delivery_document = dto.delivery_document;
+            if (dto.delivery_payment !== undefined)
+                so.delivery_payment = dto.delivery_payment;
             const saleScope = (0, sale_scope_util_1.resolveSaleScope)(dto.sale_scope ?? so.sale_scope, so.sales_order_type === 'POS', (0, sale_scope_util_1.hasFreightLines)(dto.line_items));
             so.sale_scope = saleScope;
             const lineKinds = await this.loadProductKinds(qr, dto.line_items.map((item) => item.product_id));
@@ -2228,6 +2253,15 @@ let SalesOrderService = class SalesOrderService {
             if (dto.notes !== undefined) {
                 patch.notes = dto.notes?.trim() || null;
                 summary.push(`Notas: ${patch.notes || 'sin notas'}`);
+            }
+            if (dto.delivery_document !== undefined) {
+                patch.delivery_document = dto.delivery_document;
+                summary.push(`Sale con: ${dto.delivery_document === 'remission' ? 'remisión' : 'factura'}`);
+            }
+            if (dto.delivery_payment !== undefined) {
+                patch.delivery_payment = dto.delivery_payment;
+                const labels = { cash: 'efectivo al chofer', transfer: 'transferencia', credit: 'crédito' };
+                summary.push(`Cobro: ${dto.delivery_payment ? labels[dto.delivery_payment] : 'sin indicar'}`);
             }
             if (Object.keys(patch).length) {
                 await qr.manager.update(sales_order_entity_1.SalesOrder, { id: so.id }, { ...patch, updated_by: userId });
@@ -3272,6 +3306,7 @@ exports.SalesOrderService = SalesOrderService = SalesOrderService_1 = __decorate
         customer_debt_ledger_service_1.CustomerDebtLedgerService,
         exchange_rate_service_1.ExchangeRateService,
         customer_credit_service_1.CustomerCreditService,
-        realtime_gateway_1.RealtimeGateway])
+        realtime_gateway_1.RealtimeGateway,
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], SalesOrderService);
 //# sourceMappingURL=sales-order.service.js.map

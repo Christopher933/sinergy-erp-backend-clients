@@ -6,18 +6,20 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **28 dic** · Cobranza y pagos · Corregido el timbrado de facturas a público en general.
-- **28 dic** · Configuración · Nuevos interruptores en Proceso de Mesa de Control: Facturación antes de salir y Caja recibe al chofer.
-- **28 dic** · Órdenes de venta · Al crear o modificar una orden con envío se indica si sale con factura o remisión y cómo se cobra.
-- **28 dic** · Órdenes de venta · Folios independientes para remisión (RE), contado (CN), crédito (CR) y notificación (N), con filtro y búsqueda.
-- **28 dic** · Logística · Recepción de choferes en Caja: revisa documento por documento, muestra el efectivo que debe entregar y no libera la unidad hasta cerrar. Incluye recibo y reporte de choferes.
-- **28 dic** · Logística · Facturación de envíos: genera la factura o remisión de cada orden armada antes de iniciar el viaje e imprime la hoja del chofer con sus documentos. Se activa por empresa.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.483 · 28 dic
+
+- Logística · Facturación de envíos: genera la factura o remisión de cada orden armada antes de iniciar el viaje e imprime la hoja del chofer con sus documentos. Se activa por empresa.
+- Logística · Recepción de choferes en Caja: revisa documento por documento, muestra el efectivo que debe entregar y no libera la unidad hasta cerrar. Incluye recibo y reporte de choferes.
+- Órdenes de venta · Folios independientes para remisión (RE), contado (CN), crédito (CR) y notificación (N), con filtro y búsqueda.
+- Órdenes de venta · Al crear o modificar una orden con envío se indica si sale con factura o remisión y cómo se cobra.
+- Configuración · Nuevos interruptores en Proceso de Mesa de Control: Facturación antes de salir y Caja recibe al chofer.
+- Cobranza y pagos · Corregido el timbrado de facturas a público en general.
 
 #### Versión 0.0.482 · 28 dic
 

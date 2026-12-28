@@ -1,4 +1,5 @@
 import type { SalesOrderFocus } from '../utils/sales-order-operation-stats.util';
+import type { OrderDocumentKind } from '../../../entities/sales-orders/order-document.entity';
 export declare class QuerySalesOrderDto {
     search?: string;
     general_status?: string[];
@@ -15,6 +16,7 @@ export declare class QuerySalesOrderDto {
     with_downloads?: boolean;
     invoiced?: boolean;
     remission?: boolean;
+    document_kind?: OrderDocumentKind;
     with_ai?: boolean;
     focus?: SalesOrderFocus;
     created_from?: string;

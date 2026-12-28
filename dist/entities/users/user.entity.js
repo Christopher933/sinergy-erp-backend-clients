@@ -41,6 +41,10 @@ let User = class User {
     driver_rfc;
     created_at;
     updated_at;
+    toJSON() {
+        const { password: _password, ...visible } = this;
+        return visible;
+    }
 };
 exports.User = User;
 __decorate([

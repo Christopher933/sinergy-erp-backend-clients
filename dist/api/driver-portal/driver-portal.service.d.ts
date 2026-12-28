@@ -5,6 +5,7 @@ import { S3Service } from '../../common/services/s3.service';
 import { ShippingDeliveryService } from '../shippings/services/shipping-delivery.service';
 import { DriverNoticesService } from '../shippings/services/driver-notices.service';
 import { ShippingsService } from '../shippings/shippings.service';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
 export interface EvidenceFiles {
     photo?: Express.Multer.File;
     signature?: Express.Multer.File;
@@ -17,7 +18,8 @@ export declare class DriverPortalService {
     private readonly delivery;
     private readonly shippings;
     private readonly notices;
-    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, dataSource: DataSource, s3: S3Service, delivery: ShippingDeliveryService, shippings: ShippingsService, notices: DriverNoticesService);
+    private readonly processRules;
+    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, dataSource: DataSource, s3: S3Service, delivery: ShippingDeliveryService, shippings: ShippingsService, notices: DriverNoticesService, processRules: ControlDeskSettingsService);
     listMyShipments(tenantId: string, userId: string, date?: string): Promise<{
         id: string;
         folio: string | null;

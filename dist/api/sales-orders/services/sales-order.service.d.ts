@@ -1,3 +1,4 @@
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
 import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { SalesOrderSaleScope } from '../../../entities/sales-orders/sales-order-sale-scope.enum';
@@ -74,11 +75,12 @@ export declare class SalesOrderService {
     private readonly exchangeRateService;
     private readonly customerCreditService;
     private readonly realtime;
+    private readonly processRules;
     private readonly logger;
     private static readonly DOC_TYPE_DOCUMENTO_ORIGINAL;
     private static readonly DOC_TYPE_NAME_ENTREGA;
     private static readonly DOC_TYPE_NAMES_ENTREGA;
-    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService, realtime: RealtimeGateway);
+    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService, realtime: RealtimeGateway, processRules: ControlDeskSettingsService);
     private resolveDocumentCurrency;
     private resolveWalkInTicketFields;
     private deleteDocumentsByType;
@@ -129,6 +131,7 @@ export declare class SalesOrderService {
         includeStats?: boolean;
     }): Promise<{
         data: ({
+            document_folios?: string[] | undefined;
             downloads: OrderDownloads | {
                 invoice: OrderDownloads["invoice"];
                 ticket: {
@@ -191,6 +194,8 @@ export declare class SalesOrderService {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;
@@ -242,6 +247,7 @@ export declare class SalesOrderService {
             created_with_ai: boolean;
             line_items: SalesOrderDetail[];
         } | {
+            document_folios?: string[] | undefined;
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
             customer_display_name: string | null;
             customer_summary: {
@@ -292,6 +298,8 @@ export declare class SalesOrderService {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;
@@ -724,6 +732,8 @@ export declare class SalesOrderService {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;
@@ -836,6 +846,8 @@ export declare class SalesOrderService {
             payment_status: string;
             is_credit: boolean;
             invoice_requested: boolean;
+            delivery_document: "invoice" | "remission" | null;
+            delivery_payment: "cash" | "transfer" | "credit" | null;
             general_status: string;
             notes: string | null;
             walk_in_name: string | null;

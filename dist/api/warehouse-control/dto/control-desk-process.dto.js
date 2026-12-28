@@ -18,6 +18,8 @@ class UpdateControlDeskSettingsDto {
     realtime;
     backorder_on_shortage;
     redelivery_on_return;
+    billing_before_departure;
+    cash_return;
 }
 exports.UpdateControlDeskSettingsDto = UpdateControlDeskSettingsDto;
 __decorate([
@@ -50,6 +52,16 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateControlDeskSettingsDto.prototype, "redelivery_on_return", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateControlDeskSettingsDto.prototype, "billing_before_departure", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateControlDeskSettingsDto.prototype, "cash_return", void 0);
 class UpdateWarehouseStorageKindDto {
     storage_kind;
 }

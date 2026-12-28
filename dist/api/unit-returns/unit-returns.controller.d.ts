@@ -36,6 +36,7 @@ export declare class UnitReturnsController {
     }>;
     findOne(id: string, req: any): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -50,6 +51,7 @@ export declare class UnitReturnsController {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -58,6 +60,7 @@ export declare class UnitReturnsController {
     }>;
     start(id: string, req: any): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -72,6 +75,7 @@ export declare class UnitReturnsController {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -80,6 +84,7 @@ export declare class UnitReturnsController {
     }>;
     approve(id: string, stopId: string, dto: ApproveStopDto, req: any): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -94,6 +99,7 @@ export declare class UnitReturnsController {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -102,6 +108,7 @@ export declare class UnitReturnsController {
     }>;
     reopen(id: string, stopId: string, req: any): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -116,6 +123,7 @@ export declare class UnitReturnsController {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -125,6 +133,7 @@ export declare class UnitReturnsController {
     close(id: string, dto: CloseUnitReturnDto, req: any): Promise<{
         warnings: string[];
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -139,6 +148,7 @@ export declare class UnitReturnsController {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;

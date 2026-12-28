@@ -57,6 +57,7 @@ const customers_module_1 = require("../customers/customers.module");
 const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.module");
 const background_processes_module_1 = require("../background-processes/background-processes.module");
 const sales_order_stock_wait_service_1 = require("./services/sales-order-stock-wait.service");
+const order_document_service_1 = require("./services/order-document.service");
 let SalesOrdersModule = class SalesOrdersModule {
 };
 exports.SalesOrdersModule = SalesOrdersModule;
@@ -120,6 +121,7 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_change_notice_service_1.SalesOrderChangeNoticeService,
             sales_order_confirmation_service_1.SalesOrderConfirmationService,
             remission_service_1.RemissionService,
+            order_document_service_1.OrderDocumentService,
             product_movement_history_service_1.ProductMovementHistoryService,
             s3_service_1.S3Service,
         ],
@@ -134,6 +136,8 @@ exports.SalesOrdersModule = SalesOrdersModule = __decorate([
             sales_order_stock_wait_service_1.SalesOrderStockWaitService,
             sales_order_redelivery_service_1.SalesOrderRedeliveryService,
             sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
+            order_document_service_1.OrderDocumentService,
+            remission_service_1.RemissionService,
         ],
     })
 ], SalesOrdersModule);

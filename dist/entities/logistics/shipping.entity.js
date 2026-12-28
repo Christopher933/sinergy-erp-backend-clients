@@ -64,6 +64,12 @@ let Shipping = class Shipping {
     returned_at;
     returned_by;
     return_notes;
+    cash_started_at;
+    cash_closed_at;
+    cash_closed_by;
+    cash_expected;
+    cash_received;
+    cash_notes;
     stops;
     transfer_links;
     created_at;
@@ -209,6 +215,30 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", Object)
 ], Shipping.prototype, "return_notes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_started_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_closed_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_closed_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 14, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_expected", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 14, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_received", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "cash_notes", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => shipping_stop_entity_1.ShippingStop, (stop) => stop.shipping),
     __metadata("design:type", Array)

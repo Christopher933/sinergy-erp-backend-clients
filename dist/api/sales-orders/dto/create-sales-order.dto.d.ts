@@ -32,6 +32,8 @@ export declare class CreateSalesOrderDto {
     walk_in_rfc?: string;
     requires_selection_assembly?: boolean;
     for_shipping?: boolean;
+    delivery_document?: 'invoice' | 'remission' | null;
+    delivery_payment?: 'cash' | 'transfer' | 'credit' | null;
     sale_scope?: 'inventory' | 'services' | 'combined';
     global_discount_id?: string;
     created_with_ai?: boolean;

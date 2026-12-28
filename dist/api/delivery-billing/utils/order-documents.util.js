@@ -1,0 +1,104 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.documentFolio = documentFolio;
+exports.isInvoiceKind = isInvoiceKind;
+exports.orderTerms = orderTerms;
+exports.invoiceKind = invoiceKind;
+exports.withSeriesAndFolio = withSeriesAndFolio;
+exports.loadOrderDocuments = loadOrderDocuments;
+exports.currentDocument = currentDocument;
+exports.loadOrderBalances = loadOrderBalances;
+function documentFolio(kind, number) {
+    return `${kind}-${number}`;
+}
+function isInvoiceKind(kind) {
+    return kind === 'CN' || kind === 'CR';
+}
+function orderTerms(order, creditCustomer) {
+    if (order.delivery_payment)
+        return order.delivery_payment === 'credit' ? 'credit' : 'cash';
+    return Number(order.is_credit) || creditCustomer ? 'credit' : 'cash';
+}
+function invoiceKind(xml, terms) {
+    if (/<cfdi:Comprobante\b[^>]*\bMetodoPago="PUE"/.test(xml))
+        return 'CN';
+    return terms === 'credit' ? 'CR' : 'CN';
+}
+function withSeriesAndFolio(xml, series, folio) {
+    return xml.replace(/<cfdi:Comprobante\b[^>]*>/, (tag) => tag
+        .replace(/\s(?:Serie|Folio)="[^"]*"/g, '')
+        .replace('<cfdi:Comprobante', `<cfdi:Comprobante Serie="${series}" Folio="${folio}"`));
+}
+const LIVE_INVOICE = `ei.stamp_status IN ('stamped', 'cancel_pending', 'cancel_error') AND COALESCE(ei.sat_status, '') <> 'Cancelado'`;
+const LIVE_INCOME = `${LIVE_INVOICE} AND COALESCE(ei.tipo_comprobante, 'I') = 'I' AND COALESCE(ei.invoice_role, 'standard') <> 'advance'`;
+async function loadOrderDocuments(manager, tenantId, orderIds) {
+    const result = new Map();
+    if (!orderIds.length)
+        return result;
+    const marks = orderIds.map(() => '?').join(', ');
+    const [numbered, invoices] = await Promise.all([
+        manager.query(`SELECT d.id, d.sales_order_id, d.kind, d.number, d.electronic_invoice_id, d.collects_cash, d.created_at
+         FROM order_documents d
+         LEFT JOIN electronic_invoices ei ON ei.id = d.electronic_invoice_id
+        WHERE d.tenant_id = ? AND d.sales_order_id IN (${marks}) AND d.cancelled_at IS NULL
+          AND (d.electronic_invoice_id IS NULL OR (${LIVE_INVOICE}))
+        ORDER BY d.created_at`, [tenantId, ...orderIds]),
+        manager.query(`SELECT ei.id, ei.source_id AS sales_order_id, ei.series, ei.folio, ei.uuid, ei.stamped_at, so.is_credit, so.delivery_payment
+         FROM electronic_invoices ei JOIN inv_s_sales_orders so ON so.id = ei.source_id
+        WHERE ei.tenant_id = ? AND ei.source_module = 'sales_orders' AND ei.source_id IN (${marks}) AND ${LIVE_INCOME}
+        UNION
+       SELECT ei.id, eio.sales_order_id, ei.series, ei.folio, ei.uuid, ei.stamped_at, so.is_credit, so.delivery_payment
+         FROM electronic_invoice_orders eio
+         JOIN electronic_invoices ei ON ei.id = eio.electronic_invoice_id
+         JOIN inv_s_sales_orders so ON so.id = eio.sales_order_id
+        WHERE eio.tenant_id = ? AND eio.sales_order_id IN (${marks}) AND ${LIVE_INCOME}`, [tenantId, ...orderIds, tenantId, ...orderIds]),
+    ]);
+    const push = (view) => {
+        const list = result.get(view.sales_order_id) ?? [];
+        list.push(view);
+        result.set(view.sales_order_id, list);
+    };
+    for (const row of numbered) {
+        push({
+            id: row.id,
+            sales_order_id: row.sales_order_id,
+            kind: row.kind,
+            folio: documentFolio(row.kind, Number(row.number)),
+            electronic_invoice_id: row.electronic_invoice_id ?? null,
+            collects_cash: Number(row.collects_cash) === 1,
+            created_at: row.created_at ? new Date(row.created_at).toISOString() : null,
+        });
+    }
+    const known = new Set(numbered.map((row) => `${row.sales_order_id}:${row.electronic_invoice_id}`));
+    for (const row of invoices) {
+        if (known.has(`${row.sales_order_id}:${row.id}`))
+            continue;
+        push({
+            id: null,
+            sales_order_id: row.sales_order_id,
+            kind: orderTerms(row, false) === 'credit' ? 'CR' : 'CN',
+            folio: [row.series, row.folio].filter(Boolean).join('-') || String(row.uuid ?? '').slice(0, 8).toUpperCase(),
+            electronic_invoice_id: row.id,
+            collects_cash: row.delivery_payment === 'cash',
+            created_at: row.stamped_at ? new Date(row.stamped_at).toISOString() : null,
+        });
+    }
+    return result;
+}
+function currentDocument(documents) {
+    if (!documents?.length)
+        return null;
+    return documents.filter((doc) => isInvoiceKind(doc.kind)).at(-1) ?? documents.at(-1) ?? null;
+}
+async function loadOrderBalances(manager, tenantId, orderIds) {
+    if (!orderIds.length)
+        return new Map();
+    const rows = await manager.query(`SELECT so.id, GREATEST(0, so.total
+        - COALESCE((SELECT SUM(p.amount) FROM inv_s_sales_order_payments p WHERE p.sales_order_id = so.id), 0)
+        - COALESCE((SELECT SUM(ei.total) FROM electronic_invoices ei WHERE ei.source_module = 'sales_orders' AND ei.source_id = so.id
+            AND ei.tipo_comprobante = 'E' AND ei.invoice_role = 'credit_note' AND ${LIVE_INVOICE}), 0)) AS balance
+       FROM inv_s_sales_orders so
+      WHERE so.tenant_id = ? AND so.payment_status <> 'Pagado' AND so.id IN (${orderIds.map(() => '?').join(', ')})`, [tenantId, ...orderIds]);
+    return new Map(rows.map((row) => [row.id, Math.round(Number(row.balance) * 100) / 100]));
+}
+//# sourceMappingURL=order-documents.util.js.map

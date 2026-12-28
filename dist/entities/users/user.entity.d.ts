@@ -28,4 +28,5 @@ export declare class User {
     driver_rfc: string | null;
     created_at: Date;
     updated_at: Date;
+    toJSON(): Omit<this, 'password' | 'toJSON'>;
 }

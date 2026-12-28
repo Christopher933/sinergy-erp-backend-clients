@@ -96,6 +96,7 @@ export declare class ShippingsController {
     }>;
     create(dto: CreateShippingDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     findAll(query: QueryShippingDto, req: any): Promise<{
         data: import("../../entities/logistics/shipping.entity").Shipping[];
@@ -222,29 +223,37 @@ export declare class ShippingsController {
     }>;
     findOne(id: string, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     stampCartaPorte(id: string, dto: StampCartaPorteDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping>;
     cartaPorteRoute(id: string, req: any): Promise<import("./services/carta-porte.service").CartaPorteRoute>;
     downloadCartaPortePdf(id: string, req: any, res: any): Promise<void>;
     setStopAddress(id: string, salesOrderId: string, dto: SetShippingStopAddressDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     moveStop(id: string, salesOrderId: string, dto: MoveShippingStopDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     addStops(id: string, dto: AddShippingStopsDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     addTransfers(id: string, dto: AddShippingTransfersDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     recalculate(id: string, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     updateCrew(id: string, dto: UpdateShippingCrewDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     updateStatus(id: string, dto: UpdateShippingStatusDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
 }

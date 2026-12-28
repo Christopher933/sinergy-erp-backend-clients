@@ -10,7 +10,6 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RemissionService = exports.REMISSION_PDF_LABELS = void 0;
-exports.remissionLines = remissionLines;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const document_language_enum_1 = require("../../../common/enums/document-language.enum");
@@ -19,35 +18,42 @@ const electronic_invoice_order_entity_1 = require("../../../entities/electronic-
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
 const global_invoice_util_1 = require("../../accounting/utils/global-invoice.util");
 const receivables_util_1 = require("../../accounting/utils/receivables.util");
-const fiscal_tax_policy_util_1 = require("../../billing/utils/fiscal-tax-policy.util");
 const electronic_invoice_service_1 = require("../../electronic-invoicing/services/electronic-invoice.service");
-const advance_cfdi_util_1 = require("../../electronic-invoicing/utils/advance-cfdi.util");
-const self_invoice_cfdi_xml_util_1 = require("../../self-invoice/utils/self-invoice-cfdi-xml.util");
+const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
+const orders_invoice_util_1 = require("../utils/orders-invoice.util");
+const order_document_service_1 = require("./order-document.service");
 const sales_order_creation_settings_service_1 = require("./sales-order-creation-settings.service");
 const sales_order_pdf_service_1 = require("./sales-order-pdf.service");
 const sales_order_service_1 = require("./sales-order.service");
 exports.REMISSION_PDF_LABELS = { title: 'REMISIÓN', subtitle: 'Nota de remisión' };
-const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 let RemissionService = class RemissionService {
     dataSource;
     salesOrders;
     invoices;
     orderPdf;
     settings;
-    constructor(dataSource, salesOrders, invoices, orderPdf, settings) {
+    documents;
+    constructor(dataSource, salesOrders, invoices, orderPdf, settings, documents) {
         this.dataSource = dataSource;
         this.salesOrders = salesOrders;
         this.invoices = invoices;
         this.orderPdf = orderPdf;
         this.settings = settings;
+        this.documents = documents;
     }
     async pdf(tenantId, orderId) {
         await this.assertEnabled(tenantId);
+        const documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+        return this.documentPdf(tenantId, orderId, documents.find((document) => document.kind === 'RE')?.folio ?? null);
+    }
+    async documentPdf(tenantId, orderId, folio) {
         const order = await this.salesOrders.loadOrderForPdf(orderId, tenantId);
         if (!order)
             throw new common_1.NotFoundException('Orden de venta no encontrada');
-        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, exports.REMISSION_PDF_LABELS);
-        return { buffer, fileName: `Remision-${order.folio}.pdf` };
+        const notice = folio?.startsWith('N-');
+        const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : exports.REMISSION_PDF_LABELS;
+        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, title: `${labels.title} ${folio}` } : labels);
+        return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
     }
     invoice(tenantId, userId, dto) {
         return this.exclusive(tenantId, async () => {
@@ -71,68 +77,34 @@ let RemissionService = class RemissionService {
             if (orders.some((order) => order.advance_invoice_id)) {
                 throw new common_1.BadRequestException('Una de las órdenes tiene anticipo. Factúrala desde su detalle.');
             }
-            const fiscal = first.fiscal_configuration;
-            const branch = first.billing_branch ?? first.warehouse?.billing_branch ?? null;
-            const lugarExpedicion = (0, advance_cfdi_util_1.fiveDigitPostalCode)(branch?.postal_code);
-            if (!fiscal?.rfc || !fiscal.fiscal_regime)
-                throw new common_1.BadRequestException('A la razón social que factura le falta RFC o régimen.');
-            if (!lugarExpedicion)
-                throw new common_1.BadRequestException('La sucursal no tiene código postal.');
-            const receptor = {
-                rfc: customer.fiscal_rfc?.trim().toUpperCase() ?? '',
-                nombre: customer.fiscal_razon_social?.trim().toUpperCase() ?? '',
-                domicilioFiscal: (0, advance_cfdi_util_1.fiveDigitPostalCode)(customer.fiscal_postal_code),
-                regimenFiscal: dto.regimen_fiscal || customer.fiscal_regimen || '',
-                usoCfdi: dto.uso_cfdi,
-            };
-            const missing = [
-                !receptor.rfc && 'RFC',
-                !receptor.nombre && 'razón social',
-                !receptor.domicilioFiscal && 'código postal fiscal',
-                !receptor.regimenFiscal && 'régimen fiscal',
-            ].filter(Boolean);
-            if (missing.length)
-                throw new common_1.BadRequestException(`Al cliente le falta: ${missing.join(', ')}.`);
-            if (dto.metodo_pago === 'PUE' && (!dto.forma_pago || dto.forma_pago === '99')) {
-                throw new common_1.BadRequestException('Indica con qué se paga.');
-            }
-            const serie = 'REM';
-            const xml = (0, self_invoice_cfdi_xml_util_1.buildSelfInvoiceCfdiXml)({
-                serie,
+            const built = (0, orders_invoice_util_1.buildOrdersInvoice)({ orders, customer, serie: 'REM', ...dto });
+            const invoice = await this.documents.stampNumbered(tenantId, userId, {
+                orders,
+                customer,
+                xml: built.xml,
+                series: 'REM',
                 folio: first.folio,
-                fecha: (0, self_invoice_cfdi_xml_util_1.formatCfdiFecha)(new Date()),
-                formaPago: dto.metodo_pago === 'PPD' ? '99' : dto.forma_pago,
-                metodoPago: dto.metodo_pago,
-                lugarExpedicion,
-                currency: 'MXN',
-                emisor: { rfc: fiscal.rfc, nombre: fiscal.razon_social.trim().toUpperCase(), regimenFiscal: fiscal.fiscal_regime },
-                receptor,
-                lines: orders.flatMap((order) => remissionLines(order, (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.iva_enabled, true), (0, fiscal_tax_policy_util_1.isFiscalFlagOn)(fiscal.ieps_enabled, true))),
-            });
-            const total = Number((0, global_invoice_util_1.readXmlAttr)(xml.replace(/SubTotal="[^"]*"/, ''), 'Total')) || 0;
-            const expected = round(orders.reduce((sum, order) => sum + Number(order.total), 0));
-            if (Math.abs(total - expected) > Math.max(1, orders.length * 0.1)) {
-                throw new common_1.BadRequestException(`La suma de las remisiones ($${expected.toFixed(2)}) no coincide con la factura ($${total.toFixed(2)}). Revisa los productos.`);
-            }
-            const invoice = await this.invoices.stamp(tenantId, userId, {
-                fiscal_configuration_id: fiscal.id,
+                terms: dto.metodo_pago === 'PPD' ? 'credit' : 'cash',
+                collectsCash: false,
+            }, ({ xml, series, folio }) => this.invoices.stamp(tenantId, userId, {
+                fiscal_configuration_id: first.fiscal_configuration_id,
                 source_module: 'sales_orders',
                 source_id: first.id,
                 xml,
-                rfc_receptor: receptor.rfc,
-                receptor_nombre: receptor.nombre,
-                subtotal: Number((0, global_invoice_util_1.readXmlAttr)(xml, 'SubTotal')) || 0,
-                total,
+                rfc_receptor: built.receptor.rfc,
+                receptor_nombre: built.receptor.nombre,
+                subtotal: built.subtotal,
+                total: built.total,
                 currency: 'MXN',
-                series: serie,
-                folio: first.folio,
+                series,
+                folio,
                 tipo_comprobante: 'I',
                 metadata: {
                     customer_id: customer.id,
                     sales_order_folio: first.folio,
                     grouped_order_ids: orders.map((order) => order.id),
                 },
-            });
+            }));
             await this.dataSource.getRepository(electronic_invoice_order_entity_1.ElectronicInvoiceOrder).insert(orders.map((order) => ({
                 tenant_id: tenantId,
                 electronic_invoice_id: invoice.id,
@@ -142,9 +114,9 @@ let RemissionService = class RemissionService {
             return {
                 id: invoice.id,
                 sales_order_id: first.id,
-                folio: `${serie}-${first.folio}`,
+                folio: `${invoice.series}-${invoice.folio}`,
                 uuid: invoice.uuid,
-                total,
+                total: built.total,
                 orders: orders.map((order) => order.folio),
             };
         });
@@ -222,29 +194,10 @@ exports.RemissionService = RemissionService = __decorate([
         sales_order_service_1.SalesOrderService,
         electronic_invoice_service_1.ElectronicInvoiceService,
         sales_order_pdf_service_1.SalesOrderPdfService,
-        sales_order_creation_settings_service_1.SalesOrderCreationSettingsService])
+        sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
+        order_document_service_1.OrderDocumentService])
 ], RemissionService);
 function remissionGroup(customer) {
     return (0, receivables_util_1.receivableGroupKey)({ customer_id: Number(customer.id), company: '', rfc: customer.fiscal_rfc ?? null });
-}
-function remissionLines(order, ivaOn, iepsOn) {
-    const lines = (order.line_items ?? []).filter((line) => Number(line.quantity) > 0);
-    const gross = lines.reduce((sum, line) => sum + Number(line.quantity) * Number(line.unit_price), 0);
-    const discount = Number(order.global_discount_amount) || 0;
-    return lines.map((line) => {
-        const price = Number(line.unit_price) || 0;
-        const share = gross > 0 ? (price / gross) * discount : 0;
-        return {
-            identifier: order.folio,
-            description: line.custom_description?.trim() || line.product?.invoice_description?.trim() || line.product?.name || 'PRODUCTO',
-            quantity: Number(line.quantity),
-            unitPrice: price,
-            discountUnit: (Number(line.discount_unit) || 0) + share,
-            ivaPercentage: ivaOn ? Number(line.iva_percentage) || 0 : 0,
-            iepsPercentage: iepsOn ? Number(line.ieps_percentage) || 0 : 0,
-            satClave: line.product?.sat_clave,
-            uomName: line.product_uom?.uom?.name,
-        };
-    });
 }
 //# sourceMappingURL=remission.service.js.map

@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { SalesOrderCreationSettings } from '../../../entities/sales-orders/sales-order-creation-settings.entity';
 import { LogisticsRoutesService } from '../../logistics-routes/logistics-routes.service';
 import { SalesOrderCreationFields } from '../utils/sales-order-creation-settings.util';
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
 import { SalesOrderRules } from '../utils/sales-order-rules.util';
 export interface FiscalOrderDefaults {
     id: string;
@@ -13,7 +14,8 @@ export interface FiscalOrderDefaults {
 export declare class SalesOrderCreationSettingsService {
     private readonly repo;
     private readonly logisticsRoutes;
-    constructor(repo: Repository<SalesOrderCreationSettings>, logisticsRoutes: LogisticsRoutesService);
+    private readonly processRules;
+    constructor(repo: Repository<SalesOrderCreationSettings>, logisticsRoutes: LogisticsRoutesService, processRules: ControlDeskSettingsService);
     get(tenantId: string): Promise<{
         fields: SalesOrderCreationFields;
         routes_enabled: boolean;
@@ -25,6 +27,7 @@ export declare class SalesOrderCreationSettingsService {
         manual_caja: FiscalOrderDefaults[];
         allow_out_of_stock: boolean;
         rules: SalesOrderRules;
+        delivery_billing: boolean;
     }>;
     isOutOfStockAllowed(tenantId: string): Promise<boolean>;
     updateStockPolicy(tenantId: string, userId: string, allow: boolean): Promise<{

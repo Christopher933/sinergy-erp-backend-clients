@@ -2,6 +2,7 @@ import { DataSource, Repository } from 'typeorm';
 import { Shipping } from '../../entities/logistics/shipping.entity';
 import { ShippingStop, StopDeliveryStatus } from '../../entities/logistics/shipping-stop.entity';
 import { SalesOrderRedeliveryService } from '../sales-orders/services/sales-order-redelivery.service';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
 import { InventoryStockLedgerService } from '../inventory/services/inventory-stock-ledger.service';
 import { InventoryStockLedgerValuationService } from '../inventory/services/inventory-stock-ledger-valuation.service';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
@@ -19,8 +20,9 @@ export declare class UnitReturnsService {
     private readonly transfers;
     private readonly waste;
     private readonly redeliveries;
+    private readonly processRules;
     private readonly logger;
-    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, dataSource: DataSource, delivery: ShippingDeliveryService, stockLedger: InventoryStockLedgerService, stockLedgerValuation: InventoryStockLedgerValuationService, transfers: InventoryTransferService, waste: WasteService, redeliveries: SalesOrderRedeliveryService);
+    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, dataSource: DataSource, delivery: ShippingDeliveryService, stockLedger: InventoryStockLedgerService, stockLedgerValuation: InventoryStockLedgerValuationService, transfers: InventoryTransferService, waste: WasteService, redeliveries: SalesOrderRedeliveryService, processRules: ControlDeskSettingsService);
     list(tenantId: string, query: QueryUnitReturnsDto): Promise<{
         data: {
             id: string;
@@ -54,6 +56,7 @@ export declare class UnitReturnsService {
     }>;
     findOne(id: string, tenantId: string): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -68,6 +71,7 @@ export declare class UnitReturnsService {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -77,6 +81,7 @@ export declare class UnitReturnsService {
     private view;
     start(id: string, tenantId: string, userId: string): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -91,6 +96,7 @@ export declare class UnitReturnsService {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -100,6 +106,7 @@ export declare class UnitReturnsService {
     private markStarted;
     approveStop(shippingId: string, stopId: string, tenantId: string, userId: string, dto: ApproveStopDto): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -114,6 +121,7 @@ export declare class UnitReturnsService {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -122,6 +130,7 @@ export declare class UnitReturnsService {
     }>;
     reopenStop(shippingId: string, stopId: string, tenantId: string): Promise<{
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -136,6 +145,7 @@ export declare class UnitReturnsService {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;
@@ -147,6 +157,7 @@ export declare class UnitReturnsService {
     close(id: string, tenantId: string, userId: string, dto: CloseUnitReturnDto): Promise<{
         warnings: string[];
         redelivery_enabled: boolean;
+        cash_return_pending: boolean;
         id: string;
         folio: string | null;
         shipping_date: Date;
@@ -161,6 +172,7 @@ export declare class UnitReturnsService {
         origin_latitude: number | null;
         origin_longitude: number | null;
         return_started_at: Date | null;
+        cash_closed_at: Date | null;
         notes: string | null;
         returned_at: Date | null;
         return_notes: string | null;

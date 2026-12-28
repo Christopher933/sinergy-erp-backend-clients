@@ -25,6 +25,8 @@ const user_entity_1 = require("../../entities/users/user.entity");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 const customer_address_entity_1 = require("../../entities/customers/customer-address.entity");
+const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const delivery_gate_util_1 = require("../delivery-billing/utils/delivery-gate.util");
 const carta_porte_util_1 = require("./utils/carta-porte.util");
 const shipping_cargo_util_1 = require("./utils/shipping-cargo.util");
 const inventory_transfer_service_1 = require("../inventory/services/inventory-transfer.service");
@@ -64,7 +66,8 @@ let ShippingsService = class ShippingsService {
     transfers;
     delivery;
     notices;
-    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers, delivery, notices) {
+    processRules;
+    constructor(shippingRepo, stopRepo, truckRepo, warehouseRepo, branchRepo, userRepo, soRepo, addressRepo, dataSource, transfers, delivery, notices, processRules) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.truckRepo = truckRepo;
@@ -77,6 +80,7 @@ let ShippingsService = class ShippingsService {
         this.transfers = transfers;
         this.delivery = delivery;
         this.notices = notices;
+        this.processRules = processRules;
     }
     async preview(dto, tenantId) {
         const origin = await this.getRouteOriginFromBranch(dto.billing_branch_id, tenantId);
@@ -384,8 +388,10 @@ let ShippingsService = class ShippingsService {
             throw new common_1.NotFoundException('Envío no encontrado');
         }
         await this.attachCustomerAddresses(shipping, tenantId);
+        const rules = await this.processRules.get(tenantId);
         return Object.assign((0, carta_porte_util_1.decorateShippingCartaPorte)(this.attachTransferView(shipping)), {
             delivery_progress: this.delivery.progressFromStops(shipping.stops ?? []),
+            departure_documents: await (0, delivery_gate_util_1.departureDocuments)(this.dataSource, rules, tenantId, shipping.id),
         });
     }
     async setStopAddress(shippingId, salesOrderId, addressId, tenantId) {
@@ -871,8 +877,11 @@ let ShippingsService = class ShippingsService {
                 }
                 const truck = await this.getActiveTruck(shipping.truck_id, tenantId);
                 await this.assertCrewNotInRoute(qr.manager, tenantId, truck, shipping.driver_id, shipping.id);
+                await (0, delivery_gate_util_1.assertReadyToDepart)(qr.manager, await this.processRules.get(tenantId), tenantId, shipping.id);
             }
             if (next === 'Completado') {
+                if (shipping.stops?.length)
+                    (0, delivery_gate_util_1.assertCashReturned)(await this.processRules.get(tenantId), shipping);
                 const reported = (shipping.stops || []).some((stop) => !!stop.delivery_status);
                 if (reported && !shipping.returned_at) {
                     throw new common_1.BadRequestException('El chofer ya reportó entregas: cierra el viaje desde Retorno de unidad.');
@@ -1750,6 +1759,7 @@ exports.ShippingsService = ShippingsService = __decorate([
         typeorm_2.DataSource,
         inventory_transfer_service_1.InventoryTransferService,
         shipping_delivery_service_1.ShippingDeliveryService,
-        driver_notices_service_1.DriverNoticesService])
+        driver_notices_service_1.DriverNoticesService,
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], ShippingsService);
 //# sourceMappingURL=shippings.service.js.map

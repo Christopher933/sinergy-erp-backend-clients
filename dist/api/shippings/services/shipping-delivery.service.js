@@ -173,6 +173,7 @@ let ShippingDeliveryService = class ShippingDeliveryService {
             origin_latitude: toCoord(shipping.origin_billing_branch?.latitude),
             origin_longitude: toCoord(shipping.origin_billing_branch?.longitude),
             return_started_at: shipping.return_started_at ?? null,
+            cash_closed_at: shipping.cash_closed_at ?? null,
             notes: shipping.notes,
             returned_at: shipping.returned_at ?? null,
             return_notes: shipping.return_notes ?? null,

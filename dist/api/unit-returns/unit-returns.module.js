@@ -38,6 +38,7 @@ exports.UnitReturnsModule = UnitReturnsModule = __decorate([
         ],
         controllers: [unit_returns_controller_1.UnitReturnsController],
         providers: [unit_returns_service_1.UnitReturnsService],
+        exports: [unit_returns_service_1.UnitReturnsService],
     })
 ], UnitReturnsModule);
 //# sourceMappingURL=unit-returns.module.js.map

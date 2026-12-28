@@ -1,0 +1,60 @@
+import { DataSource } from 'typeorm';
+import { PosShiftsService } from '../../pos-shifts/pos-shifts.service';
+import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
+import { SalesOrderService } from '../../sales-orders/services/sales-order.service';
+import { ShippingDeliveryService } from '../../shippings/services/shipping-delivery.service';
+import { UnitReturnsService } from '../../unit-returns/unit-returns.service';
+import { CheckShippingDocumentDto, QueryDriverReturnsDto } from '../dto/delivery-billing.dto';
+import { DriverReturnView } from '../utils/driver-return.util';
+export declare class DriverReturnService {
+    private readonly dataSource;
+    private readonly rules;
+    private readonly salesOrders;
+    private readonly shifts;
+    private readonly unitReturns;
+    private readonly delivery;
+    constructor(dataSource: DataSource, rules: ControlDeskSettingsService, salesOrders: SalesOrderService, shifts: PosShiftsService, unitReturns: UnitReturnsService, delivery: ShippingDeliveryService);
+    list(tenantId: string, query: QueryDriverReturnsDto): Promise<DriverReturnView[]>;
+    findOne(tenantId: string, id: string): Promise<DriverReturnView>;
+    start(tenantId: string, id: string): Promise<DriverReturnView>;
+    check(tenantId: string, userId: string, id: string, documentId: string, dto: CheckShippingDocumentDto): Promise<DriverReturnView>;
+    close(tenantId: string, userId: string, id: string, notes?: string): Promise<{
+        warnings: string[];
+        counts: Record<import("../../../entities/sales-orders/order-document.entity").OrderDocumentKind, number>;
+        received: number;
+        missing: number;
+        cash_expected: number;
+        cash_received: number;
+        blockers: string[];
+        id: string;
+        folio: string | null;
+        date: string;
+        status: string;
+        driver_name: string | null;
+        unit: string | null;
+        branch_name: string | null;
+        route: string | null;
+        started_at: string | null;
+        closed_at: string | null;
+        cashier_name: string | null;
+        notes: string | null;
+        returned_at: string | null;
+        goods_reviewed: boolean;
+        documents: import("../utils/driver-return.util").ReturnDocument[];
+    }>;
+    receiptPdf(tenantId: string, id: string): Promise<{
+        buffer: Buffer;
+        fileName: string;
+    }>;
+    reportPdf(tenantId: string, query: QueryDriverReturnsDto): Promise<{
+        buffer: Buffer;
+        fileName: string;
+    }>;
+    private registerCash;
+    private view;
+    private load;
+    private shipping;
+    private openShipping;
+    private assertEnabled;
+    private exclusive;
+}

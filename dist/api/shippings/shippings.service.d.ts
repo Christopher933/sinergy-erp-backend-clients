@@ -7,6 +7,7 @@ import { BillingBranch } from '../../entities/billing/billing-branch.entity';
 import { User } from '../../entities/users/user.entity';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
+import { ControlDeskSettingsService } from '../realtime/control-desk-settings.service';
 import { InventoryTransferService } from '../inventory/services/inventory-transfer.service';
 import { ShippingDeliveryService } from './services/shipping-delivery.service';
 import { DriverNoticesService } from './services/driver-notices.service';
@@ -34,7 +35,8 @@ export declare class ShippingsService {
     private readonly transfers;
     private readonly delivery;
     private readonly notices;
-    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, truckRepo: Repository<Truck>, warehouseRepo: Repository<Warehouse>, branchRepo: Repository<BillingBranch>, userRepo: Repository<User>, soRepo: Repository<SalesOrder>, addressRepo: Repository<CustomerAddress>, dataSource: DataSource, transfers: InventoryTransferService, delivery: ShippingDeliveryService, notices: DriverNoticesService);
+    private readonly processRules;
+    constructor(shippingRepo: Repository<Shipping>, stopRepo: Repository<ShippingStop>, truckRepo: Repository<Truck>, warehouseRepo: Repository<Warehouse>, branchRepo: Repository<BillingBranch>, userRepo: Repository<User>, soRepo: Repository<SalesOrder>, addressRepo: Repository<CustomerAddress>, dataSource: DataSource, transfers: InventoryTransferService, delivery: ShippingDeliveryService, notices: DriverNoticesService, processRules: ControlDeskSettingsService);
     preview(dto: PreviewShippingDto, tenantId: string): Promise<{
         origin: {
             label: string;
@@ -105,6 +107,7 @@ export declare class ShippingsService {
     }>;
     create(dto: CreateShippingDto, tenantId: string, userId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     findAll(tenantId: string, query?: QueryShippingDto, userId?: string, unrestricted?: boolean): Promise<{
         data: Shipping[];
@@ -151,12 +154,15 @@ export declare class ShippingsService {
     }>;
     findOne(id: string, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     setStopAddress(shippingId: string, salesOrderId: string, addressId: number, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     addStops(id: string, dto: AddShippingStopsDto, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     createPlanned(input: {
         shipping_date: string;
@@ -172,15 +178,19 @@ export declare class ShippingsService {
     private defaultBranchId;
     addTransfers(id: string, dto: AddShippingTransfersDto, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     recalculateDistance(id: string, tenantId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     updateCrew(id: string, dto: UpdateShippingCrewDto, tenantId: string, userId?: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     updateStatus(id: string, dto: UpdateShippingStatusDto, tenantId: string, userId: string): Promise<Shipping & {
         delivery_progress: import("./services/shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     resolveOrders(dto: ResolveOrdersDto, tenantId: string): Promise<{
         orders: {

@@ -43,6 +43,8 @@ let SalesOrder = class SalesOrder {
     payment_status;
     is_credit;
     invoice_requested;
+    delivery_document;
+    delivery_payment;
     general_status;
     notes;
     walk_in_name;
@@ -188,6 +190,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)
 ], SalesOrder.prototype, "invoice_requested", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 12, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "delivery_document", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 12, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrder.prototype, "delivery_payment", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

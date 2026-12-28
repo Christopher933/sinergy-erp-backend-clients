@@ -3,39 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.418:0.0.418-1797382771983",
-        "version": "0.0.418",
-        "buildId": "0.0.418-1797382771983",
-        "channel": "frontend",
-        "title": "Versión 0.0.418",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Venta directa: la segunda copia del ticket se imprime con un toque al regresar de imprimir (cada una cortada); reimprimir desde Folios saca un solo ticket.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_direct_sale"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-16T00:59:31.983Z"
-    },
-    {
-        "releaseKey": "backend:0.0.384:0.0.384-backend-1797382812264",
-        "version": "0.0.384",
-        "buildId": "0.0.384-backend-1797382812264",
-        "channel": "backend",
-        "title": "Versión 0.0.384",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T01:00:12.264Z"
-    },
-    {
         "releaseKey": "frontend:0.0.419:0.0.419-1797383190840",
         "version": "0.0.419",
         "buildId": "0.0.419-1797383190840",
@@ -3858,6 +3825,81 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-28T22:18:00.840Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.521:0.0.521-1798496847051",
+        "version": "0.0.521",
+        "buildId": "0.0.521-1798496847051",
+        "channel": "frontend",
+        "title": "Versión 0.0.521",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Facturación de envíos: genera la factura o remisión de cada orden armada antes de iniciar el viaje e imprime la hoja del chofer con sus documentos. Se activa por empresa.",
+                "module": "logistics",
+                "moduleLabel": "Logística",
+                "requires": [
+                    "delivery_billing"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Recepción de choferes en Caja: revisa documento por documento, muestra el efectivo que debe entregar y no libera la unidad hasta cerrar. Incluye recibo y reporte de choferes.",
+                "module": "logistics",
+                "moduleLabel": "Logística",
+                "requires": [
+                    "driver_returns"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Folios independientes para remisión (RE), contado (CN), crédito (CR) y notificación (N), con filtro y búsqueda.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta",
+                "requires": [
+                    "delivery_billing"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Al crear o modificar una orden con envío se indica si sale con factura o remisión y cómo se cobra.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta",
+                "requires": [
+                    "delivery_billing"
+                ]
+            },
+            {
+                "scope": "frontend",
+                "message": "Nuevos interruptores en Proceso de Mesa de Control: Facturación antes de salir y Caja recibe al chofer.",
+                "module": "settings",
+                "moduleLabel": "Configuración",
+                "requires": [
+                    "warehouse_control"
+                ]
+            },
+            {
+                "scope": "backend",
+                "message": "Corregido el timbrado de facturas a público en general.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            }
+        ],
+        "releasedAt": "2026-12-28T22:27:27.051Z"
+    },
+    {
+        "releaseKey": "backend:0.0.483:0.0.483-backend-1798496888655",
+        "version": "0.0.483",
+        "buildId": "0.0.483-backend-1798496888655",
+        "channel": "backend",
+        "title": "Versión 0.0.483",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Facturación antes de salir, hoja del chofer y recepción en Caja, con reglas por empresa"
+            }
+        ],
+        "releasedAt": "2026-12-28T22:28:08.655Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

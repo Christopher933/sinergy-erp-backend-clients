@@ -44,6 +44,12 @@ export declare class Shipping {
     returned_at: Date | null;
     returned_by: string | null;
     return_notes: string | null;
+    cash_started_at: Date | null;
+    cash_closed_at: Date | null;
+    cash_closed_by: string | null;
+    cash_expected: number | null;
+    cash_received: number | null;
+    cash_notes: string | null;
     stops: ShippingStop[];
     transfer_links: ShippingInventoryTransfer[];
     created_at: Date;

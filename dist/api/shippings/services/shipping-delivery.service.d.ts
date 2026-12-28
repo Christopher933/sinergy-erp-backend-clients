@@ -76,6 +76,7 @@ export interface DeliveryShipmentView {
     origin_latitude: number | null;
     origin_longitude: number | null;
     return_started_at: Date | null;
+    cash_closed_at: Date | null;
     notes: string | null;
     returned_at: Date | null;
     return_notes: string | null;

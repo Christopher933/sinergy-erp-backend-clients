@@ -12,6 +12,7 @@ export declare class ShippingStopMoveService {
     constructor(dataSource: DataSource, shippings: ShippingsService, notices: DriverNoticesService, delivery: ShippingDeliveryService);
     move(shippingId: string, salesOrderId: string, dto: MoveShippingStopDto, tenantId: string, userId: string): Promise<Shipping & {
         delivery_progress: import("./shipping-delivery.service").ShippingDeliveryProgress;
+        departure_documents: import("../../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     private assertOpen;
     private resequence;

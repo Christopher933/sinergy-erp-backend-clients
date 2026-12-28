@@ -22,6 +22,8 @@ const shipping_stop_entity_1 = require("../../entities/logistics/shipping-stop.e
 const shipping_stop_line_entity_1 = require("../../entities/logistics/shipping-stop-line.entity");
 const sales_order_redelivery_service_1 = require("../sales-orders/services/sales-order-redelivery.service");
 const current_delivery_util_1 = require("../sales-orders/utils/current-delivery.util");
+const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const delivery_gate_util_1 = require("../delivery-billing/utils/delivery-gate.util");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const sales_order_detail_entity_1 = require("../../entities/sales-orders/sales-order-detail.entity");
 const sales_order_batch_allocation_entity_1 = require("../../entities/sales-orders/sales-order-batch-allocation.entity");
@@ -51,8 +53,9 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
     transfers;
     waste;
     redeliveries;
+    processRules;
     logger = new common_1.Logger(UnitReturnsService_1.name);
-    constructor(shippingRepo, stopRepo, dataSource, delivery, stockLedger, stockLedgerValuation, transfers, waste, redeliveries) {
+    constructor(shippingRepo, stopRepo, dataSource, delivery, stockLedger, stockLedgerValuation, transfers, waste, redeliveries, processRules) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.dataSource = dataSource;
@@ -62,6 +65,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         this.transfers = transfers;
         this.waste = waste;
         this.redeliveries = redeliveries;
+        this.processRules = processRules;
     }
     async list(tenantId, query) {
         const page = Math.max(1, Number(query.page) || 1);
@@ -181,11 +185,12 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
         return this.view(id, tenantId);
     }
     async view(id, tenantId) {
-        const [view, managed] = await Promise.all([
+        const [view, managed, rules] = await Promise.all([
             this.delivery.getShipmentView(id, tenantId),
             this.redeliveries.isEnabled(tenantId),
+            this.processRules.get(tenantId),
         ]);
-        return { ...view, redelivery_enabled: managed };
+        return { ...view, redelivery_enabled: managed, cash_return_pending: rules.cash_return && !view.cash_closed_at };
     }
     async start(id, tenantId, userId) {
         const shipping = await this.getOpenShipping(id, tenantId);
@@ -339,6 +344,7 @@ let UnitReturnsService = UnitReturnsService_1 = class UnitReturnsService {
                 ? 'Falta aprobar 1 orden antes de cerrar'
                 : `Faltan aprobar ${pending.length} órdenes antes de cerrar`);
         }
+        (0, delivery_gate_util_1.assertCashReturned)(await this.processRules.get(tenantId), shipping);
         const warnings = [];
         const managed = await this.redeliveries.isEnabled(tenantId);
         const followUps = [];
@@ -533,6 +539,7 @@ exports.UnitReturnsService = UnitReturnsService = UnitReturnsService_1 = __decor
         inventory_stock_ledger_valuation_service_1.InventoryStockLedgerValuationService,
         inventory_transfer_service_1.InventoryTransferService,
         waste_service_1.WasteService,
-        sales_order_redelivery_service_1.SalesOrderRedeliveryService])
+        sales_order_redelivery_service_1.SalesOrderRedeliveryService,
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], UnitReturnsService);
 //# sourceMappingURL=unit-returns.service.js.map

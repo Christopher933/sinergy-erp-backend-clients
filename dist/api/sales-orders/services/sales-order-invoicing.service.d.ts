@@ -17,6 +17,8 @@ import { FinkokEnvironment } from '../../../entities/electronic-invoicing/finkok
 import { CustomerDebtLedgerService } from '../../accounting/services/customer-debt-ledger.service';
 import { CustomerCreditLedgerService } from '../../accounting/services/customer-credit-ledger.service';
 import { PaymentComplementService } from './payment-complement.service';
+import type { BillingTerms } from '../../delivery-billing/utils/order-documents.util';
+import { OrderDocumentService } from './order-document.service';
 interface UploadedCfdiFile {
     buffer: Buffer;
     originalname?: string;
@@ -34,11 +36,12 @@ export declare class SalesOrderInvoicingService {
     private readonly posShiftsService;
     private readonly advancePayments;
     private readonly debtLedger;
+    private readonly orderDocuments;
     private readonly creditLedger;
     private readonly paymentComplements;
     private readonly periodRepo;
     private readonly logger;
-    constructor(salesOrderRepo: Repository<SalesOrder>, paymentRepo: Repository<SalesOrderPayment>, customerRepo: Repository<Customer>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, posShiftsService: PosShiftsService, advancePayments: AdvanceShiftPaymentService, debtLedger: CustomerDebtLedgerService, creditLedger: CustomerCreditLedgerService, paymentComplements: PaymentComplementService, periodRepo: Repository<ServiceSubscriptionPeriod>);
+    constructor(salesOrderRepo: Repository<SalesOrder>, paymentRepo: Repository<SalesOrderPayment>, customerRepo: Repository<Customer>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, posShiftsService: PosShiftsService, advancePayments: AdvanceShiftPaymentService, debtLedger: CustomerDebtLedgerService, orderDocuments: OrderDocumentService, creditLedger: CustomerCreditLedgerService, paymentComplements: PaymentComplementService, periodRepo: Repository<ServiceSubscriptionPeriod>);
     registerExistingInvoice(salesOrderId: string, tenantId: string, userId: string, files: UploadedCfdiFiles, typedUuid?: string): Promise<ElectronicInvoice>;
     attachManualFiles(salesOrderId: string, invoiceId: string, tenantId: string, files: UploadedCfdiFiles): Promise<ElectronicInvoice>;
     unlinkManualInvoice(salesOrderId: string, invoiceId: string, tenantId: string): Promise<void>;
@@ -48,7 +51,10 @@ export declare class SalesOrderInvoicingService {
     getPaymentComplementStatus(salesOrderId: string, tenantId: string): Promise<PaymentComplementStatus>;
     stampPaymentComplement(salesOrderId: string, tenantId: string, userId: string, environment?: FinkokEnvironment): Promise<ElectronicInvoice>;
     private repairStoredStampDate;
-    stampInvoice(salesOrderId: string, tenantId: string, userId: string, dto: StampSalesOrderInvoiceDto): Promise<ElectronicInvoice>;
+    stampInvoice(salesOrderId: string, tenantId: string, userId: string, dto: StampSalesOrderInvoiceDto, billing?: {
+        terms?: BillingTerms;
+        collectsCash?: boolean;
+    }): Promise<ElectronicInvoice>;
     stampCreditNote(salesOrderId: string, invoiceId: string, tenantId: string, userId: string, dto: StampSalesOrderCreditNoteDto): Promise<ElectronicInvoice>;
     cancelInvoice(salesOrderId: string, invoiceId: string, tenantId: string, userId: string, dto: CancelElectronicInvoiceDto): Promise<ElectronicInvoice>;
     syncInvoiceSat(salesOrderId: string, invoiceId: string, tenantId: string, userId: string): Promise<ElectronicInvoice>;

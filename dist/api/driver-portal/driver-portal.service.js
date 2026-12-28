@@ -27,6 +27,8 @@ const s3_service_1 = require("../../common/services/s3.service");
 const shipping_delivery_service_1 = require("../shippings/services/shipping-delivery.service");
 const driver_notices_service_1 = require("../shippings/services/driver-notices.service");
 const shippings_service_1 = require("../shippings/shippings.service");
+const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const delivery_gate_util_1 = require("../delivery-billing/utils/delivery-gate.util");
 const sales_order_desk_status_1 = require("../sales-orders/sales-order-desk-status");
 const sales_order_entity_1 = require("../../entities/sales-orders/sales-order.entity");
 const report_delivery_dto_1 = require("./dto/report-delivery.dto");
@@ -42,7 +44,8 @@ let DriverPortalService = class DriverPortalService {
     delivery;
     shippings;
     notices;
-    constructor(shippingRepo, stopRepo, dataSource, s3, delivery, shippings, notices) {
+    processRules;
+    constructor(shippingRepo, stopRepo, dataSource, s3, delivery, shippings, notices, processRules) {
         this.shippingRepo = shippingRepo;
         this.stopRepo = stopRepo;
         this.dataSource = dataSource;
@@ -50,6 +53,7 @@ let DriverPortalService = class DriverPortalService {
         this.delivery = delivery;
         this.shippings = shippings;
         this.notices = notices;
+        this.processRules = processRules;
     }
     async listMyShipments(tenantId, userId, date) {
         if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -221,6 +225,7 @@ let DriverPortalService = class DriverPortalService {
                 await lineRepo.save(row);
             }
             if (shipping.status === 'Creado') {
+                await (0, delivery_gate_util_1.assertReadyToDepart)(manager, await this.processRules.get(tenantId), tenantId, shipping.id);
                 await manager.update(shipping_entity_1.Shipping, { id: shipping.id }, { status: 'En Ruta' });
             }
         });
@@ -326,6 +331,7 @@ exports.DriverPortalService = DriverPortalService = __decorate([
         s3_service_1.S3Service,
         shipping_delivery_service_1.ShippingDeliveryService,
         shippings_service_1.ShippingsService,
-        driver_notices_service_1.DriverNoticesService])
+        driver_notices_service_1.DriverNoticesService,
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], DriverPortalService);
 //# sourceMappingURL=driver-portal.service.js.map
