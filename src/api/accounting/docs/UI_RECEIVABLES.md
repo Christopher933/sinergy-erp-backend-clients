@@ -2,6 +2,13 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-28 — Complementos de pago (CEP)
+- `GET /tenant/receivables/complements?date_from&date_to&fiscal_configuration_id&search&state=live|cancelled`: `{ has_more, complements }`, tope 1,000. Fecha, importe y facturas salen del XML; si un CEP mezcla monedas, `amount` va en pesos.
+- `POST /tenant/receivables/complements/download`: mismos filtros más `content` (`all`, `pdf`, `xml`, `excel`) e `ids` opcional. Responde el ZIP o el Excel. Más de 1,000 → 400.
+- ZIP: carpetas `PDF` y `XML`; `Cancelados/` aparte y una carpeta por RFC emisor si hay varios. Un PDF que no se pueda leer se anota en `PDF que faltaron.txt`.
+- Permisos: `Accounting:Read` y `electronic_invoices:Read`.
+- Código: `payment-complements.service.ts`, `payment-complements.util.ts`.
+
 ## 2026-12-28 — Aplicar pagos
 - `GET /tenant/receivables/application?search=`: razones sociales con algo abierto (pendiente, vencido, facturas, remisiones). La búsqueda no recorta el saldo.
 - `GET /tenant/receivables/application/:customerId`: facturas y remisiones de todas las sucursales con el mismo RFC, con `to_weigh`.

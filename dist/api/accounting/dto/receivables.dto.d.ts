@@ -29,6 +29,13 @@ export declare class QueryReceivablePaymentsDto {
     fiscal_configuration_id?: string;
     search?: string;
 }
+export declare class QueryComplementsDto extends QueryReceivablePaymentsDto {
+    state?: 'live' | 'cancelled';
+}
+export declare class DownloadComplementsDto extends QueryComplementsDto {
+    content: 'all' | 'pdf' | 'xml' | 'excel';
+    ids?: string[];
+}
 export declare class CreateReceivablePaymentDto {
     order_ids: string[];
     amounts?: number[];

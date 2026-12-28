@@ -9,48 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.416:0.0.416-1797381997552",
-    "version": "0.0.416",
-    "buildId": "0.0.416-1797381997552",
-    "channel": "frontend",
-    "title": "Versión 0.0.416",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Venta directa: botón Cortes junto a Folios. Inicia un corte, las ventas se suman a él y al cerrarlo se imprime un ticket con todas; puede haber varios cortes en el día y los cerrados se pueden reimprimir.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "pos_direct_sale"
-        ]
-      },
-      {
-        "scope": "frontend",
-        "message": "Venta directa: Registrar venta imprime siempre 2 tickets.",
-        "module": "pos",
-        "moduleLabel": "POS Ventas",
-        "requires": [
-          "pos_direct_sale"
-        ]
-      }
-    ],
-    "releasedAt": "2026-12-16T00:46:37.552Z"
-  },
-  {
-    "releaseKey": "backend:0.0.382:0.0.382-backend-1797382036740",
-    "version": "0.0.382",
-    "buildId": "0.0.382-backend-1797382036740",
-    "channel": "backend",
-    "title": "Versión 0.0.382",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-16T00:47:16.740Z"
-  },
-  {
     "releaseKey": "frontend:0.0.417:0.0.417-1797382396722",
     "version": "0.0.417",
     "buildId": "0.0.417-1797382396722",
@@ -3873,5 +3831,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-28T21:28:08.929Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.519:0.0.519-1798493904632",
+    "version": "0.0.519",
+    "buildId": "0.0.519-1798493904632",
+    "channel": "frontend",
+    "title": "Versión 0.0.519",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Nueva pestaña Complementos (CEP): todos los complementos de pago por periodo, con PDF, XML y descarga en ZIP con su relación en Excel.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Aplicar pagos: las cuentas de depósito se agregan ahí mismo, junto a «Cuenta donde cayó».",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-28T21:38:24.632Z"
+  },
+  {
+    "releaseKey": "backend:0.0.481:0.0.481-backend-1798493945405",
+    "version": "0.0.481",
+    "buildId": "0.0.481-backend-1798493945405",
+    "channel": "backend",
+    "title": "Versión 0.0.481",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-28T21:39:05.405Z"
   }
 ];

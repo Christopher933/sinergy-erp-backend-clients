@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.481 · 28 dic
+
+- Cobranza y pagos · Nueva pestaña Complementos (CEP): todos los complementos de pago por periodo, con PDF, XML y descarga en ZIP con su relación en Excel.
+- Cobranza y pagos · Aplicar pagos: las cuentas de depósito se agregan ahí mismo, junto a «Cuenta donde cayó».
+
 #### Versión 0.0.480 · 28 dic
 
 - Órdenes de venta · Detalle de la orden: encabezado más compacto y claro, con «Modificar orden» arriba y más espacio para los productos.

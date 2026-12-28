@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -23,7 +24,9 @@ import { PermissionGuard } from '../rbac/guards/permission.guard';
 import {
   AssignCollectionAgentDto,
   CreateReceivablePaymentDto,
+  DownloadComplementsDto,
   ExportReceivablesDto,
+  QueryComplementsDto,
   QueryPaymentApplicationDto,
   QueryReceivablePaymentsDto,
   QueryReceivablesDto,
@@ -31,11 +34,14 @@ import {
   SaveBankAccountDto,
 } from './dto/receivables.dto';
 import { PaymentApplicationService } from './services/payment-application.service';
+import { PaymentComplementsService } from './services/payment-complements.service';
 import { ReceivablePaymentService } from './services/receivable-payment.service';
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
 
 const READ = { entityType: 'Accounting', action: 'Read' };
+/** Los CEP son CFDI: además de cobranza piden el permiso de ver facturas electrónicas. */
+const READ_CFDI = { entityType: 'electronic_invoices', action: 'Read' };
 const MANAGE = { entityType: 'Accounting', action: 'ManageReceivables' };
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -49,6 +55,7 @@ export class ReceivablesController {
     private readonly exports: ReceivablesExportService,
     private readonly payments: ReceivablePaymentService,
     private readonly applications: PaymentApplicationService,
+    private readonly complements: PaymentComplementsService,
   ) {}
 
   @Get()
@@ -118,6 +125,22 @@ export class ReceivablesController {
   @ApiOperation({ summary: 'Registrar un pago para una o varias ventas del cliente' })
   createPayment(@Body() dto: CreateReceivablePaymentDto, @Req() req: any) {
     return this.payments.create(req.user.tenant_id, req.user.id, dto);
+  }
+
+  @Get('complements')
+  @RequirePermissions(READ, READ_CFDI)
+  @ApiOperation({ summary: 'Complementos de pago (CEP) emitidos en un periodo, sin importar dónde se timbraron' })
+  listComplements(@Query() query: QueryComplementsDto, @Req() req: any) {
+    return this.complements.list(req.user.tenant_id, query);
+  }
+
+  @Post('complements/download')
+  @HttpCode(200)
+  @RequirePermissions(READ, READ_CFDI)
+  @ApiOperation({ summary: 'Descargar complementos: ZIP con PDF y XML, o la relación en Excel' })
+  async downloadComplements(@Body() dto: DownloadComplementsDto, @Req() req: any, @Res() res: any): Promise<void> {
+    const file = await this.complements.download(req.user.tenant_id, dto);
+    this.send(res, file, file.type);
   }
 
   @Post('agents/assign')

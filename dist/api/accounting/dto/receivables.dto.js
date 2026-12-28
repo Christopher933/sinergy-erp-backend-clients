@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SaveBankAccountDto = exports.AssignCollectionAgentDto = exports.CreateReceivablePaymentDto = exports.QueryReceivablePaymentsDto = exports.QueryStatementDto = exports.ExportReceivablesDto = exports.QueryPaymentApplicationDto = exports.QueryReceivablesDto = void 0;
+exports.SaveBankAccountDto = exports.AssignCollectionAgentDto = exports.CreateReceivablePaymentDto = exports.DownloadComplementsDto = exports.QueryComplementsDto = exports.QueryReceivablePaymentsDto = exports.QueryStatementDto = exports.ExportReceivablesDto = exports.QueryPaymentApplicationDto = exports.QueryReceivablesDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-payment-method.enum");
@@ -160,6 +160,31 @@ __decorate([
     (0, class_validator_1.MaxLength)(80),
     __metadata("design:type", String)
 ], QueryReceivablePaymentsDto.prototype, "search", void 0);
+class QueryComplementsDto extends QueryReceivablePaymentsDto {
+    state;
+}
+exports.QueryComplementsDto = QueryComplementsDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['live', 'cancelled']),
+    __metadata("design:type", String)
+], QueryComplementsDto.prototype, "state", void 0);
+class DownloadComplementsDto extends QueryComplementsDto {
+    content;
+    ids;
+}
+exports.DownloadComplementsDto = DownloadComplementsDto;
+__decorate([
+    (0, class_validator_1.IsIn)(['all', 'pdf', 'xml', 'excel']),
+    __metadata("design:type", String)
+], DownloadComplementsDto.prototype, "content", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(1000),
+    (0, class_validator_1.IsUUID)('all', { each: true }),
+    __metadata("design:type", Array)
+], DownloadComplementsDto.prototype, "ids", void 0);
 class CreateReceivablePaymentDto {
     order_ids;
     amounts;

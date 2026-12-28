@@ -1,5 +1,6 @@
-import { AssignCollectionAgentDto, CreateReceivablePaymentDto, ExportReceivablesDto, QueryPaymentApplicationDto, QueryReceivablePaymentsDto, QueryReceivablesDto, QueryStatementDto, SaveBankAccountDto } from './dto/receivables.dto';
+import { AssignCollectionAgentDto, CreateReceivablePaymentDto, DownloadComplementsDto, ExportReceivablesDto, QueryComplementsDto, QueryPaymentApplicationDto, QueryReceivablePaymentsDto, QueryReceivablesDto, QueryStatementDto, SaveBankAccountDto } from './dto/receivables.dto';
 import { PaymentApplicationService } from './services/payment-application.service';
+import { PaymentComplementsService } from './services/payment-complements.service';
 import { ReceivablePaymentService } from './services/receivable-payment.service';
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
@@ -8,7 +9,8 @@ export declare class ReceivablesController {
     private readonly exports;
     private readonly payments;
     private readonly applications;
-    constructor(receivables: ReceivablesService, exports: ReceivablesExportService, payments: ReceivablePaymentService, applications: PaymentApplicationService);
+    private readonly complements;
+    constructor(receivables: ReceivablesService, exports: ReceivablesExportService, payments: ReceivablePaymentService, applications: PaymentApplicationService, complements: PaymentComplementsService);
     aging(query: QueryReceivablesDto, req: any): Promise<{
         settled_customers: import("./utils/receivables.util").ReceivableParty[];
         cut_date: string;
@@ -104,6 +106,11 @@ export declare class ReceivablesController {
             invoice_ids: string[];
         };
     }>;
+    listComplements(query: QueryComplementsDto, req: any): Promise<{
+        has_more: boolean;
+        complements: import("./utils/payment-complements.util").ComplementRow[];
+    }>;
+    downloadComplements(dto: DownloadComplementsDto, req: any, res: any): Promise<void>;
     assignAgent(dto: AssignCollectionAgentDto, req: any): Promise<{
         updated: number;
     }>;

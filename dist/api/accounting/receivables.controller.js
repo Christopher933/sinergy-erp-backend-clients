@@ -21,10 +21,12 @@ const require_permissions_decorator_1 = require("../rbac/decorators/require-perm
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const receivables_dto_1 = require("./dto/receivables.dto");
 const payment_application_service_1 = require("./services/payment-application.service");
+const payment_complements_service_1 = require("./services/payment-complements.service");
 const receivable_payment_service_1 = require("./services/receivable-payment.service");
 const receivables_export_service_1 = require("./services/receivables-export.service");
 const receivables_service_1 = require("./services/receivables.service");
 const READ = { entityType: 'Accounting', action: 'Read' };
+const READ_CFDI = { entityType: 'electronic_invoices', action: 'Read' };
 const MANAGE = { entityType: 'Accounting', action: 'ManageReceivables' };
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 let ReceivablesController = class ReceivablesController {
@@ -32,11 +34,13 @@ let ReceivablesController = class ReceivablesController {
     exports;
     payments;
     applications;
-    constructor(receivables, exports, payments, applications) {
+    complements;
+    constructor(receivables, exports, payments, applications, complements) {
         this.receivables = receivables;
         this.exports = exports;
         this.payments = payments;
         this.applications = applications;
+        this.complements = complements;
     }
     async aging(query, req) {
         const { documents: _documents, parties: _parties, ...report } = await this.receivables.aging(req.user.tenant_id, query);
@@ -67,6 +71,13 @@ let ReceivablesController = class ReceivablesController {
     }
     createPayment(dto, req) {
         return this.payments.create(req.user.tenant_id, req.user.id, dto);
+    }
+    listComplements(query, req) {
+        return this.complements.list(req.user.tenant_id, query);
+    }
+    async downloadComplements(dto, req, res) {
+        const file = await this.complements.download(req.user.tenant_id, dto);
+        this.send(res, file, file.type);
     }
     assignAgent(dto, req) {
         return this.receivables.assignAgent(req.user.tenant_id, dto);
@@ -190,6 +201,28 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ReceivablesController.prototype, "createPayment", null);
 __decorate([
+    (0, common_1.Get)('complements'),
+    (0, require_permissions_decorator_1.RequirePermissions)(READ, READ_CFDI),
+    (0, swagger_1.ApiOperation)({ summary: 'Complementos de pago (CEP) emitidos en un periodo, sin importar dónde se timbraron' }),
+    __param(0, (0, common_1.Query)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [receivables_dto_1.QueryComplementsDto, Object]),
+    __metadata("design:returntype", void 0)
+], ReceivablesController.prototype, "listComplements", null);
+__decorate([
+    (0, common_1.Post)('complements/download'),
+    (0, common_1.HttpCode)(200),
+    (0, require_permissions_decorator_1.RequirePermissions)(READ, READ_CFDI),
+    (0, swagger_1.ApiOperation)({ summary: 'Descargar complementos: ZIP con PDF y XML, o la relación en Excel' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [receivables_dto_1.DownloadComplementsDto, Object, Object]),
+    __metadata("design:returntype", Promise)
+], ReceivablesController.prototype, "downloadComplements", null);
+__decorate([
     (0, common_1.Post)('agents/assign'),
     (0, require_permissions_decorator_1.RequirePermissions)(MANAGE),
     (0, swagger_1.ApiOperation)({ summary: 'Poner o quitar el agente de cobranza de varios clientes' }),
@@ -256,6 +289,7 @@ exports.ReceivablesController = ReceivablesController = __decorate([
     __metadata("design:paramtypes", [receivables_service_1.ReceivablesService,
         receivables_export_service_1.ReceivablesExportService,
         receivable_payment_service_1.ReceivablePaymentService,
-        payment_application_service_1.PaymentApplicationService])
+        payment_application_service_1.PaymentApplicationService,
+        payment_complements_service_1.PaymentComplementsService])
 ], ReceivablesController);
 //# sourceMappingURL=receivables.controller.js.map

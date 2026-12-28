@@ -126,6 +126,26 @@ export class QueryReceivablePaymentsDto {
   search?: string;
 }
 
+/** Complementos de pago (CEP) por fecha de emisión. */
+export class QueryComplementsDto extends QueryReceivablePaymentsDto {
+  @IsOptional()
+  @IsIn(['live', 'cancelled'])
+  state?: 'live' | 'cancelled';
+}
+
+export class DownloadComplementsDto extends QueryComplementsDto {
+  /** `all`: PDF, XML y la relación en Excel. */
+  @IsIn(['all', 'pdf', 'xml', 'excel'])
+  content: 'all' | 'pdf' | 'xml' | 'excel';
+
+  /** Solo estos; vacío = todos los del periodo. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @IsUUID('all', { each: true })
+  ids?: string[];
+}
+
 export class CreateReceivablePaymentDto {
   @IsArray()
   @ArrayMinSize(1)

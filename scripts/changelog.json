@@ -8796,6 +8796,26 @@
       "version": "0.0.480",
       "shippedAt": "2026-12-28T13:28:35-08:00",
       "module": "sales-orders"
+    },
+    {
+      "id": "20261228-133409",
+      "at": "2026-12-28T13:34:09-08:00",
+      "scope": "both",
+      "message": "Nueva pestaña Complementos (CEP): todos los complementos de pago por periodo, con PDF, XML y descarga en ZIP con su relación en Excel.",
+      "status": "shipped",
+      "version": "0.0.481",
+      "shippedAt": "2026-12-28T13:39:31-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-133409-2",
+      "at": "2026-12-28T13:34:09-08:00",
+      "scope": "frontend",
+      "message": "Aplicar pagos: las cuentas de depósito se agregan ahí mismo, junto a «Cuenta donde cayó».",
+      "status": "shipped",
+      "version": "0.0.481",
+      "shippedAt": "2026-12-28T13:39:31-08:00",
+      "module": "accounting"
     }
   ]
 }
