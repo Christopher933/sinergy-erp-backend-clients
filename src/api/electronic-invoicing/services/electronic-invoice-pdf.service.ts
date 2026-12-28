@@ -734,6 +734,7 @@ export class ElectronicInvoicePdfService {
             cells('Fecha de pago', payment.fecha.replace('T', ' '), 'Monto', this.formatCurrency(payment.monto)),
             cells('Forma de pago', labelFormaPago(payment.formaPago) || payment.formaPago, 'Moneda', payment.moneda),
             cells('No. de operación', payment.operacion, 'Tipo de cambio', payment.tipoCambio),
+            ...(payment.cuenta ? [cells('Cuenta de depósito', payment.cuenta, 'RFC del banco', payment.bancoRfc)] : []),
             [
               label('Cantidad en letra'),
               { ...value(amountInWords(Number(payment.monto) || 0, payment.moneda)), colSpan: 3 },

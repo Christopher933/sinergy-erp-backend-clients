@@ -35,6 +35,7 @@ export declare class UpdateCustomerDto {
     registered_billing_branch_id?: string | null;
     registered_by_user_id?: string | null;
     assigned_seller_user_id?: string | null;
+    collection_agent_user_id?: string | null;
     credit_enabled?: boolean;
     credit_days?: number;
     credit_amount?: number;

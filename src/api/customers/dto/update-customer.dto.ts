@@ -253,6 +253,12 @@ export class UpdateCustomerDto {
     @IsString()
     assigned_seller_user_id?: string | null;
 
+    @ApiProperty({ description: 'Agente de cobranza del cliente', required: false, nullable: true })
+    @Transform(({ value }) => (value === '' ? null : value))
+    @IsOptional()
+    @IsString()
+    collection_agent_user_id?: string | null;
+
     @ApiProperty({
         description:
             'Atajo: activa o desactiva crédito en todas las razones sociales. Preferir PUT /customers/:id/credits',

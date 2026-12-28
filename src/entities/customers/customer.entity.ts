@@ -188,6 +188,14 @@ export class Customer {
     @Column({ name: 'assigned_seller_user_id', nullable: true })
     assigned_seller_user_id: string | null;
 
+    /** Quien le cobra: divide la cartera entre las personas de cobranza. */
+    @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'collection_agent_user_id' })
+    collection_agent_user: User | null;
+
+    @Column({ name: 'collection_agent_user_id', nullable: true })
+    collection_agent_user_id: string | null;
+
     /** Legado. El crédito vigente vive en customer_credits por razón social. */
     @Column({ type: 'boolean', default: false })
     credit_enabled: boolean;

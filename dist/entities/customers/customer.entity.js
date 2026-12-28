@@ -69,6 +69,8 @@ let Customer = class Customer {
     registered_by_user_id;
     assigned_seller_user;
     assigned_seller_user_id;
+    collection_agent_user;
+    collection_agent_user_id;
     credit_enabled;
     credit_days;
     credit_amount;
@@ -279,6 +281,15 @@ __decorate([
     (0, typeorm_1.Column)({ name: 'assigned_seller_user_id', nullable: true }),
     __metadata("design:type", Object)
 ], Customer.prototype, "assigned_seller_user_id", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { nullable: true, onDelete: 'SET NULL' }),
+    (0, typeorm_1.JoinColumn)({ name: 'collection_agent_user_id' }),
+    __metadata("design:type", Object)
+], Customer.prototype, "collection_agent_user", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'collection_agent_user_id', nullable: true }),
+    __metadata("design:type", Object)
+], Customer.prototype, "collection_agent_user_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)

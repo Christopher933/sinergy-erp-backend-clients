@@ -8662,9 +8662,9 @@
       "at": "2026-12-24T12:28:49-08:00",
       "scope": "frontend",
       "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.476",
+      "shippedAt": "2026-12-28T12:50:36-08:00",
       "module": "settings"
     },
     {
@@ -8672,10 +8672,30 @@
       "at": "2026-12-27T12:09:56-08:00",
       "scope": "frontend",
       "message": "La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.476",
+      "shippedAt": "2026-12-28T12:50:36-08:00",
       "module": "pos"
+    },
+    {
+      "id": "20261228-124902",
+      "at": "2026-12-28T12:49:02-08:00",
+      "scope": "both",
+      "message": "Cuentas por cobrar: antigüedad de saldos con vencido y por vencer, estado de cuenta por razón social en PDF y Excel, y agente de cobranza por cliente. Sustituye a Flujo de deuda.",
+      "status": "shipped",
+      "version": "0.0.476",
+      "shippedAt": "2026-12-28T12:50:36-08:00",
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-124902-2",
+      "at": "2026-12-28T12:49:02-08:00",
+      "scope": "both",
+      "message": "Cobranza: marca varias ventas y registra un solo pago, con su cuenta de depósito y el complemento de las facturas PPD.",
+      "status": "shipped",
+      "version": "0.0.476",
+      "shippedAt": "2026-12-28T12:50:36-08:00",
+      "module": "accounting"
     }
   ]
 }

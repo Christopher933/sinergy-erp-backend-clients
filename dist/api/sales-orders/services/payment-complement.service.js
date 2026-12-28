@@ -192,6 +192,7 @@ let PaymentComplementService = class PaymentComplementService {
                     reference: payment.reference,
                     currency: payment.currency,
                     exchangeRate: payment.exchangeRate,
+                    depositAccount: payment.depositAccount,
                     documents: paidDocuments,
                 });
             }

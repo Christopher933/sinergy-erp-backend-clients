@@ -64,6 +64,8 @@ export declare class Customer {
     registered_by_user_id: string | null;
     assigned_seller_user: User | null;
     assigned_seller_user_id: string | null;
+    collection_agent_user: User | null;
+    collection_agent_user_id: string | null;
     credit_enabled: boolean;
     credit_days: number | null;
     credit_amount: number | null;

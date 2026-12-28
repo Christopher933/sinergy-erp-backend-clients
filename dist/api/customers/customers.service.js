@@ -212,6 +212,10 @@ let CustomersService = class CustomersService {
                 (await this.resolveAssignedSellerOrThrow(dto.assigned_seller_user_id, tenantId)) ?? null;
             delete dto.assigned_seller_user_id;
         }
+        if (dto.collection_agent_user_id &&
+            !(await this.userRepo.exists({ where: { id: dto.collection_agent_user_id, tenant_id: tenantId } }))) {
+            throw new common_1.BadRequestException('El agente de cobranza no es un usuario de esta organización');
+        }
         if (dto.registered_by_user_id !== undefined) {
             customer.registered_by_user_id =
                 (await this.resolveRegisteredByUserOrThrow(dto.registered_by_user_id, tenantId)) ?? null;

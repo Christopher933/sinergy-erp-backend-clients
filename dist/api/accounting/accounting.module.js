@@ -33,6 +33,14 @@ const accounting_service_1 = require("./accounting.service");
 const average_cost_report_service_1 = require("./services/average-cost-report.service");
 const global_invoice_auto_service_1 = require("./services/global-invoice-auto.service");
 const global_invoice_service_1 = require("./services/global-invoice.service");
+const bank_account_entity_1 = require("../../entities/accounting/bank-account.entity");
+const receivable_payment_entity_1 = require("../../entities/accounting/receivable-payment.entity");
+const customer_entity_1 = require("../../entities/customers/customer.entity");
+const sales_orders_module_1 = require("../sales-orders/sales-orders.module");
+const receivables_controller_1 = require("./receivables.controller");
+const receivable_payment_service_1 = require("./services/receivable-payment.service");
+const receivables_export_service_1 = require("./services/receivables-export.service");
+const receivables_service_1 = require("./services/receivables.service");
 const customer_debt_ledger_module_1 = require("./customer-debt-ledger.module");
 let AccountingModule = class AccountingModule {
 };
@@ -55,6 +63,9 @@ exports.AccountingModule = AccountingModule = __decorate([
                 global_invoice_entity_1.GlobalInvoice,
                 global_invoice_auto_run_entity_1.GlobalInvoiceAutoRun,
                 global_invoice_order_entity_1.GlobalInvoiceOrder,
+                bank_account_entity_1.BankAccount,
+                receivable_payment_entity_1.ReceivablePayment,
+                customer_entity_1.Customer,
             ]),
             rbac_module_1.RBACModule,
             electronic_invoicing_module_1.ElectronicInvoicingModule,
@@ -62,13 +73,17 @@ exports.AccountingModule = AccountingModule = __decorate([
             pos_shifts_module_1.PosShiftsModule,
             exchange_rate_module_1.ExchangeRateModule,
             customer_debt_ledger_module_1.CustomerDebtLedgerModule,
+            sales_orders_module_1.SalesOrdersModule,
         ],
-        controllers: [accounting_controller_1.AccountingController],
+        controllers: [accounting_controller_1.AccountingController, receivables_controller_1.ReceivablesController],
         providers: [
             accounting_service_1.AccountingService,
             average_cost_report_service_1.AverageCostReportService,
             global_invoice_service_1.GlobalInvoiceService,
             global_invoice_auto_service_1.GlobalInvoiceAutoService,
+            receivables_service_1.ReceivablesService,
+            receivables_export_service_1.ReceivablesExportService,
+            receivable_payment_service_1.ReceivablePaymentService,
         ],
         exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService],
     })

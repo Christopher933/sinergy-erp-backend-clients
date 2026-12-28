@@ -35,6 +35,8 @@ export interface ComplementPayment {
   reference: string | null;
   currency: 'MXN' | 'USD';
   exchangeRate: number | null;
+  /** Cuenta de la empresa donde cayó el pago. */
+  depositAccount?: { number: string; bankRfc: string } | null;
   lines: ComplementPaymentLine[];
 }
 
@@ -273,6 +275,7 @@ export class PaymentComplementService {
           reference: payment.reference,
           currency: payment.currency,
           exchangeRate: payment.exchangeRate,
+          depositAccount: payment.depositAccount,
           documents: paidDocuments,
         });
       }

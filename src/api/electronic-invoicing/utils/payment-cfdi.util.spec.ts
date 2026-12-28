@@ -161,6 +161,18 @@ describe('buildPaymentsComplementXml', () => {
     ]);
   });
 
+  it('lleva la cuenta de depósito solo si el pago es bancario', () => {
+    const depositAccount = { number: '058028930182800170', bankRfc: 'BRM940216EQ6' };
+    const xmlFor = (formaPago: string) =>
+      buildPaymentsComplementXml({
+        ...header,
+        payments: [{ paymentDate: '2026-10-08', formaPago, currency: 'MXN', depositAccount, documents: [doc({})] }],
+      }).xml;
+    expect(xmlFor('03')).toContain('RfcEmisorCtaBen="BRM940216EQ6" CtaBeneficiario="058028930182800170"');
+    expect(readPaymentComplement(xmlFor('03'))[0]).toMatchObject({ cuenta: depositAccount.number, bancoRfc: depositAccount.bankRfc });
+    expect(xmlFor('01')).not.toContain('CtaBen');
+  });
+
   it('factura en dólares pagada en pesos lleva equivalencia', () => {
     const usd = doc({ moneda: 'USD', total: 100, saldoAnterior: 100, pagado: 50, pagadoEnMonedaPago: 955, taxes: iva8(100) });
     const { xml, amountMxn } = buildPaymentsComplementXml({

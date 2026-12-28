@@ -6,14 +6,18 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **27 dic** · POS Ventas · La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.
-- **24 dic** · Configuración · La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.476 · 28 dic
+
+- Configuración · La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.
+- POS Ventas · La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.
+- Cobranza y pagos · Cuentas por cobrar: antigüedad de saldos con vencido y por vencer, estado de cuenta por razón social en PDF y Excel, y agente de cobranza por cliente. Sustituye a Flujo de deuda.
+- Cobranza y pagos · Cobranza: marca varias ventas y registra un solo pago, con su cuenta de depósito y el complemento de las facturas PPD.
 
 #### Versión 0.0.475 · 24 dic
 

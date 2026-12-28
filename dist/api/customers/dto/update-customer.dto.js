@@ -50,6 +50,7 @@ class UpdateCustomerDto {
     registered_billing_branch_id;
     registered_by_user_id;
     assigned_seller_user_id;
+    collection_agent_user_id;
     credit_enabled;
     credit_days;
     credit_amount;
@@ -331,6 +332,13 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", Object)
 ], UpdateCustomerDto.prototype, "assigned_seller_user_id", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Agente de cobranza del cliente', required: false, nullable: true }),
+    (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value)),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], UpdateCustomerDto.prototype, "collection_agent_user_id", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Atajo: activa o desactiva crédito en todas las razones sociales. Preferir PUT /customers/:id/credits',

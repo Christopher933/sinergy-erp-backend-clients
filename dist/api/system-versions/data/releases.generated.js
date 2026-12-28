@@ -3,98 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.410:0.0.410-1797378415900",
-        "version": "0.0.410",
-        "buildId": "0.0.410-1797378415900",
-        "channel": "frontend",
-        "title": "Versión 0.0.410",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "POS en tableta: el menú de sucursal y vendedor se ve ordenado (etiqueta arriba, valor abajo, botón Cambiar) y vuelve a mostrar la terminal.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "POS en tableta: se quitó el botón + de las tarjetas; se agrega el producto tocando la tarjeta.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            },
-            {
-                "scope": "frontend",
-                "message": "Venta directa sin caja (configurable por organización): Registrar venta la cobra en efectivo e imprime el ticket; sin cortes ni caja. También se puede configurar si el POS abre en cuadrícula o en lista. Activado para La Góndola de la Veneci",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_direct_sale"
-                ]
-            },
-            {
-                "scope": "frontend",
-                "message": "POS: botones de categoría arriba de los productos (configurable por organización), el texto ya no se selecciona y en el carrito se puede deslizar a la izquierda para quitar un producto. La Góndola ya tiene sus bebidas por categoría y se qui",
-                "module": "pos",
-                "moduleLabel": "POS Ventas",
-                "requires": [
-                    "pos_category_chips"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-15T23:46:55.900Z"
-    },
-    {
-        "releaseKey": "backend:0.0.376:0.0.376-backend-1797378455329",
-        "version": "0.0.376",
-        "buildId": "0.0.376-backend-1797378455329",
-        "channel": "backend",
-        "title": "Versión 0.0.376",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en inventario"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en accesos y permisos"
-            }
-        ],
-        "releasedAt": "2026-12-15T23:47:35.329Z"
-    },
-    {
-        "releaseKey": "frontend:0.0.411:0.0.411-1797378713471",
-        "version": "0.0.411",
-        "buildId": "0.0.411-1797378713471",
-        "channel": "frontend",
-        "title": "Versión 0.0.411",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Corrección: la app se quedaba en blanco al abrir después de la actualización.",
-                "module": "pos",
-                "moduleLabel": "POS Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-15T23:51:53.471Z"
-    },
-    {
-        "releaseKey": "backend:0.0.377:0.0.377-backend-1797378751567",
-        "version": "0.0.377",
-        "buildId": "0.0.377-backend-1797378751567",
-        "channel": "backend",
-        "title": "Versión 0.0.377",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-15T23:52:31.567Z"
-    },
-    {
         "releaseKey": "frontend:0.0.412:0.0.412-1797379366098",
         "version": "0.0.412",
         "buildId": "0.0.412-1797379366098",
@@ -3818,6 +3726,112 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-24T20:26:48.544Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.512:0.0.512-1798144132572",
+        "version": "0.0.512",
+        "buildId": "0.0.512-1798144132572",
+        "channel": "frontend",
+        "title": "Versión 0.0.512",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            }
+        ],
+        "releasedAt": "2026-12-24T20:28:52.572Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.513:0.0.513-1798402212688",
+        "version": "0.0.513",
+        "buildId": "0.0.513-1798402212688",
+        "channel": "frontend",
+        "title": "Versión 0.0.513",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            }
+        ],
+        "releasedAt": "2026-12-27T20:10:12.688Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.514:0.0.514-1798490965851",
+        "version": "0.0.514",
+        "buildId": "0.0.514-1798490965851",
+        "channel": "frontend",
+        "title": "Versión 0.0.514",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La ventana para quitar un almacén es más ancha y muestra cada cosa en su tarjeta, con sus folios.",
+                "module": "settings",
+                "moduleLabel": "Configuración"
+            },
+            {
+                "scope": "frontend",
+                "message": "La Góndola: el ticket en impresoras Star de computadora ahora se ajusta al ancho del papel (salía muy chico). En Impresoras se puede elegir el tamaño del ticket cuando la impresora es Star TSP100.",
+                "module": "pos",
+                "moduleLabel": "POS Ventas"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cuentas por cobrar: antigüedad de saldos con vencido y por vencer, estado de cuenta por razón social en PDF y Excel, y agente de cobranza por cliente. Sustituye a Flujo de deuda.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cobranza: marca varias ventas y registra un solo pago, con su cuenta de depósito y el complemento de las facturas PPD.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            }
+        ],
+        "releasedAt": "2026-12-28T20:49:25.851Z"
+    },
+    {
+        "releaseKey": "backend:0.0.476:0.0.476-backend-1798491008866",
+        "version": "0.0.476",
+        "buildId": "0.0.476-backend-1798491008866",
+        "channel": "backend",
+        "title": "Versión 0.0.476",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Notas de la versión 0.0.513"
+            },
+            {
+                "scope": "backend",
+                "message": "Notas de versión del frontend 0.0.512"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cobranza y pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en clientes"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación electrónica"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-28T20:50:08.866Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

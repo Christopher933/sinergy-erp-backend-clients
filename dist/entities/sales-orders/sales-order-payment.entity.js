@@ -32,6 +32,7 @@ let SalesOrderPayment = class SalesOrderPayment {
     reference_number;
     notes;
     source;
+    receivable_payment_id;
     creator;
     created_by;
     documents;
@@ -107,6 +108,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 20, default: 'manual' }),
     __metadata("design:type", String)
 ], SalesOrderPayment.prototype, "source", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], SalesOrderPayment.prototype, "receivable_payment_id", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { onDelete: 'RESTRICT', nullable: false }),
     (0, typeorm_1.JoinColumn)({ name: 'created_by' }),

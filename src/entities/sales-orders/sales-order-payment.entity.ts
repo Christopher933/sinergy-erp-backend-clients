@@ -76,6 +76,10 @@ export class SalesOrderPayment {
   @Column({ type: 'varchar', length: 20, default: 'manual' })
   source: string;
 
+  /** Pago de cobranza que cubrió varias órdenes; `null` si se registró en caja o en la orden. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  receivable_payment_id: string | null;
+
   @ManyToOne(() => User, { onDelete: 'RESTRICT', nullable: false })
   @JoinColumn({ name: 'created_by' })
   creator: User;

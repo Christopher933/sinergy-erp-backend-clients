@@ -19,6 +19,7 @@ export declare class SalesOrderPayment {
     reference_number: string | null;
     notes: string | null;
     source: string;
+    receivable_payment_id: string | null;
     creator: User;
     created_by: string;
     documents: SalesOrderPaymentDocument[];

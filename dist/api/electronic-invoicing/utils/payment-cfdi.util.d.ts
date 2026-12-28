@@ -67,6 +67,10 @@ export interface DocumentsPayment {
     reference?: string | null;
     currency: 'MXN' | 'USD';
     exchangeRate?: number | null;
+    depositAccount?: {
+        number: string;
+        bankRfc: string;
+    } | null;
     documents: PaidDocument[];
 }
 export declare function buildPaymentsComplementXml(input: ComplementHeader & {
@@ -100,6 +104,8 @@ export interface PaymentComplementPdfPayment {
     tipoCambio: string;
     monto: string;
     operacion: string;
+    cuenta: string;
+    bancoRfc: string;
     documentos: PaymentComplementPdfDocument[];
 }
 export declare function readPaymentComplement(xml: string): PaymentComplementPdfPayment[];

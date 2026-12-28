@@ -24,6 +24,14 @@ import { AccountingService } from './accounting.service';
 import { AverageCostReportService } from './services/average-cost-report.service';
 import { GlobalInvoiceAutoService } from './services/global-invoice-auto.service';
 import { GlobalInvoiceService } from './services/global-invoice.service';
+import { BankAccount } from '../../entities/accounting/bank-account.entity';
+import { ReceivablePayment } from '../../entities/accounting/receivable-payment.entity';
+import { Customer } from '../../entities/customers/customer.entity';
+import { SalesOrdersModule } from '../sales-orders/sales-orders.module';
+import { ReceivablesController } from './receivables.controller';
+import { ReceivablePaymentService } from './services/receivable-payment.service';
+import { ReceivablesExportService } from './services/receivables-export.service';
+import { ReceivablesService } from './services/receivables.service';
 import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
 
 @Module({
@@ -43,6 +51,9 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
       GlobalInvoice,
       GlobalInvoiceAutoRun,
       GlobalInvoiceOrder,
+      BankAccount,
+      ReceivablePayment,
+      Customer,
     ]),
     RBACModule,
     ElectronicInvoicingModule,
@@ -50,13 +61,17 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
     PosShiftsModule,
     ExchangeRateModule,
     CustomerDebtLedgerModule,
+    SalesOrdersModule,
   ],
-  controllers: [AccountingController],
+  controllers: [AccountingController, ReceivablesController],
   providers: [
     AccountingService,
     AverageCostReportService,
     GlobalInvoiceService,
     GlobalInvoiceAutoService,
+    ReceivablesService,
+    ReceivablesExportService,
+    ReceivablePaymentService,
   ],
   exports: [AccountingService, AverageCostReportService],
 })

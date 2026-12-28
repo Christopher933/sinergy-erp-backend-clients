@@ -134,6 +134,8 @@ export interface DocumentsPayment {
   currency: 'MXN' | 'USD';
   /** Pesos por dólar; solo si el pago es en dólares. */
   exchangeRate?: number | null;
+  /** Cuenta de la empresa donde cayó el pago (CtaBeneficiario). */
+  depositAccount?: { number: string; bankRfc: string } | null;
   documents: PaidDocument[];
 }
 
@@ -221,7 +223,7 @@ export function buildPaymentsComplementXml(
     const fechaPago = resolveFechaPago(payment.paymentDate, newest, input.fecha);
     const tipoCambio = usd ? String(Number(rate.toFixed(6))) : '1';
     return `
-      <pago20:Pago FechaPago="${escapeXml(fechaPago)}" FormaDePagoP="${escapeXml(payment.formaPago)}" MonedaP="${payment.currency}" TipoCambioP="${tipoCambio}" Monto="${money(montoCents)}"${optionalAttr('NumOperacion', payment.reference?.trim().slice(0, 100))}>${doctos.join('')}${impuestosP}
+      <pago20:Pago FechaPago="${escapeXml(fechaPago)}" FormaDePagoP="${escapeXml(payment.formaPago)}" MonedaP="${payment.currency}" TipoCambioP="${tipoCambio}" Monto="${money(montoCents)}"${optionalAttr('NumOperacion', payment.reference?.trim().slice(0, 100))}${depositAccountAttrs(payment)}>${doctos.join('')}${impuestosP}
       </pago20:Pago>`;
   });
 
@@ -242,6 +244,13 @@ function documentTaxes(doc: PaidDocument, paidCents: number): TaxSlice[] {
     const importeCents = tax.tipoFactor === 'Exento' ? 0 : Math.round(baseCents * Number(tax.tasaOCuota));
     return { tax, baseCents, importeCents };
   });
+}
+
+/** El SAT solo acepta cuenta con pagos bancarios: cheque, transferencia y tarjetas. */
+function depositAccountAttrs(payment: DocumentsPayment): string {
+  const account = payment.depositAccount;
+  if (!account || !['02', '03', '04', '28'].includes(payment.formaPago)) return '';
+  return `${optionalAttr('RfcEmisorCtaBen', account.bankRfc)}${optionalAttr('CtaBeneficiario', account.number)}`;
 }
 
 function optionalAttr(name: string, value?: string | null): string {
@@ -329,6 +338,8 @@ export interface PaymentComplementPdfPayment {
   tipoCambio: string;
   monto: string;
   operacion: string;
+  cuenta: string;
+  bancoRfc: string;
   documentos: PaymentComplementPdfDocument[];
 }
 
@@ -344,6 +355,8 @@ export function readPaymentComplement(xml: string): PaymentComplementPdfPayment[
       tipoCambio: readAttr(open, 'TipoCambioP') || '1',
       monto: readAttr(open, 'Monto'),
       operacion: readAttr(open, 'NumOperacion'),
+      cuenta: readAttr(open, 'CtaBeneficiario'),
+      bancoRfc: readAttr(open, 'RfcEmisorCtaBen'),
       documentos: (block.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*\/?>/gi) ?? []).map((docto) => {
         const equivalencia = readAttr(docto, 'EquivalenciaDR') || '1';
         const rate = Number(equivalencia);

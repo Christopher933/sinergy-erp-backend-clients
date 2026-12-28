@@ -16,6 +16,10 @@ export interface ComplementPayment {
     reference: string | null;
     currency: 'MXN' | 'USD';
     exchangeRate: number | null;
+    depositAccount?: {
+        number: string;
+        bankRfc: string;
+    } | null;
     lines: ComplementPaymentLine[];
 }
 export interface ComplementDocument {

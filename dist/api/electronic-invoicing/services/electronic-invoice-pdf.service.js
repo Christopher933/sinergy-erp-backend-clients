@@ -640,6 +640,7 @@ let ElectronicInvoicePdfService = ElectronicInvoicePdfService_1 = class Electron
                         cells('Fecha de pago', payment.fecha.replace('T', ' '), 'Monto', this.formatCurrency(payment.monto)),
                         cells('Forma de pago', (0, cfdi_catalog_labels_1.labelFormaPago)(payment.formaPago) || payment.formaPago, 'Moneda', payment.moneda),
                         cells('No. de operación', payment.operacion, 'Tipo de cambio', payment.tipoCambio),
+                        ...(payment.cuenta ? [cells('Cuenta de depósito', payment.cuenta, 'RFC del banco', payment.bancoRfc)] : []),
                         [
                             label('Cantidad en letra'),
                             { ...value((0, amount_in_words_util_1.amountInWords)(Number(payment.monto) || 0, payment.moneda)), colSpan: 3 },

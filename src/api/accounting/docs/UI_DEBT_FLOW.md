@@ -2,6 +2,10 @@
 
 Histórico descargable de lo que el cliente nos debe. Dos vistas, mismo corte de fechas que Existencia de inventarios.
 
+## 2026-12-28 — La pantalla ahora es Cuentas por cobrar
+
+- La pestaña «Flujo de deuda» se quitó; la sustituye `UI_RECEIVABLES.md`. Estos endpoints siguen activos.
+
 ## 2026-12-23 — Misma regla que Cuentas por cobrar
 
 - Entran las órdenes con `is_credit` y, además, las que no lo tienen si el cliente tiene crédito activo (`customer_credits.credit_enabled = 1`) en esa razón social. Sustituye la regla del 2026-11-03 de solo `is_credit`.
