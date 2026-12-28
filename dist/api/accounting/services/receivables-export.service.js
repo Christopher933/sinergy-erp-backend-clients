@@ -60,9 +60,12 @@ const fiscal_configuration_entity_1 = require("../../../entities/billing/fiscal-
 const customer_debt_ledger_util_1 = require("../utils/customer-debt-ledger.util");
 const receivables_util_1 = require("../utils/receivables.util");
 const receivables_service_1 = require("./receivables.service");
-const MONEY = '#,##0.00;[Red]-#,##0.00;-';
+const MONEY = '#,##0.00_);(#,##0.00)';
 const DAY = 'mmm d yy';
 const FONT = 'Arial';
+const REPORT_FONT = 'Aptos Narrow';
+const HEADER_BLUE = 'FF333399';
+const BAND_RED = 'FFFF0000';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fonts = {
     Roboto: {
@@ -99,7 +102,7 @@ let ReceivablesExportService = class ReceivablesExportService {
         const company = await this.companyName(tenantId, report.documents.map((document) => document.fiscal_configuration_id));
         return {
             buffer: await buildAgingWorkbook(report, company, query.detail ?? 'company'),
-            filename: `antiguedad-saldos-${report.cut_date}.xlsx`,
+            filename: `antiguedad-de-saldos-y-pronostico-de-cobranza-${report.cut_date}.xlsx`,
         };
     }
     async statementExcel(tenantId, query) {
@@ -225,20 +228,26 @@ function columnLetter(index) {
         name = String.fromCharCode(65 + ((value - 1) % 26)) + name;
     return name;
 }
-function titles(sheet, lines) {
+const edges = (...sides) => Object.fromEntries(sides.map((side) => [side, { style: 'thin', color: { argb: 'FF000000' } }]));
+const BOX = edges('top', 'bottom', 'left', 'right');
+function titles(sheet, currency, lines, from, to) {
+    if (currency) {
+        sheet.getCell(2, 1).value = `Moneda: ${currency}`;
+        sheet.getCell(2, 1).font = { name: REPORT_FONT, size: 11 };
+    }
     lines.forEach((line, index) => {
-        const cell = sheet.getCell(index + 1, 1);
+        for (let column = from; column <= to; column += 1)
+            sheet.getCell(index + 1, column).alignment = { horizontal: 'centerContinuous' };
+        const cell = sheet.getCell(index + 1, from);
         cell.value = line;
-        cell.font = { name: FONT, size: index === 0 ? 13 : 10, bold: index < 2, color: { argb: index < 2 ? 'FF0F172A' : 'FF475569' } };
+        cell.font = { name: REPORT_FONT, size: index === 0 ? 12 : 11, bold: index > 0 };
     });
 }
-function headerRow(row) {
-    row.eachCell((cell) => {
-        cell.font = { name: FONT, size: 9, bold: true };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        cell.border = { bottom: { style: 'thin', color: { argb: 'FF94A3B8' } } };
-    });
+function headerCell(cell, color = HEADER_BLUE) {
+    cell.font = { name: REPORT_FONT, size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    cell.border = edges('top', 'bottom');
 }
 async function buildAgingWorkbook(report, company, detail) {
     const workbook = new ExcelJS.Workbook();
@@ -249,64 +258,82 @@ async function buildAgingWorkbook(report, company, detail) {
         const byDocument = detail === 'document';
         const lead = [
             { header: 'Código', width: 24 },
-            { header: 'Razón social', width: 44 },
-            { header: 'Agente de cobranza', width: 22 },
-            { header: 'Días de crédito', width: 10 },
+            { header: 'Nombre (Cliente)', width: 44 },
+            { header: 'Nombre (Agente)', width: 24, hidden: detail === 'branch' },
+            { header: 'Días de Crédito', width: 10, hidden: detail === 'branch' },
             ...(byDocument
                 ? [
                     { header: 'Documento', width: 15 },
                     { header: 'Factura', width: 14 },
-                    { header: 'Fecha', width: 12 },
-                    { header: 'Vence', width: 12 },
-                    { header: 'Días vencidos', width: 10 },
+                    { header: 'Fecha Documento', width: 12 },
+                    { header: 'Fecha Vencimiento', width: 12 },
+                    { header: 'Días Vencidos', width: 10 },
+                    { header: 'Días por Vencer', width: 10 },
                 ]
-                : [{ header: 'Documentos', width: 12 }]),
+                : [{ header: 'Documentos', width: 12, hidden: detail === 'branch' }]),
         ];
-        const sheet = workbook.addWorksheet(currency === 'MXN' ? 'Antigüedad' : 'Antigüedad USD', {
-            views: [{ state: 'frozen', ySplit: 5, xSplit: 2 }],
-            pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:5' },
-        });
-        titles(sheet, [company, 'Antigüedad de saldos y pronóstico de cobranza', `Al ${showDay(report.cut_date)} · ${currency === 'MXN' ? 'Pesos' : 'Dólares'}`]);
         const first = lead.length + 1;
-        const headers = [
+        const gap = first + 5;
+        const lastColumn = first + 11;
+        const letter = (offset) => columnLetter(first + offset);
+        const sheet = workbook.addWorksheet(currency === 'MXN' ? 'Antigüedad' : 'Antigüedad USD', {
+            views: [{ state: 'frozen', ySplit: 5, xSplit: 2, showGridLines: false }],
+            pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:5' },
+        });
+        titles(sheet, currency === 'MXN' ? 'Peso Mexicano' : 'Dólar Americano', [company, 'Antigüedad de Saldos y Pronóstico de Cobranza de Clientes', `Fecha de Corte: ${showDay(report.cut_date)}`], first, lastColumn);
+        const buckets = report.bucket_labels.map((label) => (label.endsWith('o más') ? label.replace(' o más', ' Días o más') : `${label} Días`));
+        sheet.getRow(5).values = [
             ...lead.map((column) => column.header),
-            ...report.bucket_labels,
-            'Total vencido',
-            ...report.bucket_labels,
-            'Total por vencer',
+            'Total Vencido',
+            ...buckets,
+            null,
+            'Total por Vencer',
+            ...buckets,
             'Total',
         ];
-        sheet.getRow(5).values = headers;
-        sheet.getRow(4).getCell(first).value = 'VENCIDO (días)';
-        sheet.getRow(4).getCell(first + 5).value = 'POR VENCER (días)';
-        for (let column = 1; column <= headers.length; column += 1)
-            sheet.getRow(4).getCell(column).value ??= '';
-        sheet.mergeCells(4, first, 4, first + 4);
-        sheet.mergeCells(4, first + 5, 4, first + 9);
-        headerRow(sheet.getRow(4));
-        headerRow(sheet.getRow(5));
-        sheet.getRow(5).height = 28;
-        lead.forEach((column, index) => (sheet.getColumn(index + 1).width = column.width));
-        for (let index = 0; index < 11; index += 1)
-            sheet.getColumn(first + index).width = 14;
+        for (let column = 1; column <= lastColumn; column += 1)
+            if (column !== gap)
+                headerCell(sheet.getCell(5, column));
+        for (const [start, text] of [[first + 1, 'SALDOS VENCIDOS'], [gap + 2, 'SALDOS POR VENCER']]) {
+            sheet.getCell(4, start).value = text;
+            for (let column = start; column < start + 4; column += 1) {
+                headerCell(sheet.getCell(4, column), BAND_RED);
+                sheet.getCell(4, column).alignment = { horizontal: 'centerContinuous' };
+            }
+        }
+        sheet.getRow(5).height = byDocument || detail === 'company' ? 30 : 18;
+        lead.forEach((column, index) => {
+            const target = sheet.getColumn(index + 1);
+            target.width = column.width;
+            if (column.hidden) {
+                target.outlineLevel = 1;
+                target.hidden = true;
+            }
+        });
+        for (let column = first; column <= lastColumn; column += 1)
+            sheet.getColumn(column).width = column === gap ? 2.5 : 16;
         const addRow = (values, amounts) => {
             const number = sheet.rowCount + 1;
-            const letter = (offset) => columnLetter(first + offset);
             const overdue = amounts.overdue_buckets.reduce((total, value) => total + value, 0);
             const upcoming = amounts.upcoming_buckets.reduce((total, value) => total + value, 0);
             const row = sheet.addRow([
                 ...values,
+                { formula: `SUM(${letter(1)}${number}:${letter(4)}${number})`, result: overdue },
                 ...amounts.overdue_buckets,
-                { formula: `SUM(${letter(0)}${number}:${letter(3)}${number})`, result: overdue },
+                null,
+                { formula: `SUM(${letter(7)}${number}:${letter(10)}${number})`, result: upcoming },
                 ...amounts.upcoming_buckets,
-                { formula: `SUM(${letter(5)}${number}:${letter(8)}${number})`, result: upcoming },
-                { formula: `${letter(4)}${number}+${letter(9)}${number}`, result: overdue + upcoming },
+                { formula: `${letter(0)}${number}+${letter(6)}${number}`, result: overdue + upcoming },
             ]);
-            row.font = { name: FONT, size: 9 };
-            for (let index = 0; index < 11; index += 1)
-                row.getCell(first + index).numFmt = MONEY;
-            for (const index of [4, 9, 10])
-                row.getCell(first + index).font = { name: FONT, size: 9, bold: true };
+            for (let column = 1; column <= lastColumn; column += 1) {
+                if (column === gap)
+                    continue;
+                const cell = row.getCell(column);
+                cell.font = { name: REPORT_FONT, size: 11 };
+                cell.border = BOX;
+                if (column >= first)
+                    cell.numFmt = MONEY;
+            }
         };
         const rows = report.rows.filter((row) => row.currency === currency);
         if (detail === 'company') {
@@ -316,7 +343,8 @@ async function buildAgingWorkbook(report, company, detail) {
             }
         }
         else if (detail === 'branch') {
-            for (const row of rows.flatMap((group) => group.branches)) {
+            const branches = rows.flatMap((group) => group.branches);
+            for (const row of branches.sort((a, b) => (a.code ?? '').localeCompare(b.code ?? '', 'es'))) {
                 addRow([row.code, row.name, agentOf(row.agent_ids), row.credit_days, row.documents], row);
             }
         }
@@ -341,6 +369,7 @@ async function buildAgingWorkbook(report, company, detail) {
                     excelDay(document.date),
                     excelDay(document.due_date),
                     Math.max(0, days),
+                    Math.max(0, -days),
                 ], amounts);
                 sheet.lastRow.getCell(7).numFmt = DAY;
                 sheet.lastRow.getCell(8).numFmt = DAY;
@@ -349,27 +378,28 @@ async function buildAgingWorkbook(report, company, detail) {
         const last = sheet.rowCount;
         if (last > 5) {
             const sums = report.totals.find((total) => total.currency === currency);
-            const results = [...sums.overdue_buckets, sums.overdue, ...sums.upcoming_buckets, sums.upcoming, sums.total];
+            const results = [sums.overdue, ...sums.overdue_buckets, null, sums.upcoming, ...sums.upcoming_buckets, sums.total];
             const total = sheet.addRow([
-                'TOTAL',
-                ...Array(lead.length - 1).fill(null),
-                ...results.map((result, index) => {
-                    const letter = columnLetter(first + index);
-                    return { formula: `SUM(${letter}6:${letter}${last})`, result };
-                }),
+                null,
+                'TOTAL REPORTE:',
+                ...Array(lead.length - 2).fill(null),
+                ...results.map((result, index) => (result == null ? null : { formula: `SUM(${letter(index)}6:${letter(index)}${last})`, result })),
             ]);
-            total.eachCell({ includeEmpty: true }, (cell, index) => {
-                cell.font = { name: FONT, size: 10, bold: true };
-                cell.border = { top: { style: 'thin' }, bottom: { style: 'double' } };
-                if (index >= first)
+            for (let column = 1; column <= lastColumn; column += 1) {
+                if (column === gap)
+                    continue;
+                const cell = total.getCell(column);
+                cell.font = { name: REPORT_FONT, size: 11, bold: true };
+                cell.border = column >= first ? BOX : edges('top', 'bottom');
+                if (column >= first)
                     cell.numFmt = MONEY;
-            });
-            sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: last, column: headers.length } };
+            }
+            sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: last, column: lead.length } };
         }
     }
     return Buffer.from(await workbook.xlsx.writeBuffer());
 }
-const STATEMENT_COLUMNS = ['Fecha', 'Documento', 'Factura', 'Concepto', 'Cargos', 'Abonos', 'Saldo documento', 'Vence', 'Días vencidos', 'Referencia'];
+const STATEMENT_COLUMNS = ['Fecha', 'Documento', 'Factura', 'Concepto', 'Cargos', 'Abonos', 'Saldo Documento', 'Vence', 'Días Vencidos', 'Referencia'];
 function statementRange(report) {
     const range = report.date_from ? `Del ${showDay(report.date_from)} al ${showDay(report.date_to)}` : `Al ${showDay(report.date_to)}`;
     return `${range} · ${report.only_pending ? 'Solo con saldo pendiente' : 'Todos los movimientos'}`;
@@ -377,31 +407,44 @@ function statementRange(report) {
 async function buildStatementWorkbook(report, company) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Estado de cuenta', {
-        views: [{ state: 'frozen', ySplit: 5 }],
-        pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '5:5' },
+        views: [{ state: 'frozen', ySplit: 4, showGridLines: false }],
+        pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:4' },
     });
-    titles(sheet, [company, 'Estado de cuenta de clientes', statementRange(report)]);
-    sheet.getRow(5).values = STATEMENT_COLUMNS;
-    headerRow(sheet.getRow(5));
-    [12, 16, 14, 26, 15, 15, 16, 12, 10, 24].forEach((width, index) => (sheet.getColumn(index + 1).width = width));
-    const label = (text, cell) => {
-        cell.value = text;
-        cell.font = { name: FONT, size: 10, bold: true };
+    const currencies = [...new Set(report.sections.map((section) => section.currency))];
+    const currencyName = currencies.length > 1 ? 'Peso Mexicano y Dólar Americano' : currencies[0] === 'USD' ? 'Dólar Americano' : 'Peso Mexicano';
+    titles(sheet, currencyName, [company, 'Estado de Cuenta de Clientes', statementRange(report)], 4, 8);
+    sheet.getRow(4).values = STATEMENT_COLUMNS;
+    STATEMENT_COLUMNS.forEach((_, index) => headerCell(sheet.getCell(4, index + 1)));
+    sheet.getRow(4).height = 30;
+    [14, 16, 14, 28, 17, 17, 17, 13, 10, 26].forEach((width, index) => (sheet.getColumn(index + 1).width = width));
+    const text = (cell, value, bold = false) => {
+        cell.value = value;
+        cell.font = { name: REPORT_FONT, size: 11, bold };
     };
-    const amount = (cell, value) => {
+    const amount = (cell, value, bold = false) => {
         cell.value = value;
         cell.numFmt = MONEY;
-        cell.font = { name: FONT, size: 10, bold: true };
+        cell.font = { name: REPORT_FONT, size: 11, bold };
+        cell.border = BOX;
     };
     const summaries = new Map();
-    for (const section of report.sections) {
-        sheet.addRow([]);
-        const title = sheet.addRow([]);
-        label(`${section.code}${section.currency === 'USD' ? ' · USD' : ''}`, title.getCell(1));
-        label(section.company === section.code ? '' : section.company, title.getCell(4));
-        title.eachCell((cell) => (cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }));
+    report.sections.forEach((section, position) => {
+        if (position)
+            sheet.addRow([]);
+        const client = sheet.addRow([]);
+        text(client.getCell(1), 'Cliente:', true);
+        text(client.getCell(2), `${section.code}${section.currency === 'USD' ? ' · USD' : ''}`, true);
+        const name = sheet.addRow([]);
+        text(name.getCell(1), 'Nombre:', true);
+        text(name.getCell(2), section.company, true);
+        const initial = sheet.addRow([]);
+        text(initial.getCell(5), 'Saldo Inicial');
+        amount(initial.getCell(7), section.opening);
+        initial.getCell(5).border = edges('top', 'bottom', 'left');
+        initial.getCell(6).border = edges('top', 'bottom');
+        initial.getCell(7).border = edges('top', 'bottom', 'right');
         const start = sheet.rowCount + 1;
-        for (const row of section.rows) {
+        section.rows.forEach((row, index) => {
             const added = sheet.addRow([
                 excelDay(row.date),
                 row.folio,
@@ -414,45 +457,61 @@ async function buildStatementWorkbook(report, company) {
                 row.days_overdue && row.days_overdue > 0 ? row.days_overdue : null,
                 row.reference,
             ]);
-            added.font = { name: FONT, size: 9 };
+            const sides = ['left', 'right'];
+            if (index === 0)
+                sides.push('top');
+            if (index === section.rows.length - 1)
+                sides.push('bottom');
+            for (let column = 1; column <= STATEMENT_COLUMNS.length; column += 1) {
+                added.getCell(column).font = { name: REPORT_FONT, size: 11 };
+                added.getCell(column).border = edges(...sides);
+            }
             for (const column of [5, 6, 7])
                 added.getCell(column).numFmt = MONEY;
-            for (const column of [1, 8])
+            for (const column of [1, 8]) {
                 added.getCell(column).numFmt = DAY;
-        }
+                added.getCell(column).alignment = { horizontal: column === 1 ? 'left' : 'right' };
+            }
+        });
         const end = sheet.rowCount;
         const sumOf = (letter) => (end >= start ? `SUM(${letter}${start}:${letter}${end})` : '0');
-        const line = (text, value) => {
+        const totals = sheet.addRow([]);
+        const at = totals.number;
+        amount(totals.getCell(5), { formula: sumOf('E'), result: section.charges });
+        amount(totals.getCell(6), { formula: sumOf('F'), result: section.payments });
+        amount(totals.getCell(7), { formula: `G${initial.number}+E${at}-F${at}`, result: section.closing });
+        text(sheet.addRow([]).getCell(3), 'Resumen');
+        const line = (label, value) => {
             const row = sheet.addRow([]);
-            label(text, row.getCell(4));
+            text(row.getCell(4), label);
             amount(row.getCell(5), value);
             return `E${row.number}`;
         };
-        const opening = line('Saldo inicial', section.opening);
-        const charges = line('(+) Cargos', { formula: sumOf('E'), result: section.charges });
-        const payments = line('(−) Abonos', { formula: sumOf('F'), result: section.payments });
-        const closing = line('(=) Saldo final', { formula: `${opening}+${charges}-${payments}`, result: section.closing });
+        const opening = line('Saldo Inicial', { formula: `G${initial.number}`, result: section.opening });
+        const charges = line('(+) Cargos', { formula: `E${at}`, result: section.charges });
+        const payments = line('(-) Abonos', { formula: `F${at}`, result: section.payments });
+        const closing = line('(=) Saldo Final', { formula: `${opening}+${charges}-${payments}`, result: section.closing });
         const all = summaries.get(section.currency) ?? { opening: [], charges: [], payments: [], closing: [] };
         summaries.set(section.currency, all);
         all.opening.push(opening);
         all.charges.push(charges);
         all.payments.push(payments);
         all.closing.push(closing);
-    }
+    });
     if (report.sections.length > 1) {
         for (const total of report.totals) {
             const cells = summaries.get(total.currency);
             sheet.addRow([]);
-            label(`TOTAL GENERAL${total.currency === 'USD' ? ' USD' : ''}`, sheet.addRow([]).getCell(4));
-            for (const [text, key] of [['Saldo inicial', 'opening'], ['(+) Cargos', 'charges'], ['(−) Abonos', 'payments'], ['(=) Saldo final', 'closing']]) {
+            text(sheet.addRow([]).getCell(3), `TOTAL REPORTE${total.currency === 'USD' ? ' USD' : ''}:`, true);
+            for (const [label, key] of [['Saldo Inicial', 'opening'], ['(+) Cargos', 'charges'], ['(-) Abonos', 'payments'], ['(=) Saldo Final', 'closing']]) {
                 const row = sheet.addRow([]);
-                label(text, row.getCell(4));
-                amount(row.getCell(5), { formula: cells[key].join('+'), result: total[key] });
+                text(row.getCell(4), label, true);
+                amount(row.getCell(5), { formula: cells[key].join('+'), result: total[key] }, true);
             }
         }
     }
     if (!report.sections.length)
-        label('Sin movimientos en este periodo.', sheet.addRow([]).getCell(1));
+        text(sheet.addRow([]).getCell(1), 'Sin movimientos en este periodo.');
     return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 function statementPdfDefinition(report, company) {

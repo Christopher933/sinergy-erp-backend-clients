@@ -8818,6 +8818,16 @@
       "module": "accounting"
     },
     {
+      "id": "20261228-141347",
+      "at": "2026-12-28T14:13:47-08:00",
+      "scope": "both",
+      "message": "Cobranza: los Excel de antigüedad de saldos y estado de cuenta tienen el acomodo de los reportes originales y salen primero en Descargar Excel, con su nombre de siempre.",
+      "status": "shipped",
+      "version": "0.0.482",
+      "shippedAt": "2026-12-28T14:18:27-08:00",
+      "module": "accounting"
+    },
+    {
       "id": "20261228-142535",
       "at": "2026-12-28T14:25:35-08:00",
       "scope": "both",
@@ -8827,8 +8837,7 @@
       "shippedAt": null,
       "module": "logistics",
       "requires": [
-        "shippings",
-        "trucks"
+        "delivery_billing"
       ]
     },
     {
@@ -8839,7 +8848,10 @@
       "status": "pending",
       "version": null,
       "shippedAt": null,
-      "module": "logistics"
+      "module": "logistics",
+      "requires": [
+        "driver_returns"
+      ]
     },
     {
       "id": "20261228-142536-2",
@@ -8849,7 +8861,10 @@
       "status": "pending",
       "version": null,
       "shippedAt": null,
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "delivery_billing"
+      ]
     },
     {
       "id": "20261228-142536-3",
@@ -8859,7 +8874,10 @@
       "status": "pending",
       "version": null,
       "shippedAt": null,
-      "module": "sales-orders"
+      "module": "sales-orders",
+      "requires": [
+        "delivery_billing"
+      ]
     },
     {
       "id": "20261228-142536-4",
