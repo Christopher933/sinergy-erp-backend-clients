@@ -16,7 +16,7 @@ export declare class DriverReturnService {
     constructor(dataSource: DataSource, rules: ControlDeskSettingsService, salesOrders: SalesOrderService, shifts: PosShiftsService, unitReturns: UnitReturnsService, delivery: ShippingDeliveryService);
     list(tenantId: string, query: QueryDriverReturnsDto): Promise<DriverReturnView[]>;
     findOne(tenantId: string, id: string): Promise<DriverReturnView>;
-    start(tenantId: string, id: string): Promise<DriverReturnView>;
+    start(tenantId: string, userId: string, id: string): Promise<DriverReturnView>;
     check(tenantId: string, userId: string, id: string, documentId: string, dto: CheckShippingDocumentDto): Promise<DriverReturnView>;
     close(tenantId: string, userId: string, id: string, notes?: string): Promise<{
         warnings: string[];
@@ -39,6 +39,7 @@ export declare class DriverReturnService {
         cashier_name: string | null;
         notes: string | null;
         returned_at: string | null;
+        goods_done: number;
         goods_reviewed: boolean;
         documents: import("../utils/driver-return.util").ReturnDocument[];
     }>;

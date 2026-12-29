@@ -19,6 +19,10 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ### Diciembre 2026
 
+#### Versión 0.0.485 · 28 dic
+
+- Logística · Retorno de unidad queda en una sola sección, por día y por envío: paso 1 mercancía, paso 2 facturas y efectivo, con un solo inicio. Ya no existen Recepción de choferes ni Recepción en Caja por separado.
+
 #### Versión 0.0.484 · 28 dic
 
 - Órdenes de venta · Nuevo filtro Cliente que busca por razón social, nombre, teléfono o RFC. Se puede elegir un cliente o todos los que comparten la razón social.

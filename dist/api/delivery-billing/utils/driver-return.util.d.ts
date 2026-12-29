@@ -32,6 +32,7 @@ export interface DriverReturnBase {
     cashier_name: string | null;
     notes: string | null;
     returned_at: string | null;
+    goods_done: number;
     goods_reviewed: boolean;
     documents: ReturnDocument[];
 }

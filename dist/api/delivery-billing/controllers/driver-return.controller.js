@@ -41,7 +41,7 @@ let DriverReturnController = class DriverReturnController {
         (0, send_pdf_util_1.sendPdf)(res, await this.service.receiptPdf(req.user.tenant_id, id));
     }
     start(id, req) {
-        return this.service.start(req.user.tenant_id, id);
+        return this.service.start(req.user.tenant_id, req.user.id, id);
     }
     check(id, documentId, dto, req) {
         return this.service.check(req.user.tenant_id, req.user.id, id, documentId, dto);
@@ -127,7 +127,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], DriverReturnController.prototype, "close", null);
 exports.DriverReturnController = DriverReturnController = __decorate([
-    (0, swagger_1.ApiTags)('Recepción de choferes'),
+    (0, swagger_1.ApiTags)('Retorno de unidad · Caja'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('tenant/driver-returns'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, tenant_module_validation_guard_1.TenantModuleValidationGuard, permission_guard_1.PermissionGuard),

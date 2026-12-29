@@ -18,7 +18,7 @@ import { buildDriversReport, buildReturnReceipt, renderSheet } from '../utils/dr
 import { loadOrderBalances } from '../utils/order-documents.util';
 
 const SHIPPING_SQL = `
-  SELECT sh.id, sh.folio, DATE_FORMAT(sh.shipping_date, '%Y-%m-%d') AS date, sh.status, sh.cash_started_at, sh.cash_closed_at,
+  SELECT sh.id, sh.folio, DATE_FORMAT(sh.shipping_date, '%Y-%m-%d') AS date, sh.status, COALESCE(sh.cash_started_at, sh.return_started_at) AS started_at, sh.cash_closed_at,
          sh.cash_expected, sh.cash_received, sh.cash_notes, sh.returned_at, t.name AS truck_name, t.placa AS truck_placa,
          b.code AS branch_name,
          COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email, sh.external_carrier_name) AS driver_name,
@@ -52,8 +52,9 @@ export class DriverReturnService {
       params.push(...values);
     };
     const status = query.status ?? 'pending';
-    if (status === 'pending') add(`sh.status = 'En Ruta' AND sh.cash_closed_at IS NULL`);
-    else if (status === 'closed') add('sh.cash_closed_at IS NOT NULL');
+    // Sigue pendiente hasta terminar los dos pasos: mercancía y Caja.
+    if (status === 'pending') add(`sh.status = 'En Ruta'`);
+    else if (status === 'closed') add(`(sh.status <> 'En Ruta' AND sh.cash_closed_at IS NOT NULL)`);
     else add(`(sh.status = 'En Ruta' OR sh.cash_closed_at IS NOT NULL)`);
     if (query.billing_branch_id) add('sh.origin_billing_branch_id = ?', query.billing_branch_id);
     if (query.date_from) add('sh.shipping_date >= ?', query.date_from.slice(0, 10));
@@ -70,11 +71,18 @@ export class DriverReturnService {
     return this.view(tenantId, id);
   }
 
-  /** El chofer llegó y Caja empieza a revisar. */
-  async start(tenantId: string, id: string): Promise<DriverReturnView> {
+  /** La unidad llegó: un solo inicio para mercancía y Caja. Desde aquí Logística ya no mueve sus órdenes. */
+  async start(tenantId: string, userId: string, id: string): Promise<DriverReturnView> {
     await this.openShipping(tenantId, id);
-    await this.dataSource.query(`UPDATE shippings SET cash_started_at = COALESCE(cash_started_at, NOW()) WHERE id = ? AND tenant_id = ?`, [id, tenantId]);
-    await this.delivery.emitChange(tenantId, id, { source: 'cash' });
+    await this.dataSource.query(
+      `UPDATE shippings
+          SET cash_started_at = COALESCE(cash_started_at, NOW()),
+              return_started_by = IF(return_started_at IS NULL, ?, return_started_by),
+              return_started_at = COALESCE(return_started_at, NOW())
+        WHERE id = ? AND tenant_id = ?`,
+      [userId, id, tenantId],
+    );
+    await this.delivery.emitChange(tenantId, id, { return_started: true, source: 'cash' });
     return this.findOne(tenantId, id);
   }
 
@@ -234,11 +242,12 @@ export class DriverReturnService {
         unit: [shipping.truck_name, shipping.truck_placa].filter(Boolean).join(' · ') || null,
         branch_name: shipping.branch_name,
         route: shipping.planner_name || [...new Set(own.map((row) => row.route_name).filter(Boolean))].join(', ') || null,
-        started_at: iso(shipping.cash_started_at),
+        started_at: iso(shipping.started_at),
         closed_at: iso(shipping.cash_closed_at),
         cashier_name: shipping.cashier_name,
         notes: shipping.cash_notes,
         returned_at: iso(shipping.returned_at),
+        goods_done: own.filter((row) => !!row.approved_status).length,
         goods_reviewed: own.every((row) => !!row.approved_status),
         documents: own.map((row) => {
           const balance = balances.get(row.sales_order_id) ?? 0;

@@ -37,6 +37,8 @@ export interface DriverReturnBase {
   cashier_name: string | null;
   notes: string | null;
   returned_at: string | null;
+  /** Órdenes con la mercancía ya revisada. */
+  goods_done: number;
   /** Almacén ya aprobó todas las órdenes. */
   goods_reviewed: boolean;
   documents: ReturnDocument[];

@@ -2,6 +2,12 @@
 
 Proceso y reglas: `PROCESS_DELIVERY_PIPELINE.md`. Regla: `cash_return`.
 
+## 2026-12-28 — Un solo retorno por envío
+- `POST /:id/start` también marca `return_started_at/by`: un inicio para mercancía y Caja. `started_at` toma el primero que exista.
+- `status=pending`: en ruta, aunque Caja ya haya cerrado. `closed`: los dos pasos terminados.
+- Cada envío trae `goods_done` (órdenes con mercancía revisada).
+- Migración `1799460000000`: el módulo se llama «Retorno de unidad · Caja».
+
 ## 2026-12-28 — Creación
 
 | Método | Ruta | Permiso | Qué hace |

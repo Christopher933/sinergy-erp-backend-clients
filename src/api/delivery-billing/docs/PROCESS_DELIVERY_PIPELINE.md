@@ -21,8 +21,8 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 | 4 | **Facturación** | Facturación | Cada orden del envío con su factura, remisión o notificación | `billing_before_departure` |
 | 5 | Iniciar viaje | Logística o chofer | Unidad en ruta y hoja del chofer | Siempre (la hoja y el candado: `billing_before_departure`) |
 | 6 | Entregas | Chofer | Completa, parcial o no entregada | Siempre |
-| 7 | Retorno de mercancía | Almacén | Qué regresó, merma y qué se repone | Siempre (`redelivery_on_return` pregunta si se repone) |
-| 8 | **Recepción del chofer** | Caja | Documentos de regreso y efectivo entregado | `cash_return` |
+| 7 | Retorno de unidad, paso 1: mercancía | Almacén | Qué regresó, merma y qué se repone | Siempre (`redelivery_on_return` pregunta si se repone) |
+| 8 | **Retorno de unidad, paso 2: facturas y efectivo** | Caja | Documentos de regreso y efectivo entregado | `cash_return` |
 | 9 | Unidad libre | Sistema | Envío Completado; la unidad puede salir otra vez | Siempre |
 
 ## 2. Reglas por empresa

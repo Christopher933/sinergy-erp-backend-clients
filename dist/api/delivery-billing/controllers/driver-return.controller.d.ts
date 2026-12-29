@@ -30,6 +30,7 @@ export declare class DriverReturnController {
         cashier_name: string | null;
         notes: string | null;
         returned_at: string | null;
+        goods_done: number;
         goods_reviewed: boolean;
         documents: import("../utils/driver-return.util").ReturnDocument[];
     }>;
