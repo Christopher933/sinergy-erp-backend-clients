@@ -18,13 +18,16 @@ const advance_cfdi_util_1 = require("../../electronic-invoicing/utils/advance-cf
 const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const payment_application_util_1 = require("../utils/payment-application.util");
+const order_document_service_1 = require("../../sales-orders/services/order-document.service");
 const receivables_service_1 = require("./receivables.service");
 let PaymentApplicationService = class PaymentApplicationService {
     dataSource;
     receivables;
-    constructor(dataSource, receivables) {
+    orderDocuments;
+    constructor(dataSource, receivables, orderDocuments) {
         this.dataSource = dataSource;
         this.receivables = receivables;
+        this.orderDocuments = orderDocuments;
     }
     async companies(tenantId, query) {
         const today = (0, unclosed_shift_alert_1.getTodayDateString)();
@@ -33,6 +36,8 @@ let PaymentApplicationService = class PaymentApplicationService {
             cutDate: today,
             uninvoicedSince: query.kind === 'remission' ? (0, payment_application_util_1.previousMonthStart)(today) : undefined,
         });
+        if (query.kind === 'remission')
+            await this.numberRemissions(tenantId, documents);
         return { companies: (0, payment_application_util_1.buildApplicationCompanies)(documents, parties, today, query.search, query.kind) };
     }
     async documents(tenantId, customerId, query) {
@@ -49,9 +54,12 @@ let PaymentApplicationService = class PaymentApplicationService {
         ]);
         const open = documents.filter((document) => (0, payment_application_util_1.isApplicationDocument)(document, query.kind ?? 'invoice'));
         const ids = open.map((document) => document.sales_order_id);
-        const [toWeigh, folios] = await Promise.all([
+        if (query.kind === 'remission')
+            await this.numberRemissions(tenantId, open);
+        const [toWeigh, folios, usesFolios] = await Promise.all([
             query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set(),
             (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, ids),
+            this.orderDocuments.usesFolios(tenantId),
         ]);
         return {
             customer: {
@@ -66,9 +74,13 @@ let PaymentApplicationService = class PaymentApplicationService {
                 ...document,
                 ...documentTag(document, folios.get(document.sales_order_id)),
                 branch: parties.get(document.customer_id).code,
+                awaits_folio: usesFolios && !document.invoice_id && !folios.get(document.sales_order_id)?.length,
                 to_weigh: toWeigh.has(document.sales_order_id),
             })),
         };
+    }
+    numberRemissions(tenantId, documents) {
+        return this.orderDocuments.numberRemissions(tenantId, documents.filter((document) => !document.invoice).map((document) => document.sales_order_id));
     }
     async toWeigh(tenantId, ids) {
         if (!ids.length)
@@ -83,7 +95,8 @@ exports.PaymentApplicationService = PaymentApplicationService;
 exports.PaymentApplicationService = PaymentApplicationService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [typeorm_1.DataSource,
-        receivables_service_1.ReceivablesService])
+        receivables_service_1.ReceivablesService,
+        order_document_service_1.OrderDocumentService])
 ], PaymentApplicationService);
 function documentTag(document, views = []) {
     const own = document.invoice_id

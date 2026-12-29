@@ -45,7 +45,10 @@ let RemissionService = class RemissionService {
     }
     async pdf(tenantId, orderId) {
         await this.assertEnabled(tenantId);
-        const documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+        let documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+        if (!documents.length && (await this.documents.numberRemissions(tenantId, [orderId]))) {
+            documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+        }
         return this.documentPdf(tenantId, orderId, documents.find((document) => document.kind === 'RE')?.folio ?? null);
     }
     async documentPdf(tenantId, orderId, folio) {
@@ -54,7 +57,7 @@ let RemissionService = class RemissionService {
             throw new common_1.NotFoundException('Orden de venta no encontrada');
         const notice = folio?.startsWith('N-');
         const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : exports.REMISSION_PDF_LABELS;
-        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, title: `${labels.title} ${folio}` } : labels);
+        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels);
         return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
     }
     invoice(tenantId, userId, dto) {

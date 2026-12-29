@@ -10,6 +10,7 @@ interface SalesOrderPdfOptions {
     title?: string;
     subtitle?: string;
     hidePayment?: boolean;
+    documentFolio?: string;
     notesPrefix?: string;
     notesEmpty?: string;
     selfInvoice?: SalesOrderPdfSelfInvoice;

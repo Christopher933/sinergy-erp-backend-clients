@@ -17,6 +17,15 @@ const uuid_1 = require("uuid");
 const order_document_entity_1 = require("../../../entities/sales-orders/order-document.entity");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
+const REMISSIONS_WITHOUT_FOLIO_SQL = `
+  SELECT so.id FROM inv_s_sales_orders so
+   WHERE so.tenant_id = ? AND so.id IN (?)
+     AND (so.general_status IN ('Surtida', 'Entregada') OR EXISTS (
+       SELECT 1 FROM shipping_stops st JOIN shippings sh ON sh.id = st.shipping_id
+        WHERE st.sales_order_id = so.id AND sh.status IN ('En Ruta', 'Completado')))
+     AND so.general_status <> 'Cancelada'
+     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL)
+   ORDER BY so.created_at, so.folio`;
 let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
     dataSource;
     settings;
@@ -52,6 +61,27 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
             rows: [{ orderId, invoiceId: null, collectsCash }],
             userId,
         }));
+    }
+    async usesFolios(tenantId) {
+        return (await this.settings.get(tenantId)).billing_before_departure;
+    }
+    async numberRemissions(tenantId, orderIds) {
+        if (!orderIds.length || !(await this.usesFolios(tenantId)))
+            return 0;
+        const pending = (query) => query.query(REMISSIONS_WITHOUT_FOLIO_SQL, [tenantId, orderIds]);
+        if (!(await pending(this.dataSource)).length)
+            return 0;
+        return this.exclusive(tenantId, 'RE', async (query) => {
+            const orders = await pending(query);
+            if (!orders.length)
+                return 0;
+            const first = await this.next(query, tenantId, 'RE');
+            await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, collects_cash) VALUES ?`, [
+                orders.map((order, index) => [(0, uuid_1.v4)(), tenantId, order.id, 'RE', first + index, 0]),
+            ]);
+            await this.saveNext(query, tenantId, 'RE', first + orders.length);
+            return orders.length;
+        });
     }
     async series(tenantId) {
         const entries = await Promise.all(order_document_entity_1.ORDER_DOCUMENT_KINDS.map(async (kind) => [kind, await this.next(this.dataSource, tenantId, kind)]));

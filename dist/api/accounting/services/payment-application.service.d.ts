@@ -2,11 +2,13 @@ import { DataSource } from 'typeorm';
 import { QueryPaymentApplicationDto } from '../dto/receivables.dto';
 import { OrderDocumentView } from '../../delivery-billing/utils/order-documents.util';
 import { ReceivableDocument } from '../utils/receivables.util';
+import { OrderDocumentService } from '../../sales-orders/services/order-document.service';
 import { ReceivablesService } from './receivables.service';
 export declare class PaymentApplicationService {
     private readonly dataSource;
     private readonly receivables;
-    constructor(dataSource: DataSource, receivables: ReceivablesService);
+    private readonly orderDocuments;
+    constructor(dataSource: DataSource, receivables: ReceivablesService, orderDocuments: OrderDocumentService);
     companies(tenantId: string, query: QueryPaymentApplicationDto): Promise<{
         companies: import("../utils/payment-application.util").ApplicationCompany[];
     }>;
@@ -21,6 +23,7 @@ export declare class PaymentApplicationService {
         };
         documents: {
             branch: string;
+            awaits_folio: boolean;
             to_weigh: boolean;
             document_kind: string | null;
             document_folio: string | null;
@@ -41,6 +44,7 @@ export declare class PaymentApplicationService {
             balance: number;
         }[];
     }>;
+    private numberRemissions;
     private toWeigh;
 }
 export declare function documentTag(document: Pick<ReceivableDocument, 'invoice_id' | 'payment_method' | 'is_credit'>, views?: OrderDocumentView[]): {

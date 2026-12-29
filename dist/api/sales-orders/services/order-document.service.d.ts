@@ -28,6 +28,8 @@ export declare class OrderDocumentService {
     create(tenantId: string, userId: string, orderId: string, kind: 'RE' | 'N', collectsCash: boolean): Promise<{
         folio: string;
     }>;
+    usesFolios(tenantId: string): Promise<boolean>;
+    numberRemissions(tenantId: string, orderIds: string[]): Promise<number>;
     series(tenantId: string): Promise<Record<OrderDocumentKind, number>>;
     setNext(tenantId: string, kind: OrderDocumentKind, nextNumber: number): Promise<void>;
     private numbered;

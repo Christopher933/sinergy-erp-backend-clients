@@ -63,6 +63,7 @@ export declare class ReceivablesController {
         };
         documents: {
             branch: string;
+            awaits_folio: boolean;
             to_weigh: boolean;
             document_kind: string | null;
             document_folio: string | null;
