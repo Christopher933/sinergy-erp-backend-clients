@@ -1,6 +1,7 @@
 import { ShippingsService } from './shippings.service';
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
+import { ExternalCartaPorteService } from './services/external-carta-porte.service';
 import { ShippingDriversService } from './services/shipping-drivers.service';
 import { ShippingStopMoveService } from './services/shipping-stop-move.service';
 import { CreateDriverDto } from './dto/create-driver.dto';
@@ -9,9 +10,10 @@ export declare class ShippingsController {
     private readonly service;
     private readonly cartaPorte;
     private readonly cartaPortePdf;
+    private readonly externalCartaPorte;
     private readonly drivers;
     private readonly stopMove;
-    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService, drivers: ShippingDriversService, stopMove: ShippingStopMoveService);
+    constructor(service: ShippingsService, cartaPorte: CartaPorteService, cartaPortePdf: CartaPortePdfService, externalCartaPorte: ExternalCartaPorteService, drivers: ShippingDriversService, stopMove: ShippingStopMoveService);
     preview(dto: PreviewShippingDto, req: any): Promise<{
         origin: {
             label: string;
@@ -226,6 +228,15 @@ export declare class ShippingsController {
         departure_documents: import("../delivery-billing/utils/delivery-gate.util").DepartureDocuments | null;
     }>;
     stampCartaPorte(id: string, dto: StampCartaPorteDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping>;
+    uploadExternalCartaPorte(id: string, files: {
+        pdf?: Express.Multer.File[];
+        xml?: Express.Multer.File[];
+    }, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping>;
+    externalCartaPorteUrl(id: string, kind: string, req: any): Promise<{
+        url: string;
+    }>;
+    removeExternalCartaPorte(id: string, kind: string, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping>;
+    private cartaPorteKind;
     cartaPorteRoute(id: string, req: any): Promise<import("./services/carta-porte.service").CartaPorteRoute>;
     downloadCartaPortePdf(id: string, req: any, res: any): Promise<void>;
     setStopAddress(id: string, salesOrderId: string, dto: SetShippingStopAddressDto, req: any): Promise<import("../../entities/logistics/shipping.entity").Shipping & {

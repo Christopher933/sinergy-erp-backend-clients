@@ -1,5 +1,12 @@
 # API — Envíos / Logística (`/api/tenant/shippings`)
 
+## 2026-12-29 — Unidad externa y carta porte del transportista
+- Pedido de Rodolfo: lo externo se marca en la **unidad** (`trucks.is_external`), no en el envío. `POST /` y `PATCH /:id/crew` ya no aceptan `is_external_carrier`/`external_carrier_*`: `truck_id` es obligatorio y `driver_id` es opcional solo si la unidad es externa.
+- Al crear o cambiar la unidad, el envío copia `is_external_carrier`, `external_carrier_name` y `external_carrier_rfc` de la unidad (se conserva lo que había si luego cambia el catálogo).
+- Unidad externa: no se valida que esté ocupada (el transportista puede cubrir varios viajes) y la carta porte sigue rechazándose.
+- Nuevos: `POST /:id/external-carta-porte` (multipart `pdf` y/o `xml`, máx. 10 MB; el XML debe ser CFDI con complemento Carta Porte y se guarda su UUID), `GET /:id/external-carta-porte/:kind` (liga S3 de 15 min) y `DELETE /:id/external-carta-porte/:kind`.
+- Columnas nuevas en `shippings`: `external_carta_porte_pdf|xml|uuid|uploaded_at|uploaded_by` (migración `1799550000000-external-trucks`).
+
 ## 2026-12-28 — Transportista externo
 - Pedido por la Maderería: a veces contratan a un transportista ajeno (Ensenada ↔ Tijuana) y no podían ligar el envío porque unidad y chofer eran obligatorios.
 - `POST /` y `PATCH /:id/crew` aceptan `is_external_carrier: true` + `external_carrier_name` (obligatorio) + `external_carrier_rfc` (opcional, se valida). Con la bandera, `truck_id`/`driver_id` no se piden y quedan `null`.

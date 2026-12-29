@@ -34,9 +34,6 @@ __decorate([
 ], ShippingOrderItemDto.prototype, "customer_address_id", void 0);
 class CreateShippingDto {
     shipping_date;
-    is_external_carrier;
-    external_carrier_name;
-    external_carrier_rfc;
     driver_id;
     truck_id;
     billing_branch_id;
@@ -51,29 +48,10 @@ __decorate([
 ], CreateShippingDto.prototype, "shipping_date", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsBoolean)(),
-    __metadata("design:type", Boolean)
-], CreateShippingDto.prototype, "is_external_carrier", void 0);
-__decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier === true),
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)({ message: 'Indica el nombre del transportista externo' }),
-    (0, class_validator_1.MaxLength)(150),
-    __metadata("design:type", String)
-], CreateShippingDto.prototype, "external_carrier_name", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(13),
-    __metadata("design:type", String)
-], CreateShippingDto.prototype, "external_carrier_rfc", void 0);
-__decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier !== true),
     (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
+    __metadata("design:type", Object)
 ], CreateShippingDto.prototype, "driver_id", void 0);
 __decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier !== true),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateShippingDto.prototype, "truck_id", void 0);
@@ -283,38 +261,16 @@ __decorate([
     __metadata("design:type", Number)
 ], QueryAvailableShippingOrdersDto.prototype, "limit", void 0);
 class UpdateShippingCrewDto {
-    is_external_carrier;
-    external_carrier_name;
-    external_carrier_rfc;
     driver_id;
     truck_id;
 }
 exports.UpdateShippingCrewDto = UpdateShippingCrewDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsBoolean)(),
-    __metadata("design:type", Boolean)
-], UpdateShippingCrewDto.prototype, "is_external_carrier", void 0);
-__decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier === true),
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)({ message: 'Indica el nombre del transportista externo' }),
-    (0, class_validator_1.MaxLength)(150),
-    __metadata("design:type", String)
-], UpdateShippingCrewDto.prototype, "external_carrier_name", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(13),
-    __metadata("design:type", String)
-], UpdateShippingCrewDto.prototype, "external_carrier_rfc", void 0);
-__decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier !== true),
     (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
+    __metadata("design:type", Object)
 ], UpdateShippingCrewDto.prototype, "driver_id", void 0);
 __decorate([
-    (0, class_validator_1.ValidateIf)((dto) => dto.is_external_carrier !== true),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], UpdateShippingCrewDto.prototype, "truck_id", void 0);

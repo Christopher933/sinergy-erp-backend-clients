@@ -28,6 +28,7 @@ const sales_order_detail_entity_1 = require("../../entities/sales-orders/sales-o
 const electronic_invoicing_module_1 = require("../electronic-invoicing/electronic-invoicing.module");
 const carta_porte_service_1 = require("./services/carta-porte.service");
 const carta_porte_pdf_service_1 = require("./services/carta-porte-pdf.service");
+const external_carta_porte_service_1 = require("./services/external-carta-porte.service");
 const customer_address_entity_1 = require("../../entities/customers/customer-address.entity");
 const auth_module_1 = require("../auth/auth.module");
 const rbac_module_1 = require("../rbac/rbac.module");
@@ -64,6 +65,7 @@ exports.ShippingsModule = ShippingsModule = __decorate([
             shippings_service_1.ShippingsService,
             carta_porte_service_1.CartaPorteService,
             carta_porte_pdf_service_1.CartaPortePdfService,
+            external_carta_porte_service_1.ExternalCartaPorteService,
             shipping_delivery_service_1.ShippingDeliveryService,
             s3_service_1.S3Service,
             shipping_drivers_service_1.ShippingDriversService,

@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ShippingsController = void 0;
 const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
@@ -25,6 +26,7 @@ function seesAllBranches(user) {
 }
 const carta_porte_service_1 = require("./services/carta-porte.service");
 const carta_porte_pdf_service_1 = require("./services/carta-porte-pdf.service");
+const external_carta_porte_service_1 = require("./services/external-carta-porte.service");
 const shipping_drivers_service_1 = require("./services/shipping-drivers.service");
 const shipping_stop_move_service_1 = require("./services/shipping-stop-move.service");
 const create_driver_dto_1 = require("./dto/create-driver.dto");
@@ -33,12 +35,14 @@ let ShippingsController = class ShippingsController {
     service;
     cartaPorte;
     cartaPortePdf;
+    externalCartaPorte;
     drivers;
     stopMove;
-    constructor(service, cartaPorte, cartaPortePdf, drivers, stopMove) {
+    constructor(service, cartaPorte, cartaPortePdf, externalCartaPorte, drivers, stopMove) {
         this.service = service;
         this.cartaPorte = cartaPorte;
         this.cartaPortePdf = cartaPortePdf;
+        this.externalCartaPorte = externalCartaPorte;
         this.drivers = drivers;
         this.stopMove = stopMove;
     }
@@ -68,6 +72,23 @@ let ShippingsController = class ShippingsController {
     }
     stampCartaPorte(id, dto, req) {
         return this.cartaPorte.stamp(id, req.user.tenant_id, dto.peso_bruto_kg, dto.environment, dto.distances_km);
+    }
+    uploadExternalCartaPorte(id, files, req) {
+        return this.externalCartaPorte.upload(id, req.user.tenant_id, req.user.id, {
+            pdf: files?.pdf?.[0],
+            xml: files?.xml?.[0],
+        });
+    }
+    externalCartaPorteUrl(id, kind, req) {
+        return this.externalCartaPorte.downloadUrl(id, req.user.tenant_id, this.cartaPorteKind(kind));
+    }
+    removeExternalCartaPorte(id, kind, req) {
+        return this.externalCartaPorte.remove(id, req.user.tenant_id, this.cartaPorteKind(kind));
+    }
+    cartaPorteKind(kind) {
+        if (kind !== 'pdf' && kind !== 'xml')
+            throw new common_1.BadRequestException('Tipo de archivo no válido');
+        return kind;
     }
     cartaPorteRoute(id, req) {
         return this.cartaPorte.route(id, req.user.tenant_id);
@@ -205,6 +226,47 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ShippingsController.prototype, "stampCartaPorte", null);
 __decorate([
+    (0, common_1.Post)(':id/external-carta-porte'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Update' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileFieldsInterceptor)([
+        { name: 'pdf', maxCount: 1 },
+        { name: 'xml', maxCount: 1 },
+    ])),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Subir la carta porte del transportista externo',
+        description: 'Campos pdf y/o xml. Solo viajes con unidad externa. El XML debe ser un CFDI con complemento Carta Porte.',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "uploadExternalCartaPorte", null);
+__decorate([
+    (0, common_1.Get)(':id/external-carta-porte/:kind'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Liga temporal (15 min) al PDF o XML de la carta porte del transportista' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('kind')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "externalCartaPorteUrl", null);
+__decorate([
+    (0, common_1.Delete)(':id/external-carta-porte/:kind'),
+    (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Update' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Quitar el PDF o XML de la carta porte del transportista' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('kind')),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", void 0)
+], ShippingsController.prototype, "removeExternalCartaPorte", null);
+__decorate([
     (0, common_1.Get)(':id/carta-porte/route'),
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'Shipping', action: 'Read' }),
     (0, swagger_1.ApiOperation)({
@@ -325,6 +387,7 @@ exports.ShippingsController = ShippingsController = __decorate([
     __metadata("design:paramtypes", [shippings_service_1.ShippingsService,
         carta_porte_service_1.CartaPorteService,
         carta_porte_pdf_service_1.CartaPortePdfService,
+        external_carta_porte_service_1.ExternalCartaPorteService,
         shipping_drivers_service_1.ShippingDriversService,
         shipping_stop_move_service_1.ShippingStopMoveService])
 ], ShippingsController);
