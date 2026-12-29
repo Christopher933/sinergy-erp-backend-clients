@@ -223,7 +223,7 @@ function makeTraslado(
   };
 }
 
-function resolveClaveUnidad(uomName?: string | null): string {
+export function resolveClaveUnidad(uomName?: string | null): string {
   const key = String(uomName ?? '')
     .trim()
     .toUpperCase()

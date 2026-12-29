@@ -10,6 +10,7 @@ import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert'
 import { receivableGroupKey } from '../../accounting/utils/receivables.util';
 import { ElectronicInvoiceService } from '../../electronic-invoicing/services/electronic-invoice.service';
 import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
+import { DocumentFormatsService } from '../../document-formats/document-formats.service';
 import { InvoiceRemissionsDto } from '../dto/remission.dto';
 import { buildOrdersInvoice } from '../utils/orders-invoice.util';
 import { OrderDocumentService } from './order-document.service';
@@ -29,6 +30,7 @@ export class RemissionService {
     private readonly orderPdf: SalesOrderPdfService,
     private readonly settings: SalesOrderCreationSettingsService,
     private readonly documents: OrderDocumentService,
+    private readonly formats: DocumentFormatsService,
   ) {}
 
   /** Nota de remisión de una orden, con su folio RE si la empresa los usa. */
@@ -41,17 +43,16 @@ export class RemissionService {
     return this.documentPdf(tenantId, orderId, documents.find((document) => document.kind === 'RE')?.folio ?? null);
   }
 
-  /** Remisión (RE) o notificación (N) impresa con su propio folio. */
+  /** Remisión (RE) o notificación (N) impresa con su propio folio. La remisión usa el formato que eligió la razón social. */
   async documentPdf(tenantId: string, orderId: string, folio: string | null): Promise<{ buffer: Buffer; fileName: string }> {
     const order = await this.salesOrders.loadOrderForPdf(orderId, tenantId);
     if (!order) throw new NotFoundException('Orden de venta no encontrada');
     const notice = folio?.startsWith('N-');
     const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : REMISSION_PDF_LABELS;
-    const buffer = await this.orderPdf.generatePdf(
-      order,
-      DocumentLanguage.ES,
-      folio ? { ...labels, documentFolio: folio } : labels,
-    );
+    const custom = notice ? null : await this.formats.remission(tenantId, order, folio ?? order.folio);
+    const buffer =
+      custom ??
+      (await this.orderPdf.generatePdf(order, DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels));
     return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
   }
 

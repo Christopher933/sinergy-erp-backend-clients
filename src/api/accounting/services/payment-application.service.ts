@@ -30,8 +30,8 @@ export class PaymentApplicationService {
       cutDate: today,
       uninvoicedSince: query.kind === 'remission' ? previousMonthStart(today) : undefined,
     });
-    if (query.kind === 'remission') await this.numberRemissions(tenantId, documents);
-    return { companies: buildApplicationCompanies(documents, parties, today, query.search, query.kind) };
+    const listed = query.kind === 'remission' ? await this.onlyRemissions(tenantId, documents) : documents;
+    return { companies: buildApplicationCompanies(listed, parties, today, query.search, query.kind) };
   }
 
   async documents(tenantId: string, customerId: number, query: QueryPaymentApplicationDto) {
@@ -46,13 +46,12 @@ export class PaymentApplicationService {
       }),
       this.dataSource.getRepository(Customer).findOneOrFail({ where: { id: customerId, tenant_id: tenantId } }),
     ]);
-    const open = documents.filter((document) => isApplicationDocument(document, query.kind ?? 'invoice'));
+    const candidates = documents.filter((document) => isApplicationDocument(document, query.kind ?? 'invoice'));
+    const open = query.kind === 'remission' ? await this.onlyRemissions(tenantId, candidates) : candidates;
     const ids = open.map((document) => document.sales_order_id);
-    if (query.kind === 'remission') await this.numberRemissions(tenantId, open);
-    const [toWeigh, folios, usesFolios] = await Promise.all([
+    const [toWeigh, folios] = await Promise.all([
       query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set<string>(),
       loadOrderDocuments(this.dataSource, tenantId, ids),
-      this.orderDocuments.usesFolios(tenantId),
     ]);
     return {
       customer: {
@@ -63,22 +62,28 @@ export class PaymentApplicationService {
         postal_code: fiveDigitPostalCode(customer.fiscal_postal_code) || null,
         regimen: customer.fiscal_regimen ?? null,
       },
+      /** Órdenes sin factura que no han salido: todavía no son remisión. */
+      not_out: candidates.length - open.length,
       documents: open.map(({ movements: _movements, ...document }) => ({
         ...document,
         ...documentTag(document, folios.get(document.sales_order_id)),
         branch: parties.get(document.customer_id)!.code,
-        awaits_folio: usesFolios && !document.invoice_id && !folios.get(document.sales_order_id)?.length,
         to_weigh: toWeigh.has(document.sales_order_id),
       })),
     };
   }
 
-  /** Toda remisión entregada lleva su RE, aunque nadie la haya pasado por Facturación. */
-  private numberRemissions(tenantId: string, documents: ReceivableDocument[]): Promise<number> {
-    return this.orderDocuments.numberRemissions(
-      tenantId,
-      documents.filter((document) => !document.invoice).map((document) => document.sales_order_id),
-    );
+  /**
+   * Con folios por serie, remisión es la que tiene RE; una orden que no ha salido todavía puede ser factura.
+   * Toda entregada recibe su RE aquí, aunque nadie la haya pasado por Facturación. Sin folios, toda venta sin factura.
+   */
+  private async onlyRemissions(tenantId: string, documents: ReceivableDocument[]): Promise<ReceivableDocument[]> {
+    const pending = documents.filter((document) => !document.invoice);
+    if (!(await this.orderDocuments.usesFolios(tenantId))) return pending;
+    const ids = pending.map((document) => document.sales_order_id);
+    await this.orderDocuments.numberRemissions(tenantId, ids);
+    const folios = await loadOrderDocuments(this.dataSource, tenantId, ids);
+    return pending.filter((document) => folios.get(document.sales_order_id)?.some((view) => view.kind === 'RE'));
   }
 
   /** Órdenes con productos sin kilos capturados: todavía no se pueden facturar. */

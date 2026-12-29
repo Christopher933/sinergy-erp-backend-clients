@@ -60,10 +60,12 @@ import { BackgroundProcessesModule } from '../background-processes/background-pr
 import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.service';
 
 import { CustomerOptionsService } from './services/customer-options.service';
+import { DocumentFormatsModule } from '../document-formats/document-formats.module';
 import { OrderDocumentService } from './services/order-document.service';
 
 @Module({
   imports: [
+    DocumentFormatsModule,
     TypeOrmModule.forFeature([
       SalesOrder,
       SalesOrderDetail,
