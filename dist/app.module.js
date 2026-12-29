@@ -53,6 +53,7 @@ const trucks_module_1 = require("./api/trucks/trucks.module");
 const shippings_module_1 = require("./api/shippings/shippings.module");
 const driver_portal_module_1 = require("./api/driver-portal/driver-portal.module");
 const unit_returns_module_1 = require("./api/unit-returns/unit-returns.module");
+const document_formats_module_1 = require("./api/document-formats/document-formats.module");
 const delivery_billing_module_1 = require("./api/delivery-billing/delivery-billing.module");
 const gps_tracking_module_1 = require("./api/gps-tracking/gps-tracking.module");
 const ai_module_1 = require("./api/ai/ai.module");
@@ -123,6 +124,7 @@ exports.AppModule = AppModule = __decorate([
             driver_portal_module_1.DriverPortalModule,
             unit_returns_module_1.UnitReturnsModule,
             delivery_billing_module_1.DeliveryBillingModule,
+            document_formats_module_1.DocumentFormatsModule,
             gps_tracking_module_1.GpsTrackingModule,
             ai_module_1.AiModule,
             background_processes_module_1.BackgroundProcessesModule,

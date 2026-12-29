@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.buildSelfInvoiceCfdiXml = buildSelfInvoiceCfdiXml;
+exports.resolveClaveUnidad = resolveClaveUnidad;
 exports.formatCfdiFecha = formatCfdiFecha;
 const self_invoice_constants_1 = require("../self-invoice.constants");
 function buildSelfInvoiceCfdiXml(input) {

@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.426:0.0.426-1797458383948",
-    "version": "0.0.426",
-    "buildId": "0.0.426-1797458383948",
-    "channel": "frontend",
-    "title": "Versión 0.0.426",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Nueva pestaña «Crear orden con IA» en Órdenes de venta: chat con voz y capturas que arma el pedido, busca cada producto en el catálogo, da opciones cuando hay duda y abre el alta ya llena; aprende por cliente. Al abrir el alta, el calendari",
-        "module": "sales",
-        "moduleLabel": "Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-16T21:59:43.948Z"
-  },
-  {
-    "releaseKey": "backend:0.0.392:0.0.392-backend-1797458430406",
-    "version": "0.0.392",
-    "buildId": "0.0.392-backend-1797458430406",
-    "channel": "backend",
-    "title": "Versión 0.0.392",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ai"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en ventas"
-      }
-    ],
-    "releasedAt": "2026-12-16T22:00:30.406Z"
-  },
-  {
     "releaseKey": "frontend:0.0.427:0.0.427-1797458968751",
     "version": "0.0.427",
     "buildId": "0.0.427-1797458968751",
@@ -3963,5 +3929,41 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-29T01:26:52.526Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.530:0.0.530-1798508520675",
+    "version": "0.0.530",
+    "buildId": "0.0.530-1798508520675",
+    "channel": "frontend",
+    "title": "Versión 0.0.530",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Formatos de documentos: cada razón social elige cómo imprime sus remisiones, con vista previa. Nuevo formato con pagaré, copias, color y lema.",
+        "module": "settings",
+        "moduleLabel": "Configuración"
+      },
+      {
+        "scope": "frontend",
+        "message": "Facturar remisiones muestra solo las que ya tienen folio RE; las órdenes que no han salido entran cuando salen.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:42:00.675Z"
+  },
+  {
+    "releaseKey": "backend:0.0.491:0.0.491-backend-1798508563022",
+    "version": "0.0.491",
+    "buildId": "0.0.491-backend-1798508563022",
+    "channel": "backend",
+    "title": "Versión 0.0.491",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Formatos de documentos por razón social y Facturar remisiones solo con RE"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:42:43.022Z"
   }
 ];

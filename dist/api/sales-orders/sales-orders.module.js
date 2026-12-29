@@ -58,6 +58,7 @@ const logistics_routes_module_1 = require("../logistics-routes/logistics-routes.
 const background_processes_module_1 = require("../background-processes/background-processes.module");
 const sales_order_stock_wait_service_1 = require("./services/sales-order-stock-wait.service");
 const customer_options_service_1 = require("./services/customer-options.service");
+const document_formats_module_1 = require("../document-formats/document-formats.module");
 const order_document_service_1 = require("./services/order-document.service");
 let SalesOrdersModule = class SalesOrdersModule {
 };
@@ -65,6 +66,7 @@ exports.SalesOrdersModule = SalesOrdersModule;
 exports.SalesOrdersModule = SalesOrdersModule = __decorate([
     (0, common_1.Module)({
         imports: [
+            document_formats_module_1.DocumentFormatsModule,
             typeorm_1.TypeOrmModule.forFeature([
                 sales_orders_1.SalesOrder,
                 sales_orders_1.SalesOrderDetail,

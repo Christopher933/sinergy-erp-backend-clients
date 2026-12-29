@@ -22,6 +22,7 @@ const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-al
 const receivables_util_1 = require("../../accounting/utils/receivables.util");
 const electronic_invoice_service_1 = require("../../electronic-invoicing/services/electronic-invoice.service");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
+const document_formats_service_1 = require("../../document-formats/document-formats.service");
 const orders_invoice_util_1 = require("../utils/orders-invoice.util");
 const order_document_service_1 = require("./order-document.service");
 const sales_order_creation_settings_service_1 = require("./sales-order-creation-settings.service");
@@ -35,13 +36,15 @@ let RemissionService = class RemissionService {
     orderPdf;
     settings;
     documents;
-    constructor(dataSource, salesOrders, invoices, orderPdf, settings, documents) {
+    formats;
+    constructor(dataSource, salesOrders, invoices, orderPdf, settings, documents, formats) {
         this.dataSource = dataSource;
         this.salesOrders = salesOrders;
         this.invoices = invoices;
         this.orderPdf = orderPdf;
         this.settings = settings;
         this.documents = documents;
+        this.formats = formats;
     }
     async pdf(tenantId, orderId) {
         await this.assertEnabled(tenantId);
@@ -57,7 +60,9 @@ let RemissionService = class RemissionService {
             throw new common_1.NotFoundException('Orden de venta no encontrada');
         const notice = folio?.startsWith('N-');
         const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : exports.REMISSION_PDF_LABELS;
-        const buffer = await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels);
+        const custom = notice ? null : await this.formats.remission(tenantId, order, folio ?? order.folio);
+        const buffer = custom ??
+            (await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels));
         return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
     }
     invoice(tenantId, userId, dto) {
@@ -207,7 +212,8 @@ exports.RemissionService = RemissionService = __decorate([
         electronic_invoice_service_1.ElectronicInvoiceService,
         sales_order_pdf_service_1.SalesOrderPdfService,
         sales_order_creation_settings_service_1.SalesOrderCreationSettingsService,
-        order_document_service_1.OrderDocumentService])
+        order_document_service_1.OrderDocumentService,
+        document_formats_service_1.DocumentFormatsService])
 ], RemissionService);
 function remissionGroup(customer) {
     return (0, receivables_util_1.receivableGroupKey)({ customer_id: Number(customer.id), company: '', rfc: customer.fiscal_rfc ?? null });

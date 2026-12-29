@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import { ElectronicInvoiceService } from '../../electronic-invoicing/services/electronic-invoice.service';
+import { DocumentFormatsService } from '../../document-formats/document-formats.service';
 import { InvoiceRemissionsDto } from '../dto/remission.dto';
 import { OrderDocumentService } from './order-document.service';
 import { SalesOrderCreationSettingsService } from './sales-order-creation-settings.service';
@@ -16,7 +17,8 @@ export declare class RemissionService {
     private readonly orderPdf;
     private readonly settings;
     private readonly documents;
-    constructor(dataSource: DataSource, salesOrders: SalesOrderService, invoices: ElectronicInvoiceService, orderPdf: SalesOrderPdfService, settings: SalesOrderCreationSettingsService, documents: OrderDocumentService);
+    private readonly formats;
+    constructor(dataSource: DataSource, salesOrders: SalesOrderService, invoices: ElectronicInvoiceService, orderPdf: SalesOrderPdfService, settings: SalesOrderCreationSettingsService, documents: OrderDocumentService, formats: DocumentFormatsService);
     pdf(tenantId: string, orderId: string): Promise<{
         buffer: Buffer;
         fileName: string;

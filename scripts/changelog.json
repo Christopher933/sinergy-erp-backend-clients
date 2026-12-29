@@ -9064,9 +9064,9 @@
       "at": "2026-12-28T17:40:21-08:00",
       "scope": "both",
       "message": "Formatos de documentos: cada razón social elige cómo imprime sus remisiones, con vista previa. Nuevo formato con pagaré, copias, color y lema.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.491",
+      "shippedAt": "2026-12-28T17:43:09-08:00",
       "module": "settings"
     },
     {
@@ -9074,9 +9074,9 @@
       "at": "2026-12-28T17:40:21-08:00",
       "scope": "both",
       "message": "Facturar remisiones muestra solo las que ya tienen folio RE; las órdenes que no han salido entran cuando salen.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.491",
+      "shippedAt": "2026-12-28T17:43:09-08:00",
       "module": "accounting"
     }
   ]

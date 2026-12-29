@@ -61,9 +61,9 @@ export declare class ReceivablesController {
             postal_code: string | null;
             regimen: string | null;
         };
+        not_out: number;
         documents: {
             branch: string;
-            awaits_folio: boolean;
             to_weigh: boolean;
             document_kind: string | null;
             document_folio: string | null;

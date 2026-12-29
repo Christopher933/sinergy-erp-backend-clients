@@ -6,14 +6,16 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **28 dic** · Cobranza y pagos · Facturar remisiones muestra solo las que ya tienen folio RE; las órdenes que no han salido entran cuando salen.
-- **28 dic** · Configuración · Formatos de documentos: cada razón social elige cómo imprime sus remisiones, con vista previa. Nuevo formato con pagaré, copias, color y lema.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.491 · 28 dic
+
+- Configuración · Formatos de documentos: cada razón social elige cómo imprime sus remisiones, con vista previa. Nuevo formato con pagaré, copias, color y lema.
+- Cobranza y pagos · Facturar remisiones muestra solo las que ya tienen folio RE; las órdenes que no han salido entran cuando salen.
 
 #### Versión 0.0.490 · 28 dic
 

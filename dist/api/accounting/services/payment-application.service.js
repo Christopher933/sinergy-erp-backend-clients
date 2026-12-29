@@ -36,9 +36,8 @@ let PaymentApplicationService = class PaymentApplicationService {
             cutDate: today,
             uninvoicedSince: query.kind === 'remission' ? (0, payment_application_util_1.previousMonthStart)(today) : undefined,
         });
-        if (query.kind === 'remission')
-            await this.numberRemissions(tenantId, documents);
-        return { companies: (0, payment_application_util_1.buildApplicationCompanies)(documents, parties, today, query.search, query.kind) };
+        const listed = query.kind === 'remission' ? await this.onlyRemissions(tenantId, documents) : documents;
+        return { companies: (0, payment_application_util_1.buildApplicationCompanies)(listed, parties, today, query.search, query.kind) };
     }
     async documents(tenantId, customerId, query) {
         const today = (0, unclosed_shift_alert_1.getTodayDateString)();
@@ -52,14 +51,12 @@ let PaymentApplicationService = class PaymentApplicationService {
             }),
             this.dataSource.getRepository(customer_entity_1.Customer).findOneOrFail({ where: { id: customerId, tenant_id: tenantId } }),
         ]);
-        const open = documents.filter((document) => (0, payment_application_util_1.isApplicationDocument)(document, query.kind ?? 'invoice'));
+        const candidates = documents.filter((document) => (0, payment_application_util_1.isApplicationDocument)(document, query.kind ?? 'invoice'));
+        const open = query.kind === 'remission' ? await this.onlyRemissions(tenantId, candidates) : candidates;
         const ids = open.map((document) => document.sales_order_id);
-        if (query.kind === 'remission')
-            await this.numberRemissions(tenantId, open);
-        const [toWeigh, folios, usesFolios] = await Promise.all([
+        const [toWeigh, folios] = await Promise.all([
             query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set(),
             (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, ids),
-            this.orderDocuments.usesFolios(tenantId),
         ]);
         return {
             customer: {
@@ -70,17 +67,23 @@ let PaymentApplicationService = class PaymentApplicationService {
                 postal_code: (0, advance_cfdi_util_1.fiveDigitPostalCode)(customer.fiscal_postal_code) || null,
                 regimen: customer.fiscal_regimen ?? null,
             },
+            not_out: candidates.length - open.length,
             documents: open.map(({ movements: _movements, ...document }) => ({
                 ...document,
                 ...documentTag(document, folios.get(document.sales_order_id)),
                 branch: parties.get(document.customer_id).code,
-                awaits_folio: usesFolios && !document.invoice_id && !folios.get(document.sales_order_id)?.length,
                 to_weigh: toWeigh.has(document.sales_order_id),
             })),
         };
     }
-    numberRemissions(tenantId, documents) {
-        return this.orderDocuments.numberRemissions(tenantId, documents.filter((document) => !document.invoice).map((document) => document.sales_order_id));
+    async onlyRemissions(tenantId, documents) {
+        const pending = documents.filter((document) => !document.invoice);
+        if (!(await this.orderDocuments.usesFolios(tenantId)))
+            return pending;
+        const ids = pending.map((document) => document.sales_order_id);
+        await this.orderDocuments.numberRemissions(tenantId, ids);
+        const folios = await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, ids);
+        return pending.filter((document) => folios.get(document.sales_order_id)?.some((view) => view.kind === 'RE'));
     }
     async toWeigh(tenantId, ids) {
         if (!ids.length)

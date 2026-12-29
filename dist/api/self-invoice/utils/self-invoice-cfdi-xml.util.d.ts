@@ -40,4 +40,5 @@ export interface SelfInvoiceCfdiInput {
     lines: SelfInvoiceCfdiLine[];
 }
 export declare function buildSelfInvoiceCfdiXml(input: SelfInvoiceCfdiInput): string;
+export declare function resolveClaveUnidad(uomName?: string | null): string;
 export declare function formatCfdiFecha(date: Date, timeZone?: string): string;
