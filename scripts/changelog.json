@@ -9262,6 +9262,19 @@
       "version": "0.0.496",
       "shippedAt": "2026-12-29T11:31:53-08:00",
       "module": "general-ledger"
+    },
+    {
+      "id": "20261229-115852",
+      "at": "2026-12-29T11:58:52-08:00",
+      "scope": "frontend",
+      "message": "Punto de venta: al activar el flete en un producto, el botón «Agregar flete» ya sale sin tener que salir y volver a entrar",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "pos",
+      "requires": [
+        "product_freight"
+      ]
     }
   ]
 }

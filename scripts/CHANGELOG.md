@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · POS Ventas · Punto de venta: al activar el flete en un producto, el botón «Agregar flete» ya sale sin tener que salir y volver a entrar
 
 ## Enviados
 
