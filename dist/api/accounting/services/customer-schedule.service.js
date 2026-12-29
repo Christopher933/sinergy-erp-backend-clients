@@ -147,7 +147,7 @@ let CustomerScheduleService = class CustomerScheduleService {
         return { key: (0, receivables_util_1.receivableGroupKey)({ customer_id: customerId, company: '', rfc: customer.fiscal_rfc ?? null }), members };
     }
     isCollectionAdmin(actor) {
-        return this.permissions.hasPermission(actor.userId, actor.tenantId, 'Accounting', 'ApproveCredit');
+        return this.permissions.hasPermission(actor.userId, actor.tenantId, 'Accounting', 'ManageStatements');
     }
     async canEdit(actor, members, kind) {
         if (kind === 'invoicing')

@@ -9044,9 +9044,9 @@
       "at": "2026-12-28T17:18:01-08:00",
       "scope": "both",
       "message": "Se quitó Autorizar crédito: las órdenes a crédito ya no se detienen ni esperan aprobación.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.489",
+      "shippedAt": "2026-12-28T17:21:04-08:00",
       "module": "accounting"
     }
   ]

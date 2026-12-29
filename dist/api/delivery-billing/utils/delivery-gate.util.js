@@ -6,7 +6,6 @@ exports.assertCashReturned = assertCashReturned;
 exports.syncShippingDocuments = syncShippingDocuments;
 const common_1 = require("@nestjs/common");
 const uuid_1 = require("uuid");
-const credit_hold_util_1 = require("../../credit-approvals/utils/credit-hold.util");
 const order_documents_util_1 = require("./order-documents.util");
 async function departureDocuments(manager, rules, tenantId, shippingId) {
     if (!rules.billing_before_departure)
@@ -18,7 +17,6 @@ async function departureDocuments(manager, rules, tenantId, shippingId) {
     return { total: orders.length, ready: orders.length - missing.length, missing };
 }
 async function assertReadyToDepart(manager, rules, tenantId, shippingId) {
-    await (0, credit_hold_util_1.assertCreditReleased)(manager, rules, tenantId, { shippingId });
     const state = await departureDocuments(manager, rules, tenantId, shippingId);
     if (!state)
         return;

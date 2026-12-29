@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.424:0.0.424-1797456292361",
-    "version": "0.0.424",
-    "buildId": "0.0.424-1797456292361",
-    "channel": "frontend",
-    "title": "Versión 0.0.424",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "La primera pantalla del alta de orden de venta y cotización quedó en una sola tarjeta, en el orden de captura (fecha, cliente, razón social, sucursal, opciones, notas). Cada empresa sigue decidiendo qué campos ve en Configuración › Órdenes",
-        "module": "quotations",
-        "moduleLabel": "Cotizaciones"
-      }
-    ],
-    "releasedAt": "2026-12-16T21:24:52.361Z"
-  },
-  {
-    "releaseKey": "backend:0.0.390:0.0.390-backend-1797456324354",
-    "version": "0.0.390",
-    "buildId": "0.0.390-backend-1797456324354",
-    "channel": "backend",
-    "title": "Versión 0.0.390",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-16T21:25:24.354Z"
-  },
-  {
     "releaseKey": "frontend:0.0.425:0.0.425-1797457389208",
     "version": "0.0.425",
     "buildId": "0.0.425-1797457389208",
@@ -3974,5 +3944,35 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-29T01:12:59.285Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.528:0.0.528-1798507195398",
+    "version": "0.0.528",
+    "buildId": "0.0.528-1798507195398",
+    "channel": "frontend",
+    "title": "Versión 0.0.528",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Se quitó Autorizar crédito: las órdenes a crédito ya no se detienen ni esperan aprobación.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:19:55.398Z"
+  },
+  {
+    "releaseKey": "backend:0.0.489:0.0.489-backend-1798507237988",
+    "version": "0.0.489",
+    "buildId": "0.0.489-backend-1798507237988",
+    "channel": "backend",
+    "title": "Versión 0.0.489",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Se quita la autorización de crédito"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:20:37.988Z"
   }
 ];

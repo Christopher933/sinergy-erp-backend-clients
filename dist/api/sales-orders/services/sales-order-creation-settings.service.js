@@ -33,7 +33,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
     }
     async get(tenantId) {
         const { fields, rules } = await this.readSettings(tenantId);
-        const { billing_before_departure, credit_hold } = await this.processRules.get(tenantId);
+        const { billing_before_departure } = await this.processRules.get(tenantId);
         const routesEnabled = await this.logisticsRoutes.isEnabled(tenantId);
         const routes = routesEnabled
             ? (await this.logisticsRoutes.list(tenantId, true)).map((route) => ({
@@ -44,7 +44,7 @@ let SalesOrderCreationSettingsService = class SalesOrderCreationSettingsService 
             : [];
         const manualCaja = await this.getManualCaja(tenantId);
         const allowOutOfStock = await this.isOutOfStockAllowed(tenantId);
-        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules, delivery_billing: billing_before_departure, credit_hold };
+        return { fields, routes_enabled: routesEnabled, routes, manual_caja: manualCaja, allow_out_of_stock: allowOutOfStock, rules, delivery_billing: billing_before_departure };
     }
     async isOutOfStockAllowed(tenantId) {
         try {

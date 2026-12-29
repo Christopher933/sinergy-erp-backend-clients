@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **28 dic** · Cobranza y pagos · Se quitó Autorizar crédito: las órdenes a crédito ya no se detienen ni esperan aprobación.
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.489 · 28 dic
+
+- Cobranza y pagos · Se quitó Autorizar crédito: las órdenes a crédito ya no se detienen ni esperan aprobación.
 
 #### Versión 0.0.488 · 28 dic
 

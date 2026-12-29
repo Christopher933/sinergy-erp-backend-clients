@@ -17,8 +17,6 @@ exports.SalesOrderService = void 0;
 const common_1 = require("@nestjs/common");
 const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
-const credit_hold_service_1 = require("../../credit-approvals/services/credit-hold.service");
-const credit_hold_util_1 = require("../../credit-approvals/utils/credit-hold.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const uuid_1 = require("uuid");
@@ -127,12 +125,11 @@ let SalesOrderService = class SalesOrderService {
     customerCreditService;
     realtime;
     processRules;
-    creditHolds;
     logger = new common_1.Logger(SalesOrderService_1.name);
     static DOC_TYPE_DOCUMENTO_ORIGINAL = 1;
     static DOC_TYPE_NAME_ENTREGA = 'ENTREGA';
     static DOC_TYPE_NAMES_ENTREGA = ['ENTREGA', 'RECIBO'];
-    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService, realtime, processRules, creditHolds) {
+    constructor(soRepo, detailRepo, allocationRepo, folioService, fulfillmentService, dataSource, posShiftsService, productDiscountService, globalDiscountService, pdfService, documentsService, posReceiptService, s3Service, posCollectionRepo, paymentRepo, paymentDocumentRepo, userRepo, customerRepo, billingBranchRepo, warehouseRepo, electronicInvoiceService, advanceCfdi, controlDeskLifecycle, warehouseControlService, debtLedger, exchangeRateService, customerCreditService, realtime, processRules) {
         this.soRepo = soRepo;
         this.detailRepo = detailRepo;
         this.allocationRepo = allocationRepo;
@@ -162,7 +159,6 @@ let SalesOrderService = class SalesOrderService {
         this.customerCreditService = customerCreditService;
         this.realtime = realtime;
         this.processRules = processRules;
-        this.creditHolds = creditHolds;
     }
     async resolveDocumentCurrency(tenantId, dto, isPosSale) {
         if (isPosSale || (0, sales_order_currency_util_1.normalizeSalesOrderCurrency)(dto.currency) !== 'USD') {
@@ -619,8 +615,6 @@ let SalesOrderService = class SalesOrderService {
                     userId,
                 }), `cargo ${folio}`);
             }
-            if (!isPosSale)
-                await this.creditHolds.sync(tenantId, savedSO.id);
             this.generateAndUploadPdf(savedSO.id, tenantId, userId).catch((err) => {
                 this.logger.error('[PDF] Error in async PDF generation:', err);
             });
@@ -798,9 +792,7 @@ let SalesOrderService = class SalesOrderService {
             ? null
             : await this.loadOrderInvoiceShortcuts(tenantId, orderIds);
         const stats = await statsPromise;
-        const processRules = await this.processRules.get(tenantId);
-        const { billing_before_departure } = processRules;
-        const holdsByOrder = await (0, credit_hold_util_1.loadCreditHolds)(this.dataSource, processRules, tenantId, orderIds);
+        const { billing_before_departure } = await this.processRules.get(tenantId);
         const documentsByOrder = billing_before_departure
             ? await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, orderIds)
             : null;
@@ -825,7 +817,6 @@ let SalesOrderService = class SalesOrderService {
                         ? { downloads: downloadsByOrder.get(so.id) ?? (0, sales_order_downloads_util_1.emptyOrderDownloads)() }
                         : { invoice: invoiceByOrder?.get(so.id) ?? null }),
                     ...(documentsByOrder ? { document_folios: (documentsByOrder.get(so.id) ?? []).map((item) => item.folio) } : {}),
-                    ...(holdsByOrder.has(so.id) ? { credit_hold: holdsByOrder.get(so.id) } : {}),
                 };
             }),
             total,
@@ -1189,10 +1180,8 @@ let SalesOrderService = class SalesOrderService {
         const advance = await this.describeAdvance(so, tenantId);
         const rules = await this.loadRules(tenantId);
         const controlDesk = await this.warehouseControlService.getSalesOrderSummary(so.id, tenantId);
-        const creditHold = await (0, credit_hold_util_1.loadCreditHolds)(this.dataSource, await this.processRules.get(tenantId), tenantId, [so.id]);
         const header = {
             ...this.mapOrderLocation(so),
-            credit_hold: creditHold.get(so.id) ?? null,
             public_invoice_code: so.public_invoice_code ?? null,
             self_invoice_url: so.public_invoice_code
                 ? (0, public_invoice_code_util_1.buildSelfInvoicePortalUrl)(so.public_invoice_code, so.customer?.email)
@@ -1829,7 +1818,6 @@ let SalesOrderService = class SalesOrderService {
         if (so.general_status !== 'Creada') {
             throw new common_1.BadRequestException(`La orden ${so.folio} ya fue ${so.general_status.toLowerCase()}`);
         }
-        await (0, credit_hold_util_1.assertCreditReleased)(this.dataSource, await this.processRules.get(tenantId), tenantId, { orderId: id });
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
         await qr.startTransaction();
@@ -2099,7 +2087,6 @@ let SalesOrderService = class SalesOrderService {
             });
             await this.holdManualInventoryIfNeeded(qr, so, savedDetails, userId);
             await qr.commitTransaction();
-            await this.creditHolds.sync(tenantId, id);
             this.regenerateDocumentoOriginalPreservingLanguage(id, tenantId, userId).catch((err) => {
                 this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after sales order replace:', err);
             });
@@ -2291,7 +2278,6 @@ let SalesOrderService = class SalesOrderService {
         finally {
             await qr.release();
         }
-        await this.creditHolds.sync(tenantId, orderId);
         this.realtime.emitToTenant(tenantId, 'control-desk:changed', {
             source: 'sales-order',
             action: 'order-changed',
@@ -3324,7 +3310,6 @@ exports.SalesOrderService = SalesOrderService = SalesOrderService_1 = __decorate
         exchange_rate_service_1.ExchangeRateService,
         customer_credit_service_1.CustomerCreditService,
         realtime_gateway_1.RealtimeGateway,
-        control_desk_settings_service_1.ControlDeskSettingsService,
-        credit_hold_service_1.CreditHoldService])
+        control_desk_settings_service_1.ControlDeskSettingsService])
 ], SalesOrderService);
 //# sourceMappingURL=sales-order.service.js.map

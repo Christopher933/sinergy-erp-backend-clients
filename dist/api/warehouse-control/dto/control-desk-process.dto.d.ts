@@ -7,7 +7,6 @@ export declare class UpdateControlDeskSettingsDto {
     redelivery_on_return?: boolean;
     billing_before_departure?: boolean;
     cash_return?: boolean;
-    credit_hold?: boolean;
 }
 export declare class UpdateWarehouseStorageKindDto {
     storage_kind?: 'cold' | 'dry' | null;
