@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.433:0.0.433-1797475085855",
-    "version": "0.0.433",
-    "buildId": "0.0.433-1797475085855",
-    "channel": "frontend",
-    "title": "Versión 0.0.433",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Listas de precio: modal más ancho, tabla en columnas (número, lista, razón social, precio, márgenes, estado) y filtro por razón social",
-        "module": "products",
-        "moduleLabel": "Productos"
-      }
-    ],
-    "releasedAt": "2026-12-17T02:38:05.855Z"
-  },
-  {
-    "releaseKey": "backend:0.0.399:0.0.399-backend-1797475131399",
-    "version": "0.0.399",
-    "buildId": "0.0.399-backend-1797475131399",
-    "channel": "backend",
-    "title": "Versión 0.0.399",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-17T02:38:51.399Z"
-  },
-  {
     "releaseKey": "frontend:0.0.434:0.0.434-1797536364341",
     "version": "0.0.434",
     "buildId": "0.0.434-1797536364341",
@@ -4024,5 +3994,38 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-29T19:59:28.784Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.538:0.0.538-1798574499727",
+    "version": "0.0.538",
+    "buildId": "0.0.538-1798574499727",
+    "channel": "frontend",
+    "title": "Versión 0.0.538",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Punto de venta: al activar el flete en un producto, el botón «Agregar flete» ya sale sin tener que salir y volver a entrar",
+        "module": "pos",
+        "moduleLabel": "POS Ventas",
+        "requires": [
+          "product_freight"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-29T20:01:39.727Z"
+  },
+  {
+    "releaseKey": "backend:0.0.498:0.0.498-backend-1798574530211",
+    "version": "0.0.498",
+    "buildId": "0.0.498-backend-1798574530211",
+    "channel": "backend",
+    "title": "Versión 0.0.498",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Actualización de la plataforma."
+      }
+    ],
+    "releasedAt": "2026-12-29T20:02:10.211Z"
   }
 ];

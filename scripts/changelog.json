@@ -9278,9 +9278,9 @@
       "at": "2026-12-29T11:58:52-08:00",
       "scope": "frontend",
       "message": "Punto de venta: al activar el flete en un producto, el botón «Agregar flete» ya sale sin tener que salir y volver a entrar",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.498",
+      "shippedAt": "2026-12-29T12:02:30-08:00",
       "module": "pos",
       "requires": [
         "product_freight"
