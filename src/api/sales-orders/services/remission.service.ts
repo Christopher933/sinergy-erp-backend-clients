@@ -4,6 +4,7 @@ import { DocumentLanguage } from '../../../common/enums/document-language.enum';
 import { Customer } from '../../../entities/customers/customer.entity';
 import { ElectronicInvoiceOrder } from '../../../entities/electronic-invoicing/electronic-invoice-order.entity';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
+import { SalesOrderDetail } from '../../../entities/sales-orders/sales-order-detail.entity';
 import { assertSalesOrderNotInGlobalInvoice } from '../../accounting/utils/global-invoice.util';
 import { completeSchedule } from '../../accounting/utils/customer-schedule.util';
 import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert';
@@ -12,6 +13,7 @@ import { ElectronicInvoiceService } from '../../electronic-invoicing/services/el
 import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
 import { DocumentFormatsService } from '../../document-formats/document-formats.service';
 import { InvoiceRemissionsDto } from '../dto/remission.dto';
+import { applyRedelivery, redeliveriesById } from '../utils/current-delivery.util';
 import { buildOrdersInvoice } from '../utils/orders-invoice.util';
 import { OrderDocumentService } from './order-document.service';
 import { SalesOrderCreationSettingsService } from './sales-order-creation-settings.service';
@@ -44,9 +46,15 @@ export class RemissionService {
   }
 
   /** Remisión (RE) o notificación (N) impresa con su propio folio. La remisión usa el formato que eligió la razón social. */
-  async documentPdf(tenantId: string, orderId: string, folio: string | null): Promise<{ buffer: Buffer; fileName: string }> {
+  async documentPdf(
+    tenantId: string,
+    orderId: string,
+    folio: string | null,
+    redeliveryId: string | null = null,
+  ): Promise<{ buffer: Buffer; fileName: string }> {
     const order = await this.salesOrders.loadOrderForPdf(orderId, tenantId);
     if (!order) throw new NotFoundException('Orden de venta no encontrada');
+    if (redeliveryId) await this.onlyRedelivered(order, redeliveryId);
     const notice = folio?.startsWith('N-');
     const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : REMISSION_PDF_LABELS;
     const custom = notice ? null : await this.formats.remission(tenantId, order, folio ?? order.folio);
@@ -54,6 +62,28 @@ export class RemissionService {
       custom ??
       (await this.orderPdf.generatePdf(order, DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels));
     return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
+  }
+
+  /** La N de una reposición solo lleva lo que se repone, con su propio importe. */
+  private async onlyRedelivered(order: SalesOrder, redeliveryId: string): Promise<void> {
+    const redelivery = (await redeliveriesById(this.dataSource.manager, [redeliveryId])).get(redeliveryId);
+    if (!redelivery) return;
+    order.line_items = applyRedelivery<SalesOrderDetail>(order.line_items ?? [], redelivery);
+    const sum = (amount: (line: SalesOrderDetail) => number) =>
+      Math.round(order.line_items.reduce((total, line) => total + amount(line), 0) * 100) / 100;
+    const gross = (line: SalesOrderDetail) => Number(line.quantity) * Number(line.unit_price || 0);
+    const net = (line: SalesOrderDetail) => Number(line.quantity) * Math.max(0, Number(line.unit_price || 0) - Number(line.discount_unit || 0));
+    const totals = {
+      subtotal: sum(gross),
+      discount_total: sum((line) => gross(line) - net(line)),
+      iva_total: sum((line) => (net(line) * Number(line.iva_percentage || 0)) / 100),
+      ieps_total: sum((line) => (net(line) * Number(line.ieps_percentage || 0)) / 100),
+    };
+    Object.assign(order, totals, {
+      created_at: redelivery.created_at,
+      global_discount_amount: 0,
+      total: Math.round((totals.subtotal - totals.discount_total + totals.iva_total + totals.ieps_total) * 100) / 100,
+    });
   }
 
   /** Una sola factura con los productos de todas las remisiones elegidas. */

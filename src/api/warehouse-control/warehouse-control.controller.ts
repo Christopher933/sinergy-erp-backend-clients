@@ -153,18 +153,18 @@ export class WarehouseControlController {
   @Post(':jobId/tasks/:taskId/start')
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
   @ApiOperation({ summary: 'Iniciar picking de un almacén' })
-  startTask(
+  async startTask(
     @Param('jobId') jobId: string,
     @Param('taskId') taskId: string,
     @Req() req: any,
   ) {
-    return this.service.startTask(jobId, taskId, req.user.tenant_id, this.actor(req));
+    return this.service.startTask(jobId, taskId, req.user.tenant_id, await this.pickActor(req));
   }
 
   @Post(':jobId/tasks/:taskId/complete')
   @RequirePermissions({ entityType: 'WarehouseControl', action: 'Update' })
   @ApiOperation({ summary: 'Cerrar picking de un almacén (FIFO de ese almacén)' })
-  completeTask(
+  async completeTask(
     @Param('jobId') jobId: string,
     @Param('taskId') taskId: string,
     @Body() dto: CompletePickTaskDto,
@@ -175,7 +175,7 @@ export class WarehouseControlController {
       taskId,
       dto,
       req.user.tenant_id,
-      this.actor(req),
+      await this.pickActor(req),
     );
   }
 
@@ -232,6 +232,16 @@ export class WarehouseControlController {
       }
     }
     return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
+  }
+
+  /** Al surtir importa si la persona coordina la Mesa o solo verifica. */
+  private async pickActor(req: any) {
+    const canManage =
+      Boolean(req.user.hasAdminRole) ||
+      (await this.permissionService
+        .hasPermission(req.user.id, req.user.tenant_id, 'WarehouseControl', 'Create')
+        .catch(() => false));
+    return { ...this.actor(req), canManage };
   }
 
   private actor(req: any) {

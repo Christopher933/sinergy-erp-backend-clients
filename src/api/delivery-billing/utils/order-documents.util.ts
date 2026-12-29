@@ -9,6 +9,8 @@ export interface OrderDocumentView {
   folio: string;
   electronic_invoice_id: string | null;
   collects_cash: boolean;
+  /** Solo la N de una reposición. */
+  redelivery_id: string | null;
   created_at: string | null;
 }
 
@@ -63,7 +65,7 @@ export async function loadOrderDocuments(
   const marks = orderIds.map(() => '?').join(', ');
   const [numbered, invoices]: [any[], any[]] = await Promise.all([
     manager.query(
-      `SELECT d.id, d.sales_order_id, d.kind, d.number, d.electronic_invoice_id, d.collects_cash, d.created_at
+      `SELECT d.id, d.sales_order_id, d.kind, d.number, d.electronic_invoice_id, d.collects_cash, d.redelivery_id, d.created_at
          FROM order_documents d
          LEFT JOIN electronic_invoices ei ON ei.id = d.electronic_invoice_id
         WHERE d.tenant_id = ? AND d.sales_order_id IN (${marks}) AND d.cancelled_at IS NULL
@@ -97,6 +99,7 @@ export async function loadOrderDocuments(
       folio: documentFolio(row.kind, Number(row.number)),
       electronic_invoice_id: row.electronic_invoice_id ?? null,
       collects_cash: Number(row.collects_cash) === 1,
+      redelivery_id: row.redelivery_id ?? null,
       created_at: row.created_at ? new Date(row.created_at).toISOString() : null,
     });
   }
@@ -110,16 +113,25 @@ export async function loadOrderDocuments(
       folio: [row.series, row.folio].filter(Boolean).join('-') || String(row.uuid ?? '').slice(0, 8).toUpperCase(),
       electronic_invoice_id: row.id,
       collects_cash: row.delivery_payment === 'cash',
+      redelivery_id: null,
       created_at: row.stamped_at ? new Date(row.stamped_at).toISOString() : null,
     });
   }
   return result;
 }
 
-/** El que acompaña la entrega: la factura si ya hay; si no, el más reciente. */
-export function currentDocument(documents: OrderDocumentView[] | undefined): OrderDocumentView | null {
-  if (!documents?.length) return null;
-  return documents.filter((doc) => isInvoiceKind(doc.kind)).at(-1) ?? documents.at(-1) ?? null;
+/**
+ * El que acompaña la entrega: la factura si ya hay; si no, el más reciente. Una reposición lleva su propia N;
+ * las que se abrieron antes de esa regla siguen con el documento de la orden.
+ */
+export function currentDocument(
+  documents: OrderDocumentView[] | undefined,
+  redeliveryId?: string | null,
+): OrderDocumentView | null {
+  const own = redeliveryId ? documents?.find((doc) => doc.redelivery_id === redeliveryId) : undefined;
+  if (own) return own;
+  const original = (documents ?? []).filter((doc) => !doc.redelivery_id);
+  return original.filter((doc) => isInvoiceKind(doc.kind)).at(-1) ?? original.at(-1) ?? null;
 }
 
 /** Saldo en pesos de cada orden: total menos pagos y notas de crédito vigentes. */

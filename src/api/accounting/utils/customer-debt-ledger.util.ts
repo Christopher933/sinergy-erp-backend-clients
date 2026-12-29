@@ -1,4 +1,5 @@
 import { CustomerDebtLedgerMovementType } from '../../../entities/accounting/customer-debt-ledger-movement-type.enum';
+import { todayInTimeZone } from '../../planner/planner-week.util';
 import { SALES_ORDER_PAYMENT_METHOD_LABELS } from '../../sales-orders/utils/sales-order-payment-display.util';
 
 const WALK_IN_FISCAL_NAME = 'VENTA DE MOSTRADOR';
@@ -72,11 +73,10 @@ export function billingBranchLabel(city?: string | null, code?: string | null): 
 
 export function debtDueDate(occurredAt: Date, creditDays: number | null | undefined): string {
   const days = Math.max(0, Number(creditDays ?? 0));
-  const due = new Date(occurredAt.getFullYear(), occurredAt.getMonth(), occurredAt.getDate());
-  due.setDate(due.getDate() + days);
-  const month = String(due.getMonth() + 1).padStart(2, '0');
-  const day = String(due.getDate()).padStart(2, '0');
-  return `${due.getFullYear()}-${month}-${day}`;
+  // El servidor corre en UTC: una venta de la tarde es del mismo día en la zona del negocio.
+  const due = new Date(`${todayInTimeZone(occurredAt)}T00:00:00Z`);
+  due.setUTCDate(due.getUTCDate() + days);
+  return due.toISOString().slice(0, 10);
 }
 
 export function calendarDaysPastDue(dueDate: string, asOf: Date): number {

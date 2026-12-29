@@ -97,7 +97,7 @@ async function reset(source) {
   if (Number(real.total)) throw new Error(`Hay ${real.total} pólizas que no son ejemplos: no se borró nada`);
   await source.transaction(async (manager) => {
     // Los movimientos y documentos se borran en cascada con la póliza.
-    for (const table of ['gl_entries', 'gl_periods', 'gl_settings', 'gl_accounts']) {
+    for (const table of ['gl_filings', 'gl_entries', 'gl_periods', 'gl_settings', 'gl_accounts']) {
       await manager.query(`DELETE FROM ${table} WHERE fiscal_configuration_id = ?`, [fiscalId]);
     }
   });

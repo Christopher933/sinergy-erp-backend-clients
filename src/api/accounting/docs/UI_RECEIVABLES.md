@@ -2,6 +2,11 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-29 — Candados de cobranza
+- Con folios por serie, `POST payments` rechaza ventas sin factura: primero se factura la remisión.
+- No se borra un pago ni se cancela una factura con complemento vigente; el error dice qué complemento cancelar primero.
+- El vencimiento se calcula con la fecha del negocio (Tijuana), no con la del servidor.
+
 ## 2026-12-28 — Toda remisión lleva folio RE
 - Por qué: las remisiones que nadie pasó por Facturación solo mostraban el folio de la orden.
 - Al consultar remisiones o abrir su PDF, las ventas sin factura ya entregadas o en ruta reciben su RE, de la más vieja a la más nueva (`OrderDocumentService.numberRemissions`). Solo con la regla `billing_before_departure`.

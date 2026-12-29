@@ -2,6 +2,12 @@
 
 Proceso y reglas: `PROCESS_DELIVERY_PIPELINE.md`. Con la regla `billing_before_departure` apagada no se usa.
 
+## 2026-12-29 — N por reposición y candado por orden
+- Al abrirse una reposición se genera su N, ligada en `order_documents.redelivery_id`. La factura o remisión de la orden no cambia. Migración `1799560000000`.
+- `GET /orders/:id/pdf?shipping_id=` da el documento de esa entrega; la N solo lleva lo que se repone. `POST /orders/:id/document` con `notice` la crea si faltara.
+- Las órdenes del envío traen `is_redelivery` y el folio `-R{n}`.
+- Un documento a la vez por orden (`GET_LOCK order-billing:{id}`): dos personas ya no generan dos facturas ni dos RE.
+
 ## 2026-12-28 — Creación
 
 | Método | Ruta | Permiso | Qué hace |

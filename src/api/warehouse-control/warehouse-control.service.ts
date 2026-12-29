@@ -70,6 +70,8 @@ import { SalesOrderRedeliveryLine } from '../../entities/sales-orders/sales-orde
 type Actor = {
   userId: string;
   hasAdminRole: boolean;
+  /** Coordina la Mesa. Solo se revisa al surtir. */
+  canManage?: boolean;
 };
 
 /** Unidades que se pesan: el almacén captura los kilos reales que dio la báscula. */
@@ -1128,6 +1130,7 @@ export class WarehouseControlService {
           billing_branch_id: so.billing_branch_id ?? undefined,
           customer_id: so.customer_id,
           // La columna es obligatoria: queda hoy, pero marcada «por definir» hasta que Ventas la ponga.
+          expected_delivery_date: todayInTimeZone(new Date()),
           expected_delivery_time: so.expected_delivery_time ?? null,
           sales_order_type: 'MANUAL',
           sale_scope: so.sale_scope,
@@ -2269,7 +2272,11 @@ export class WarehouseControlService {
     }
     const assigned = await this.getAssignedWarehouses(tenantId, actor.userId);
     if (!assigned.length) {
-      return;
+      // Quien no tiene almacén (verificación) solo surte si coordina la Mesa o si ese almacén no tiene equipo.
+      if (actor.canManage !== false || !(await this.assignmentRepo.existsBy({ tenant_id: tenantId, warehouse_id: warehouseId }))) {
+        return;
+      }
+      throw new ForbiddenException('Este almacén lo surte su equipo asignado');
     }
     if (!assigned.some((w) => w.id === warehouseId)) {
       throw new ForbiddenException(

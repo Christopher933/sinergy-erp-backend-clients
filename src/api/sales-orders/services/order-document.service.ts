@@ -7,8 +7,10 @@ import { ORDER_DOCUMENT_KINDS, OrderDocumentKind } from '../../../entities/sales
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import {
   BillingTerms,
+  currentDocument,
   documentFolio,
   invoiceKind,
+  loadOrderDocuments,
   orderTerms,
   withSeriesAndFolio,
 } from '../../delivery-billing/utils/order-documents.util';
@@ -38,7 +40,7 @@ const REMISSIONS_WITHOUT_FOLIO_SQL = `
        SELECT 1 FROM shipping_stops st JOIN shippings sh ON sh.id = st.shipping_id
         WHERE st.sales_order_id = so.id AND sh.status IN ('En Ruta', 'Completado')))
      AND so.general_status <> 'Cancelada'
-     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL AND d.redelivery_id IS NULL)
    ORDER BY so.created_at, so.folio`;
 
 /** Folios RE, CN, CR y N. Cada serie lleva su consecutivo por empresa; solo avanza si el documento se generó. */
@@ -86,12 +88,21 @@ export class OrderDocumentService {
     orderId: string,
     kind: 'RE' | 'N',
     collectsCash: boolean,
+    redeliveryId: string | null = null,
   ): Promise<{ folio: string }> {
     return this.numbered(tenantId, kind, async (number) => ({
       result: { folio: documentFolio(kind, number) },
-      rows: [{ orderId, invoiceId: null, collectsCash }],
+      rows: [{ orderId, invoiceId: null, collectsCash, redeliveryId }],
       userId,
     }));
+  }
+
+  /** La reposición sale con su propia N; el chofer cobra el saldo solo si la orden se cobra en efectivo. */
+  async createForRedelivery(tenantId: string, userId: string, orderId: string, redeliveryId: string): Promise<void> {
+    if (!(await this.usesFolios(tenantId))) return;
+    const documents = (await loadOrderDocuments(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+    if (documents.some((document) => document.redelivery_id === redeliveryId)) return;
+    await this.create(tenantId, userId, orderId, 'N', !!currentDocument(documents)?.collects_cash, redeliveryId);
   }
 
   async usesFolios(tenantId: string): Promise<boolean> {
@@ -143,7 +154,7 @@ export class OrderDocumentService {
     kind: OrderDocumentKind,
     action: (number: number) => Promise<{
       result: T;
-      rows: Array<{ orderId: string; invoiceId: string | null; collectsCash: boolean }>;
+      rows: Array<{ orderId: string; invoiceId: string | null; collectsCash: boolean; redeliveryId?: string | null }>;
       userId: string | null;
     }>,
   ): Promise<T> {
@@ -154,9 +165,9 @@ export class OrderDocumentService {
       try {
         for (const row of rows) {
           await query.query(
-            `INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [uuidv4(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, userId],
+            `INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, redelivery_id, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [uuidv4(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, row.redeliveryId ?? null, userId],
           );
         }
       } catch (error) {

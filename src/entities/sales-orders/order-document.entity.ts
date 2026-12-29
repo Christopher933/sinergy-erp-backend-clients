@@ -33,6 +33,11 @@ export class OrderDocument {
   @Column({ type: 'boolean', default: false })
   collects_cash: boolean;
 
+  /** N de una reposición: la entrega que acompaña. null = la entrega original. */
+  @Index('idx_order_documents_redelivery')
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  redelivery_id: string | null;
+
   @Column({ type: 'varchar', length: 36, nullable: true })
   created_by: string | null;
 

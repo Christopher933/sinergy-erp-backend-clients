@@ -9128,6 +9128,80 @@
       "version": "0.0.493",
       "shippedAt": "2026-12-29T03:34:20-08:00",
       "module": "general-ledger"
+    },
+    {
+      "id": "20261229-034301",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "both",
+      "message": "Lo que se repone al cliente sale con su propia N, generada sola al cerrar el retorno, y se imprime solo con esos productos.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics"
+    },
+    {
+      "id": "20261229-034301-2",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "Dos personas ya no pueden generar dos facturas o dos remisiones de la misma orden al mismo tiempo.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics"
+    },
+    {
+      "id": "20261229-034301-3",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "Al verificar con faltantes, la orden por lo que faltó vuelve a crearse sin pedir fecha de entrega.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics"
+    },
+    {
+      "id": "20261229-034301-4",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "Solo el equipo del almacén o quien coordina la Mesa puede surtir; quien verifica ya no cierra ese paso.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "logistics"
+    },
+    {
+      "id": "20261229-034301-5",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "Un pago o una factura con complemento vigente ya no se puede borrar ni cancelar hasta cancelar el complemento.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261229-034301-6",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "El crédito vence el día correcto aunque la venta se capture por la tarde, y una remisión se factura antes de cobrarse.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261229-034301-7",
+      "at": "2026-12-29T03:43:01-08:00",
+      "scope": "backend",
+      "message": "Al cancelar una orden ya cargada, sale sola del viaje para que las demás puedan salir. No se guardan órdenes sin productos.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     }
   ]
 }

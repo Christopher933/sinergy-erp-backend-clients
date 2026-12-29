@@ -6,7 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **29 dic** · Órdenes de venta · Al cancelar una orden ya cargada, sale sola del viaje para que las demás puedan salir. No se guardan órdenes sin productos.
+- **29 dic** · Cobranza y pagos · El crédito vence el día correcto aunque la venta se capture por la tarde, y una remisión se factura antes de cobrarse.
+- **29 dic** · Cobranza y pagos · Un pago o una factura con complemento vigente ya no se puede borrar ni cancelar hasta cancelar el complemento.
+- **29 dic** · Logística · Solo el equipo del almacén o quien coordina la Mesa puede surtir; quien verifica ya no cierra ese paso.
+- **29 dic** · Logística · Al verificar con faltantes, la orden por lo que faltó vuelve a crearse sin pedir fecha de entrega.
+- **29 dic** · Logística · Dos personas ya no pueden generar dos facturas o dos remisiones de la misma orden al mismo tiempo.
+- **29 dic** · Logística · Lo que se repone al cliente sale con su propia N, generada sola al cerrar el retorno, y se imprime solo con esos productos.
 
 ## Enviados
 

@@ -48,8 +48,13 @@ export class DeliveryBillingController {
   @Get('orders/:id/pdf')
   @RequirePermissions({ entityType: ENTITY, action: 'Read' })
   @ApiOperation({ summary: 'PDF del documento de la orden' })
-  async documentPdf(@Param('id', ParseUUIDPipe) id: string, @Req() req: any, @Res() res: any): Promise<void> {
-    sendPdf(res, await this.service.documentPdf(req.user.tenant_id, id));
+  async documentPdf(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('shipping_id', new ParseUUIDPipe({ optional: true })) shippingId: string | undefined,
+    @Req() req: any,
+    @Res() res: any,
+  ): Promise<void> {
+    sendPdf(res, await this.service.documentPdf(req.user.tenant_id, id, shippingId));
   }
 
   @Delete('documents/:id')

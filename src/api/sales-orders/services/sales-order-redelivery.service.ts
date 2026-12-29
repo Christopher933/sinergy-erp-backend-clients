@@ -16,6 +16,7 @@ import { ControlDeskSettingsService } from '../../realtime/control-desk-settings
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { todayInTimeZone } from '../../planner/planner-week.util';
 import { deliveryFolio, openRedelivery } from '../utils/current-delivery.util';
+import { OrderDocumentService } from './order-document.service';
 import { SalesOrderFulfillmentService } from './sales-order-fulfillment.service';
 import { SalesOrderService } from './sales-order.service';
 
@@ -35,7 +36,7 @@ export interface DeliveryFollowUp {
   tenantId: string;
   userId: string;
   order: { id: string; folio: string; customer_id: number; fiscal_configuration_id: string | null };
-  redelivery: { number: number; products: number } | null;
+  redelivery: { id: string; number: number; products: number } | null;
   /** Bajó lo que debe el cliente. */
   debtReduction: number;
   /** Ya lo había pagado: queda a su favor. */
@@ -62,6 +63,7 @@ export class SalesOrderRedeliveryService {
     private readonly debtLedger: CustomerDebtLedgerService,
     private readonly creditLedger: CustomerCreditLedgerService,
     private readonly realtime: RealtimeGateway,
+    private readonly documents: OrderDocumentService,
   ) {}
 
   async isEnabled(tenantId: string): Promise<boolean> {
@@ -181,6 +183,10 @@ export class SalesOrderRedeliveryService {
         this.logger.error(`${folio}: ${(error as Error).message}`);
         warnings.push(`${folio}: no se apartó inventario. Usa «Reservar ahora» en la orden.`);
       });
+      await this.documents.createForRedelivery(tenantId, userId, order.id, followUp.redelivery.id).catch((error) => {
+        this.logger.error(`N de ${folio}: ${(error as Error).message}`);
+        warnings.push(`${folio}: no se generó su notificación (N). Sale con el documento de la orden.`);
+      });
       // Ventas pone la fecha de la nueva entrega.
       this.realtime.emitToTenant(tenantId, 'sales-order:backorder', {
         id: order.id,
@@ -225,6 +231,10 @@ export class SalesOrderRedeliveryService {
         SalesOrderRedelivery,
         { id: redelivery.id },
         { status: 'cancelled', closed_at: new Date() },
+      );
+      await manager.query(
+        `UPDATE order_documents SET cancelled_at = NOW(), cancelled_by = ? WHERE redelivery_id = ? AND cancelled_at IS NULL`,
+        [userId, redelivery.id],
       );
       const items = redelivery.lines.map((line) => ({
         detailId: line.sales_order_detail_id,
@@ -464,7 +474,7 @@ export class SalesOrderRedeliveryService {
         updated_by: userId,
       },
     );
-    return { number, products: items.length };
+    return { id: saved.id, number, products: items.length };
   }
 
   private async applyDrops(

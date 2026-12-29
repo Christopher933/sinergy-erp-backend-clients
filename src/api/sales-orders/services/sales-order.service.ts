@@ -7,6 +7,8 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
+import { openTripBlock, removeFromOpenTrips } from '../utils/order-trip.util';
+import { liveComplementFolio } from '../utils/live-complement.util';
 import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, QueryRunner, Repository, SelectQueryBuilder } from 'typeorm';
@@ -669,6 +671,7 @@ export class SalesOrderService {
       isPosSale,
     );
 
+    if (!dto.line_items?.length) throw new BadRequestException('Agrega al menos un producto a la orden.');
     if (!fromQuotation) await this.assertLineQuantities(tenantId, dto.line_items, isPosSale);
     await this.applyCreationDefaults(tenantId, dto, isPosSale);
     const location = await this.resolveSalesOrderLocation(tenantId, dto, isPosSale, userId);
@@ -2109,6 +2112,14 @@ export class SalesOrderService {
       );
     }
 
+    const complement = await liveComplementFolio(this.dataSource.manager, tenantId, {
+      payment_id: payment.id,
+      sales_order_id: salesOrderId,
+    });
+    if (complement) {
+      throw new BadRequestException(`Este pago tiene el complemento ${complement}. Cancela primero el complemento.`);
+    }
+
     for (const doc of payment.documents ?? []) {
       try {
         await this.s3Service.deleteFile(doc.s3_key);
@@ -2731,6 +2742,8 @@ export class SalesOrderService {
         userId,
       );
 
+      await removeFromOpenTrips(qr.manager, tenantId, id, so.folio);
+
       await qr.manager.update(SalesOrder, { id }, {
         general_status: 'Cancelada',
         updated_by: userId,
@@ -2836,6 +2849,9 @@ export class SalesOrderService {
     if (so.general_status === 'Cancelada') {
       return 'La orden ya está cancelada';
     }
+
+    const tripBlock = await openTripBlock(this.dataSource.manager, tenantId, so.id, so.folio);
+    if (tripBlock) return tripBlock;
 
     const delivered = (so.line_items ?? []).some((line) =>
       (line.batch_allocations ?? []).some((row) => !!row.delivered_at),

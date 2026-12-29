@@ -2,6 +2,10 @@
 
 Picking por almacén y armado de OV en **En Selección**. Mensajes al cliente hablan de **organización**, nunca de tenant.
 
+## 2026-12-29 — Faltantes y quién surte
+- La orden por faltante se crea con fecha de hoy marcada «por definir»; antes fallaba si la organización exige fecha de entrega.
+- `tasks/:id/start` y `complete`: sin almacén asignado y sin permiso `WarehouseControl:Create`, no se puede surtir un almacén que ya tiene equipo.
+
 ## 2026-12-23 — Renglones sin cantidad y órdenes modificadas
 
 - Las líneas devuelven `open_quantity` (se pidió en 0) y `uom_factor` (unidades base por unidad de la orden).

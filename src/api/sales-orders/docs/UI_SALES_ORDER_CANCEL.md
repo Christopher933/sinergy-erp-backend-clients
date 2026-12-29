@@ -2,6 +2,8 @@
 
 Guía para Pollux. Botón de cancelación en el **menú lateral izquierdo del detalle** de la OV.
 
+**2026-12-29.** Al cancelar, la orden sale sola del viaje que no ha iniciado. Si ya va en ruta, o el viaje tiene carta porte timbrada, se explica y no se cancela.
+
 **2026-10-27.** Una factura de ingreso vigente deja de bloquear la cancelación cuando las notas de crédito vigentes (`invoice_role = credit_note`) cubren su total. El CFDI de ingreso sigue vigente. Complemento de pago y la propia nota no bloquean. Un anticipo vigente sí bloquea. Si la orden viene de una cotización y ya está cobrada, cancelar sigue bloqueado. Ver `UI_SALES_ORDER_CREDIT_NOTE.md`.
 
 ---

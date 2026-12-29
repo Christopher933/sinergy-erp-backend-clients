@@ -3,6 +3,10 @@
 Mapa único del recorrido de un pedido: qué etapa sigue, quién la hace, qué regla la enciende y qué empresa la usa.
 Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y se actualiza este archivo.
 
+## 2026-12-29 — La N es la reposición
+- Lo que el cliente rechaza y se repone sale en otro envío con su propia N, que nace sola al cerrar el retorno. Si se cancela la reposición, su N se cancela.
+- El chofer cobra en ese viaje solo si la orden se cobra en efectivo y todavía debe.
+
 ## 2026-12-28 — Cuatro clasificaciones
 - `billing_class`: `invoice_credit`, `invoice_cash`, `remission`, `public` (migración `1799480000000`). Remisión y público siguen el crédito del cliente.
 - Generar documento acepta `as_public` para esa orden; sin él vale la clasificación. La lista devuelve `suggested.as_public`.
@@ -79,7 +83,7 @@ Pruebas que protegen a las demás empresas: `control-desk-settings.service.spec.
 | RE | Remisión | No | El cliente trabaja con remisión o así se pidió en la orden |
 | CN | Factura de contado | Sí, `Serie="CN"` | Factura sin crédito |
 | CR | Factura a crédito | Sí, `Serie="CR"` | Factura con crédito (PPD) |
-| N | Notificación | No | Se elige a mano; por confirmar con la empresa |
+| N | Notificación | No | Sola, al reponer lo que el cliente rechazó. También se puede elegir a mano |
 
 - Un consecutivo por serie y por empresa (`order_document_series`). La OSV conserva su folio; el documento tiene el suyo.
 - El número se aparta con candado y solo avanza si el documento se generó: un timbrado rechazado no deja hueco.

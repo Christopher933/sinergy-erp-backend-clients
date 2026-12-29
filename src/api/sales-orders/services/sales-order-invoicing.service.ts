@@ -7,6 +7,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { liveComplementFolio } from '../utils/live-complement.util';
 import { lineConceptName } from '../utils/sales-order-line-name.util';
 import { Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
@@ -684,6 +685,12 @@ export class SalesOrderInvoicingService {
       throw new NotFoundException('La factura no pertenece a esta orden de venta');
     }
 
+    if ((invoice.tipo_comprobante || 'I') === 'I') {
+      const complement = await liveComplementFolio(this.salesOrderRepo.manager, tenantId, { invoice_id: invoice.id });
+      if (complement) {
+        throw new BadRequestException(`La factura tiene el complemento de pago ${complement}. Cancela primero el complemento.`);
+      }
+    }
     await this.advanceCfdi.assertAdvanceCancellable(tenantId, invoice);
     await this.advancePayments.assertVoidable(tenantId, invoiceId);
     const cancelled = await this.electronicInvoiceService.cancel(invoiceId, tenantId, userId, dto);

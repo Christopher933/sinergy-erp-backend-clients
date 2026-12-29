@@ -21,13 +21,13 @@ export async function departureDocuments(
   shippingId: string,
 ): Promise<DepartureDocuments | null> {
   if (!rules.billing_before_departure) return null;
-  const orders: Array<{ id: string; folio: string }> = await manager.query(
-    `SELECT DISTINCT so.id, so.folio FROM shipping_stops st JOIN inv_s_sales_orders so ON so.id = st.sales_order_id
+  const orders: Array<{ id: string; folio: string; redelivery_id: string | null }> = await manager.query(
+    `SELECT DISTINCT so.id, so.folio, st.redelivery_id FROM shipping_stops st JOIN inv_s_sales_orders so ON so.id = st.sales_order_id
       WHERE st.tenant_id = ? AND st.shipping_id = ?`,
     [tenantId, shippingId],
   );
   const documents = await loadOrderDocuments(manager, tenantId, orders.map((order) => order.id));
-  const missing = orders.filter((order) => !currentDocument(documents.get(order.id))).map((order) => order.folio);
+  const missing = orders.filter((order) => !currentDocument(documents.get(order.id), order.redelivery_id)).map((order) => order.folio);
   return { total: orders.length, ready: orders.length - missing.length, missing };
 }
 
@@ -62,8 +62,8 @@ export async function syncShippingDocuments(
   tenantId: string,
   shippingId: string,
 ): Promise<void> {
-  const stops: Array<{ sales_order_id: string }> = await manager.query(
-    `SELECT DISTINCT sales_order_id FROM shipping_stops WHERE tenant_id = ? AND shipping_id = ?`,
+  const stops: Array<{ sales_order_id: string; redelivery_id: string | null }> = await manager.query(
+    `SELECT DISTINCT sales_order_id, redelivery_id FROM shipping_stops WHERE tenant_id = ? AND shipping_id = ?`,
     [tenantId, shippingId],
   );
   const ids = stops.map((stop) => stop.sales_order_id);
@@ -77,8 +77,8 @@ export async function syncShippingDocuments(
     loadOrderDocuments(manager, tenantId, ids),
     loadOrderBalances(manager, tenantId, ids),
   ]);
-  for (const id of ids) {
-    const document = currentDocument(documents.get(id));
+  for (const { sales_order_id: id, redelivery_id: redeliveryId } of stops) {
+    const document = currentDocument(documents.get(id), redeliveryId);
     if (!document) continue;
     const due = document.collects_cash ? balances.get(id) ?? 0 : 0;
     await manager.query(

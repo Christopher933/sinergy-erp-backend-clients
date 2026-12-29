@@ -1,3 +1,4 @@
+import { PLANNER_TIME_ZONE } from '../../planner/planner-week.util';
 import { Injectable } from '@nestjs/common';
 import PdfPrinter from 'pdfmake';
 import * as path from 'path';
@@ -240,7 +241,7 @@ export class SalesOrderPdfService {
       .join(' ')
       .trim() || 'N/A';
 
-    const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale);
+    const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale, { timeZone: PLANNER_TIME_ZONE });
     const expectedAt = new Date(salesOrder.expected_delivery_date).toLocaleDateString(
       labels.dateLocale,
     );

@@ -7,6 +7,7 @@ import { PosSalePaymentMethod } from '../../../entities/pos/pos-sale-payment-met
 import { SalesOrderPayment } from '../../../entities/sales-orders/sales-order-payment.entity';
 import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert';
 import { ComplementPaymentLine, PaymentComplementService } from '../../sales-orders/services/payment-complement.service';
+import { OrderDocumentService } from '../../sales-orders/services/order-document.service';
 import { SalesOrderService } from '../../sales-orders/services/sales-order.service';
 import { CreateReceivablePaymentDto } from '../dto/receivables.dto';
 import { roundDebtMoney } from '../utils/customer-debt-ledger.util';
@@ -57,6 +58,7 @@ export class ReceivablePaymentService {
     private readonly receivables: ReceivablesService,
     private readonly salesOrders: SalesOrderService,
     private readonly complements: PaymentComplementService,
+    private readonly orderDocuments: OrderDocumentService,
   ) {}
 
   create(tenantId: string, userId: string, dto: CreateReceivablePaymentDto) {
@@ -81,6 +83,10 @@ export class ReceivablePaymentService {
     }
     if (new Set(documents.map((document) => document.fiscal_configuration_id)).size > 1) {
       throw new BadRequestException('Las ventas son de distintas razones sociales de tu empresa. Regístralas por separado.');
+    }
+    const remission = documents.find((document) => !document.invoice);
+    if (remission && (await this.orderDocuments.usesFolios(tenantId))) {
+      throw new BadRequestException(`${remission.folio} es remisión. Factúrala antes de aplicar el pago.`);
     }
     if (documents.some((document) => document.currency !== 'MXN')) {
       throw new BadRequestException('Aquí solo se cobran ventas en pesos. Las de dólares se cobran desde la orden.');
