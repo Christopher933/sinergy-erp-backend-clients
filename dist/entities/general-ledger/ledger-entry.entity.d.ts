@@ -22,6 +22,8 @@ export declare class LedgerEntry {
     posted_by: string | null;
     posted_at: Date | null;
     cancel_reason: string | null;
+    repeat_monthly: boolean;
+    repeated_from: string | null;
     lines: LedgerEntryLine[];
     documents: LedgerEntryDocument[];
     created_at: Date;

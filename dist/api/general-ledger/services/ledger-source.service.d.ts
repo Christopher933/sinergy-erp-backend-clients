@@ -38,6 +38,7 @@ export declare class LedgerSourceService {
     private customer;
     private vendor;
     private invoices;
+    private purchaseBases;
     private rateBases;
     private exchangeRates;
     private query;

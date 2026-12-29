@@ -70,5 +70,10 @@ export declare class LedgerReportsService {
     private loadBalances;
     private draftCount;
     private statementLines;
-    private monthStatus;
+    monthStatus(query: StatementQueryDto): Promise<{
+        period: string;
+        drafts: number;
+        posted: number;
+        closed: boolean;
+    }[]>;
 }

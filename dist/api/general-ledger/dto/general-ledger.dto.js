@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SettingsDto = exports.CancelEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
+exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -173,6 +173,7 @@ class SettingsDto extends FiscalQueryDto {
     vendor_accounts;
     accounts;
     rules;
+    auto_generate;
 }
 exports.SettingsDto = SettingsDto;
 __decorate([
@@ -205,6 +206,102 @@ __decorate([
     (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], SettingsDto.prototype, "rules", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], SettingsDto.prototype, "auto_generate", void 0);
+class RepeatEntryDto {
+    repeat;
+}
+exports.RepeatEntryDto = RepeatEntryDto;
+__decorate([
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], RepeatEntryDto.prototype, "repeat", void 0);
+class TaxProfileDto extends FiscalQueryDto {
+    year;
+    profit_coefficient;
+    tax_losses;
+    vat_credit;
+}
+exports.TaxProfileDto = TaxProfileDto;
+__decorate([
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(2000),
+    (0, class_validator_1.Max)(2100),
+    __metadata("design:type", Number)
+], TaxProfileDto.prototype, "year", void 0);
+__decorate([
+    (0, class_validator_1.ValidateIf)((dto) => dto.profit_coefficient !== null),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }),
+    (0, class_validator_1.Min)(0),
+    (0, class_validator_1.Max)(1, { message: 'El coeficiente va de 0 a 1, por ejemplo 0.0850' }),
+    __metadata("design:type", Object)
+], TaxProfileDto.prototype, "profit_coefficient", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], TaxProfileDto.prototype, "tax_losses", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], TaxProfileDto.prototype, "vat_credit", void 0);
+const FILING_KINDS = ['monthly_taxes', 'diot', 'catalog', 'trial_balance', 'annual'];
+class FilingDto extends PeriodDto {
+    kind;
+    filed_on;
+    reference;
+    amount;
+}
+exports.FilingDto = FilingDto;
+__decorate([
+    (0, class_validator_1.IsIn)(FILING_KINDS),
+    __metadata("design:type", String)
+], FilingDto.prototype, "kind", void 0);
+__decorate([
+    (0, class_validator_1.Matches)(DATE, { message: 'La fecha no es válida' }),
+    __metadata("design:type", String)
+], FilingDto.prototype, "filed_on", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(60),
+    __metadata("design:type", Object)
+], FilingDto.prototype, "reference", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Object)
+], FilingDto.prototype, "amount", void 0);
+class RemoveFilingDto extends PeriodDto {
+    kind;
+}
+exports.RemoveFilingDto = RemoveFilingDto;
+__decorate([
+    (0, class_validator_1.IsIn)(FILING_KINDS),
+    __metadata("design:type", String)
+], RemoveFilingDto.prototype, "kind", void 0);
+class SatFileDto extends PeriodDto {
+    kind;
+}
+exports.SatFileDto = SatFileDto;
+__decorate([
+    (0, class_validator_1.IsIn)(['catalog', 'trial_balance', 'diot']),
+    __metadata("design:type", String)
+], SatFileDto.prototype, "kind", void 0);
+class SaveExpensesDto extends FiscalQueryDto {
+    items;
+}
+exports.SaveExpensesDto = SaveExpensesDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(60000),
+    __metadata("design:type", String)
+], SaveExpensesDto.prototype, "items", void 0);
 class SaveAccountDto extends FiscalQueryDto {
     code;
     name;

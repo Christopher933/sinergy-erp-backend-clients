@@ -14,24 +14,32 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GeneralLedgerController = void 0;
 const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const require_permissions_decorator_1 = require("../rbac/decorators/require-permissions.decorator");
 const permission_guard_1 = require("../rbac/guards/permission.guard");
 const general_ledger_dto_1 = require("./dto/general-ledger.dto");
 const general_ledger_constants_1 = require("./general-ledger.constants");
+const ledger_closing_service_1 = require("./services/ledger-closing.service");
 const ledger_entries_service_1 = require("./services/ledger-entries.service");
+const ledger_expenses_service_1 = require("./services/ledger-expenses.service");
 const ledger_reports_service_1 = require("./services/ledger-reports.service");
 const ledger_setup_service_1 = require("./services/ledger-setup.service");
 const Can = (action) => (0, require_permissions_decorator_1.RequirePermissions)({ entityType: 'general_ledger', action });
+const XmlFiles = () => (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 60, { limits: { fileSize: 1024 * 1024 } }));
 let GeneralLedgerController = class GeneralLedgerController {
     setup;
     entries;
     reports;
-    constructor(setup, entries, reports) {
+    closing;
+    expenses;
+    constructor(setup, entries, reports, closing, expenses) {
         this.setup = setup;
         this.entries = entries;
         this.reports = reports;
+        this.closing = closing;
+        this.expenses = expenses;
     }
     fiscals(req) {
         return this.setup.listFiscals(req.user.tenant_id);
@@ -102,6 +110,36 @@ let GeneralLedgerController = class GeneralLedgerController {
     }
     reopen(req, dto) {
         return this.entries.reopenPeriod(req.user.tenant_id, dto.fiscal_configuration_id, dto.period);
+    }
+    repeat(req, id, dto) {
+        return this.entries.setRepeat(req.user.tenant_id, id, dto.repeat);
+    }
+    previewExpenses(req, dto, files) {
+        return this.expenses.preview(req.user.tenant_id, dto.fiscal_configuration_id, files ?? []);
+    }
+    saveExpenses(req, dto, files) {
+        return this.expenses.save(req.user.tenant_id, req.user.user_id, dto.fiscal_configuration_id, files ?? [], dto.items);
+    }
+    closingSummary(req, query) {
+        return this.closing.summary(req.user.tenant_id, query.fiscal_configuration_id, query.period);
+    }
+    async satFile(req, query, res) {
+        const file = await this.closing.file(req.user.tenant_id, query);
+        res.setHeader('Content-Type', file.type);
+        res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+        res.send(file.buffer);
+    }
+    saveProfile(req, dto) {
+        return this.closing.saveProfile(req.user.tenant_id, dto);
+    }
+    saveFiling(req, dto) {
+        return this.closing.saveFiling(req.user.tenant_id, req.user.user_id, dto);
+    }
+    removeFiling(req, dto) {
+        return this.closing.removeFiling(req.user.tenant_id, dto.fiscal_configuration_id, dto.period, dto.kind);
+    }
+    vatEntry(req, dto) {
+        return this.closing.createVatEntry(req.user.tenant_id, req.user.user_id, dto.fiscal_configuration_id, dto.period);
     }
     trialBalance(req, query) {
         return this.reports.trialBalance(req.user.tenant_id, query);
@@ -343,6 +381,103 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], GeneralLedgerController.prototype, "reopen", null);
 __decorate([
+    (0, common_1.Put)('entries/:id/repeat'),
+    Can('Create'),
+    (0, swagger_1.ApiOperation)({ summary: 'Repetir la póliza cada mes como borrador, o dejar de repetirla' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, general_ledger_dto_1.RepeatEntryDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "repeat", null);
+__decorate([
+    (0, common_1.Post)('expenses/preview'),
+    Can('Create'),
+    (0, common_1.HttpCode)(200),
+    XmlFiles(),
+    (0, swagger_1.ApiOperation)({ summary: 'Leer los XML de gastos y proponer su cuenta. No guarda nada' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.UploadedFiles)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.FiscalQueryDto, Array]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "previewExpenses", null);
+__decorate([
+    (0, common_1.Post)('expenses'),
+    Can('Create'),
+    XmlFiles(),
+    (0, swagger_1.ApiOperation)({ summary: 'Crear un borrador por cada factura de gasto' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.UploadedFiles)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.SaveExpensesDto, Array]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "saveExpenses", null);
+__decorate([
+    (0, common_1.Get)('closing'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Cierre del mes: qué falta, impuestos estimados y fechas límite' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.PeriodDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "closingSummary", null);
+__decorate([
+    (0, common_1.Get)('closing/file'),
+    Can('Read'),
+    (0, swagger_1.ApiOperation)({ summary: 'Catálogo o balanza en XML (ZIP) o DIOT en TXT' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.SatFileDto, Object]),
+    __metadata("design:returntype", Promise)
+], GeneralLedgerController.prototype, "satFile", null);
+__decorate([
+    (0, common_1.Put)('closing/profile'),
+    Can('Post'),
+    (0, swagger_1.ApiOperation)({ summary: 'Datos del año que da el contador: coeficiente, pérdidas y saldo a favor' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.TaxProfileDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "saveProfile", null);
+__decorate([
+    (0, common_1.Post)('closing/filings'),
+    Can('Post'),
+    (0, common_1.HttpCode)(204),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.FilingDto]),
+    __metadata("design:returntype", Promise)
+], GeneralLedgerController.prototype, "saveFiling", null);
+__decorate([
+    (0, common_1.Delete)('closing/filings'),
+    Can('Post'),
+    (0, common_1.HttpCode)(204),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.RemoveFilingDto]),
+    __metadata("design:returntype", Promise)
+], GeneralLedgerController.prototype, "removeFiling", null);
+__decorate([
+    (0, common_1.Post)('closing/vat-entry'),
+    Can('Create'),
+    (0, swagger_1.ApiOperation)({ summary: 'Borrador que salda el IVA del mes' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, general_ledger_dto_1.PeriodDto]),
+    __metadata("design:returntype", void 0)
+], GeneralLedgerController.prototype, "vatEntry", null);
+__decorate([
     (0, common_1.Get)('trial-balance'),
     Can('Read'),
     (0, swagger_1.ApiOperation)({ summary: 'Balanza de comprobación' }),
@@ -418,7 +553,9 @@ exports.GeneralLedgerController = GeneralLedgerController = __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     __metadata("design:paramtypes", [ledger_setup_service_1.LedgerSetupService,
         ledger_entries_service_1.LedgerEntriesService,
-        ledger_reports_service_1.LedgerReportsService])
+        ledger_reports_service_1.LedgerReportsService,
+        ledger_closing_service_1.LedgerClosingService,
+        ledger_expenses_service_1.LedgerExpensesService])
 ], GeneralLedgerController);
 function sendExcel(res, file) {
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ENTRY_TYPE_LABELS = exports.BASE_CHART = exports.DEFAULT_RULES = exports.RULE_GROUPINGS = exports.LEDGER_CONCEPTS = void 0;
+exports.ENTRY_TYPE_LABELS = exports.BASE_CHART = exports.VAT_SETTLEMENT = exports.DEFAULT_RULES = exports.RULE_GROUPINGS = exports.LEDGER_CONCEPTS = void 0;
 exports.LEDGER_CONCEPTS = [
     'cash',
     'bank_transfer',
@@ -52,6 +52,7 @@ exports.DEFAULT_RULES = [
     { key: 'vendor_payments', enabled: true, entry_type: 'expense', grouping: 'payment', detail: 'document', concept: '{nombre}' },
     { key: 'cash_outflows', enabled: true, entry_type: 'expense', grouping: 'day', detail: 'document', concept: 'SALIDAS DE CAJA DEL {fecha}' },
 ];
+exports.VAT_SETTLEMENT = 'vat_settlement';
 exports.BASE_CHART = [
     { code: '101', name: 'Caja', type: 'asset', nature: 'debit', sat: '101' },
     { code: '101-001', name: 'Caja y efectivo', type: 'asset', nature: 'debit', sat: '101.01', concepts: ['cash'] },
@@ -106,6 +107,9 @@ exports.BASE_CHART = [
     { code: '213-003', name: 'ISR por pagar', type: 'liability', nature: 'credit', sat: '213.03' },
     { code: '216', name: 'Impuestos retenidos', type: 'liability', nature: 'credit', sat: '216' },
     { code: '216-001', name: 'ISR retenido por sueldos', type: 'liability', nature: 'credit', sat: '216.01' },
+    { code: '216-004', name: 'ISR retenido por honorarios', type: 'liability', nature: 'credit', sat: '216.04' },
+    { code: '216-003', name: 'ISR retenido por arrendamiento', type: 'liability', nature: 'credit', sat: '216.03' },
+    { code: '216-010', name: 'IVA retenido', type: 'liability', nature: 'credit', sat: '216.10' },
     { code: '252', name: 'Cuentas por pagar a largo plazo', type: 'liability', nature: 'credit', sat: '252' },
     { code: '252-001', name: 'Créditos bancarios a largo plazo', type: 'liability', nature: 'credit', sat: '252' },
     { code: '301', name: 'Capital social', type: 'equity', nature: 'credit', sat: '301' },

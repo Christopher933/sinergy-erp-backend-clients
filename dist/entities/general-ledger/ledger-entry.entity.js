@@ -33,6 +33,8 @@ let LedgerEntry = class LedgerEntry {
     posted_by;
     posted_at;
     cancel_reason;
+    repeat_monthly;
+    repeated_from;
     lines;
     documents;
     created_at;
@@ -115,6 +117,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 200, nullable: true }),
     __metadata("design:type", Object)
 ], LedgerEntry.prototype, "cancel_reason", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
+    __metadata("design:type", Boolean)
+], LedgerEntry.prototype, "repeat_monthly", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], LedgerEntry.prototype, "repeated_from", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => ledger_entry_line_entity_1.LedgerEntryLine, (line) => line.entry),
     __metadata("design:type", Array)

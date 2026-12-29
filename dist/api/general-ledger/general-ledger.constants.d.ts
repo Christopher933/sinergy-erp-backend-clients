@@ -1,7 +1,7 @@
 import type { LedgerAccountType, LedgerNature, StatementSection } from '../../entities/general-ledger/ledger-account.entity';
 import type { LedgerEntryType } from '../../entities/general-ledger/ledger-entry.entity';
 export type LedgerRuleKey = 'sales' | 'credit_notes' | 'cost_of_sales' | 'purchases' | 'collections' | 'vendor_payments' | 'cash_outflows';
-export type LedgerSourceType = 'sales_order' | 'credit_note' | 'order_cost' | 'purchase_order' | 'order_payment' | 'advance' | 'vendor_payment' | 'cash_outflow';
+export type LedgerSourceType = 'sales_order' | 'credit_note' | 'order_cost' | 'purchase_order' | 'order_payment' | 'advance' | 'vendor_payment' | 'cash_outflow' | 'received_cfdi';
 export type LedgerGrouping = 'document' | 'day' | 'week' | 'month' | 'due_date' | 'payment';
 export interface LedgerRule {
     key: LedgerRuleKey;
@@ -15,6 +15,7 @@ export declare const LEDGER_CONCEPTS: readonly ["cash", "bank_transfer", "bank_c
 export type LedgerConcept = (typeof LEDGER_CONCEPTS)[number];
 export declare const RULE_GROUPINGS: Record<LedgerRuleKey, LedgerGrouping[]>;
 export declare const DEFAULT_RULES: LedgerRule[];
+export declare const VAT_SETTLEMENT = "vat_settlement";
 export interface BaseAccount {
     code: string;
     name: string;

@@ -1,4 +1,9 @@
 import type { LedgerConcept, LedgerRule } from '../../api/general-ledger/general-ledger.constants';
+export interface LedgerTaxProfile {
+    profit_coefficient: number | null;
+    tax_losses: number;
+    vat_credit: number;
+}
 export declare class LedgerSettings {
     id: string;
     tenant_id: string;
@@ -9,6 +14,8 @@ export declare class LedgerSettings {
     vendor_accounts: 'individual' | 'single';
     accounts: Partial<Record<LedgerConcept, string>>;
     rules: LedgerRule[];
+    auto_generate: boolean;
+    tax_profile: Record<string, LedgerTaxProfile> | null;
     updated_by: string | null;
     created_at: Date;
     updated_at: Date;

@@ -8,8 +8,11 @@ exports.creditNotePostings = creditNotePostings;
 exports.purchasePostings = purchasePostings;
 exports.collectionPostings = collectionPostings;
 exports.vendorPaymentPostings = vendorPaymentPostings;
+exports.paidTaxDetail = paidTaxDetail;
 exports.shortDate = shortDate;
 exports.addDays = addDays;
+exports.sameDay = sameDay;
+exports.moveMonthName = moveMonthName;
 exports.planEntries = planEntries;
 exports.buildLines = buildLines;
 exports.totals = totals;
@@ -132,6 +135,25 @@ function vendorPaymentPostings(input) {
         credit('input_ieps_pending', ieps),
     ]);
 }
+function paidTaxDetail(input) {
+    const share = input.order_total > 0 ? Math.min(1, input.amount / input.order_total) : 0;
+    const net = (0, exports.round2)((input.order_total - input.vat - input.ieps) * share * input.rate);
+    const base = splitBase(net, input.vat ? input.rates : []);
+    const vat = (0, exports.round2)((0, exports.taxShare)(input.vat, input.amount, input.order_total) * input.rate);
+    const weight = base['16'] * 0.16 + base['8'] * 0.08;
+    const vat16 = weight ? (0, exports.round2)((vat * base['16'] * 0.16) / weight) : 0;
+    return {
+        operation: '02',
+        foreign: input.foreign,
+        base_16: base['16'],
+        base_8: base['8'],
+        base_0: base['0'],
+        exempt: 0,
+        vat_16: vat16,
+        vat_8: (0, exports.round2)(vat - vat16),
+        vat_withheld: 0,
+    };
+}
 const outflowPostings = (amount, isVoucher) => balance([debit(isVoucher ? 'cash_voucher' : 'cash_expense', amount), credit('cash', amount)]);
 exports.outflowPostings = outflowPostings;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -143,6 +165,31 @@ function addDays(date, days) {
     const value = new Date(`${date}T12:00:00Z`);
     value.setUTCDate(value.getUTCDate() + days);
     return value.toISOString().slice(0, 10);
+}
+function sameDay(date, period) {
+    const [year, month] = period.split('-').map(Number);
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return `${period}-${String(Math.min(Number(date.slice(8, 10)), last)).padStart(2, '0')}`;
+}
+const MONTH_NAMES = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+];
+function moveMonthName(concept, from, to) {
+    const name = (period) => MONTH_NAMES[Number(period.slice(5)) - 1];
+    return concept
+        .replace(new RegExp(`\\b${name(from)}\\b`, 'gi'), (match) => match === match.toUpperCase() ? name(to).toUpperCase() : name(to))
+        .replace(new RegExp(`\\b${from.slice(0, 4)}\\b`, 'g'), to.slice(0, 4));
 }
 function mondayOf(date) {
     const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();

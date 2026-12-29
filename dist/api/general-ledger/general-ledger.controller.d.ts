@@ -1,12 +1,20 @@
-import { AccountMovementsDto, CancelEntryDto, FiscalQueryDto, GenerateEntriesDto, PeriodDto, PostEntriesDto, QueryEntriesDto, SaveAccountDto, SaveEntryDto, SettingsDto, StatementQueryDto } from './dto/general-ledger.dto';
+import { AccountMovementsDto, CancelEntryDto, FilingDto, FiscalQueryDto, GenerateEntriesDto, PeriodDto, PostEntriesDto, QueryEntriesDto, RemoveFilingDto, RepeatEntryDto, SatFileDto, SaveAccountDto, SaveEntryDto, SaveExpensesDto, SettingsDto, StatementQueryDto, TaxProfileDto } from './dto/general-ledger.dto';
+import { LedgerClosingService } from './services/ledger-closing.service';
 import { LedgerEntriesService } from './services/ledger-entries.service';
+import { LedgerExpensesService } from './services/ledger-expenses.service';
 import { LedgerReportsService } from './services/ledger-reports.service';
 import { LedgerSetupService } from './services/ledger-setup.service';
+type XmlFile = {
+    originalname: string;
+    buffer: Buffer;
+};
 export declare class GeneralLedgerController {
     private readonly setup;
     private readonly entries;
     private readonly reports;
-    constructor(setup: LedgerSetupService, entries: LedgerEntriesService, reports: LedgerReportsService);
+    private readonly closing;
+    private readonly expenses;
+    constructor(setup: LedgerSetupService, entries: LedgerEntriesService, reports: LedgerReportsService, closing: LedgerClosingService, expenses: LedgerExpensesService);
     fiscals(req: any): Promise<import("../../entities/billing").FiscalConfiguration[]>;
     settings(req: any, query: FiscalQueryDto): Promise<{
         settings: import("../../entities/general-ledger/ledger-settings.entity").LedgerSettings | null;
@@ -51,6 +59,8 @@ export declare class GeneralLedgerController {
             total_debit: number;
             total_credit: number;
             document_count: number;
+            repeat_monthly: boolean;
+            repeated_from: string | null;
         }[];
         total: number;
         page: number;
@@ -104,6 +114,7 @@ export declare class GeneralLedgerController {
             uuid: string | null;
             rfc: string | null;
             name: string | null;
+            tax_detail: import("../../entities/general-ledger/ledger-entry-document.entity").LedgerTaxDetail | null;
         }[];
         id: string;
         fiscal_configuration_id: string;
@@ -118,6 +129,8 @@ export declare class GeneralLedgerController {
         total_debit: number;
         total_credit: number;
         document_count: number;
+        repeat_monthly: boolean;
+        repeated_from: string | null;
     }>;
     detail(req: any, id: string): Promise<{
         cancel_reason: string | null;
@@ -148,6 +161,7 @@ export declare class GeneralLedgerController {
             uuid: string | null;
             rfc: string | null;
             name: string | null;
+            tax_detail: import("../../entities/general-ledger/ledger-entry-document.entity").LedgerTaxDetail | null;
         }[];
         id: string;
         fiscal_configuration_id: string;
@@ -162,6 +176,8 @@ export declare class GeneralLedgerController {
         total_debit: number;
         total_credit: number;
         document_count: number;
+        repeat_monthly: boolean;
+        repeated_from: string | null;
     }>;
     exportEntry(req: any, id: string, query: PeriodDto, res: any): Promise<void>;
     update(req: any, id: string, dto: SaveEntryDto): Promise<{
@@ -193,6 +209,7 @@ export declare class GeneralLedgerController {
             uuid: string | null;
             rfc: string | null;
             name: string | null;
+            tax_detail: import("../../entities/general-ledger/ledger-entry-document.entity").LedgerTaxDetail | null;
         }[];
         id: string;
         fiscal_configuration_id: string;
@@ -207,6 +224,8 @@ export declare class GeneralLedgerController {
         total_debit: number;
         total_credit: number;
         document_count: number;
+        repeat_monthly: boolean;
+        repeated_from: string | null;
     }>;
     cancel(req: any, id: string, dto: CancelEntryDto): Promise<{
         cancel_reason: string | null;
@@ -237,6 +256,7 @@ export declare class GeneralLedgerController {
             uuid: string | null;
             rfc: string | null;
             name: string | null;
+            tax_detail: import("../../entities/general-ledger/ledger-entry-document.entity").LedgerTaxDetail | null;
         }[];
         id: string;
         fiscal_configuration_id: string;
@@ -251,10 +271,102 @@ export declare class GeneralLedgerController {
         total_debit: number;
         total_credit: number;
         document_count: number;
+        repeat_monthly: boolean;
+        repeated_from: string | null;
     }>;
     remove(req: any, id: string): Promise<void>;
     close(req: any, dto: PeriodDto): Promise<void>;
     reopen(req: any, dto: PeriodDto): Promise<void>;
+    repeat(req: any, id: string, dto: RepeatEntryDto): Promise<{
+        cancel_reason: string | null;
+        created_by_name: string | null;
+        posted_by_name: string | null;
+        posted_at: Date | null;
+        lines: {
+            line_number: number;
+            account_id: string;
+            account_code: string;
+            account_name: string;
+            reference: string | null;
+            description: string | null;
+            debit: number;
+            credit: number;
+            billing_branch_id: string | null;
+            branch: string | null;
+        }[];
+        documents: {
+            total: number;
+            id: string;
+            entry_id: string;
+            source_type: import("./general-ledger.constants").LedgerSourceType;
+            source_id: string;
+            date: string;
+            folio: string | null;
+            invoice_folio: string | null;
+            uuid: string | null;
+            rfc: string | null;
+            name: string | null;
+            tax_detail: import("../../entities/general-ledger/ledger-entry-document.entity").LedgerTaxDetail | null;
+        }[];
+        id: string;
+        fiscal_configuration_id: string;
+        type: import("../../entities/general-ledger/ledger-entry.entity").LedgerEntryType;
+        number: number | null;
+        date: string;
+        period: string;
+        concept: string;
+        status: import("../../entities/general-ledger/ledger-entry.entity").LedgerEntryStatus;
+        rule_key: string | null;
+        is_edited: boolean;
+        total_debit: number;
+        total_credit: number;
+        document_count: number;
+        repeat_monthly: boolean;
+        repeated_from: string | null;
+    }>;
+    previewExpenses(req: any, dto: FiscalQueryDto, files: XmlFile[]): Promise<import("./services/ledger-expenses.service").ExpensePreview[]>;
+    saveExpenses(req: any, dto: SaveExpensesDto, files: XmlFile[]): Promise<{
+        entries: number;
+    }>;
+    closingSummary(req: any, query: PeriodDto): Promise<{
+        period: string;
+        closed: boolean;
+        drafts: number;
+        vat_settled: boolean;
+        checks: import("./services/ledger-closing.service").ClosingCheck[];
+        taxes: {
+            profile: import("../../entities/general-ledger/ledger-settings.entity").LedgerTaxProfile;
+            vat: import("./utils/tax-estimate.util").VatEstimate;
+            income: number;
+            income_tax_supported: boolean;
+            income_tax: import("./utils/tax-estimate.util").IncomeTaxEstimate | null;
+            withholdings: {
+                name: string;
+                amount: number;
+            }[];
+            total: number;
+        };
+        diot: {
+            vendors: import("./utils/diot.util").DiotVendor[];
+            issues: number;
+        };
+        obligations: {
+            kind: import("../../entities/general-ledger/ledger-filing.entity").LedgerFilingKind;
+            due_on: string;
+            filing: {
+                filed_on: string;
+                reference: string | null;
+                amount: number | null;
+            } | null;
+        }[];
+    }>;
+    satFile(req: any, query: SatFileDto, res: any): Promise<void>;
+    saveProfile(req: any, dto: TaxProfileDto): Promise<import("../../entities/general-ledger/ledger-settings.entity").LedgerTaxProfile>;
+    saveFiling(req: any, dto: FilingDto): Promise<void>;
+    removeFiling(req: any, dto: RemoveFilingDto): Promise<void>;
+    vatEntry(req: any, dto: PeriodDto): Promise<{
+        id: string;
+    }>;
     trialBalance(req: any, query: AccountMovementsDto): Promise<{
         drafts: number;
         rows: import("./utils/ledger-balances.util").TrialBalanceRow[];
@@ -294,3 +406,4 @@ export declare class GeneralLedgerController {
     }>;
     exportStatement(req: any, query: StatementQueryDto, res: any): Promise<void>;
 }
+export {};

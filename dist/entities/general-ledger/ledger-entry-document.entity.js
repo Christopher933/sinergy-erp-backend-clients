@@ -26,6 +26,7 @@ let LedgerEntryDocument = class LedgerEntryDocument {
     rfc;
     name;
     total;
+    tax_detail;
 };
 exports.LedgerEntryDocument = LedgerEntryDocument;
 __decorate([
@@ -81,6 +82,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 16, scale: 2, default: 0 }),
     __metadata("design:type", Number)
 ], LedgerEntryDocument.prototype, "total", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'json', nullable: true }),
+    __metadata("design:type", Object)
+], LedgerEntryDocument.prototype, "tax_detail", void 0);
 exports.LedgerEntryDocument = LedgerEntryDocument = __decorate([
     (0, typeorm_1.Entity)('gl_entry_documents'),
     (0, typeorm_1.Index)('idx_gl_document_entry', ['entry_id']),

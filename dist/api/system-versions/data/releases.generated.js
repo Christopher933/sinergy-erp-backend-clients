@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.428:0.0.428-1797460239803",
-        "version": "0.0.428",
-        "buildId": "0.0.428-1797460239803",
-        "channel": "frontend",
-        "title": "Versión 0.0.428",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Crear orden con IA: datos de la orden en el borrador con las reglas de cada empresa (fecha, hora, razón social, sucursal, ruta…), cliente por su nombre con flechas, chat más chico, fotos en grande y acepta PDF y Excel. Alta de orden: Cantid",
-                "module": "sales",
-                "moduleLabel": "Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T22:30:39.803Z"
-    },
-    {
-        "releaseKey": "backend:0.0.394:0.0.394-backend-1797460275591",
-        "version": "0.0.394",
-        "buildId": "0.0.394-backend-1797460275591",
-        "channel": "backend",
-        "title": "Versión 0.0.394",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en ai"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T22:31:15.591Z"
-    },
-    {
         "releaseKey": "frontend:0.0.429:0.0.429-1797461072430",
         "version": "0.0.429",
         "buildId": "0.0.429-1797461072430",
@@ -3959,6 +3925,58 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T01:51:50.286Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.533:0.0.533-1798544000233",
+        "version": "0.0.533",
+        "buildId": "0.0.533-1798544000233",
+        "channel": "frontend",
+        "title": "Versión 0.0.533",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Contabilidad estrena «Cierre del mes»: qué falta antes de declarar, cuánto sale de IVA, ISR y retenciones, y cuándo vence cada declaración.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Descarga el catálogo y la balanza en XML para el Buzón Tributario y el archivo de la DIOT, listos para subir al SAT.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Sube los XML de tus gastos y queda una póliza en borrador por factura; recuerda la cuenta que usaste con cada proveedor.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Las pólizas pueden prepararse solas cada noche (se enciende en Configuración) y las fijas, como renta o nómina, se repiten cada mes.",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-29T11:33:20.233Z"
+    },
+    {
+        "releaseKey": "backend:0.0.493:0.0.493-backend-1798544036054",
+        "version": "0.0.493",
+        "buildId": "0.0.493-backend-1798544036054",
+        "channel": "backend",
+        "title": "Versión 0.0.493",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: cierre del mes, archivos para el SAT, gastos por XML y pólizas automáticas"
+            },
+            {
+                "scope": "backend",
+                "message": "Unidad externa en el catálogo y carta porte del transportista en el viaje"
+            }
+        ],
+        "releasedAt": "2026-12-29T11:33:56.054Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

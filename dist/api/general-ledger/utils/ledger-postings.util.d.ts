@@ -1,3 +1,4 @@
+import type { LedgerTaxDetail } from '../../../entities/general-ledger/ledger-entry-document.entity';
 import type { LedgerConcept, LedgerRule, LedgerRuleKey, LedgerSourceType } from '../general-ledger.constants';
 export interface LedgerParty {
     type: 'customer' | 'vendor';
@@ -25,6 +26,7 @@ export interface SourceDocument {
     billing_branch_id: string | null;
     total: number;
     postings: Posting[];
+    tax_detail?: LedgerTaxDetail;
 }
 export interface PlannedEntry {
     key: string;
@@ -92,9 +94,20 @@ export declare function vendorPaymentPostings(input: {
     vat: number;
     ieps: number;
 }): Posting[];
+export declare function paidTaxDetail(input: {
+    amount: number;
+    order_total: number;
+    vat: number;
+    ieps: number;
+    rate: number;
+    rates: RateBase[];
+    foreign: boolean;
+}): LedgerTaxDetail;
 export declare const outflowPostings: (amount: number, isVoucher: boolean) => Posting[];
 export declare function shortDate(date: string): string;
 export declare function addDays(date: string, days: number): string;
+export declare function sameDay(date: string, period: string): string;
+export declare function moveMonthName(concept: string, from: string, to: string): string;
 export declare function planEntries(documents: SourceDocument[], rule: LedgerRule): PlannedEntry[];
 export declare function buildLines(entry: PlannedEntry): PlannedLine[];
 export declare function totals(lines: Array<{

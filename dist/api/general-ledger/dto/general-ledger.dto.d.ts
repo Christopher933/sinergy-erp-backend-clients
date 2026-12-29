@@ -1,5 +1,6 @@
 import type { StatementSection, LedgerAccountType } from '../../../entities/general-ledger/ledger-account.entity';
 import type { LedgerEntryStatus, LedgerEntryType } from '../../../entities/general-ledger/ledger-entry.entity';
+import type { LedgerFilingKind } from '../../../entities/general-ledger/ledger-filing.entity';
 import type { LedgerConcept, LedgerRule, LedgerRuleKey } from '../general-ledger.constants';
 export declare class FiscalQueryDto {
     fiscal_configuration_id: string;
@@ -44,6 +45,38 @@ export declare class SettingsDto extends FiscalQueryDto {
     vendor_accounts?: 'individual' | 'single';
     accounts?: Partial<Record<LedgerConcept, string>>;
     rules?: LedgerRule[];
+    auto_generate?: boolean;
+}
+export declare class RepeatEntryDto {
+    repeat: boolean;
+}
+export declare class TaxProfileDto extends FiscalQueryDto {
+    year: number;
+    profit_coefficient: number | null;
+    tax_losses: number;
+    vat_credit: number;
+}
+export declare class FilingDto extends PeriodDto {
+    kind: LedgerFilingKind;
+    filed_on: string;
+    reference?: string | null;
+    amount?: number | null;
+}
+export declare class RemoveFilingDto extends PeriodDto {
+    kind: LedgerFilingKind;
+}
+export declare class SatFileDto extends PeriodDto {
+    kind: 'catalog' | 'trial_balance' | 'diot';
+}
+export declare class SaveExpensesDto extends FiscalQueryDto {
+    items: string;
+}
+export interface ExpenseChoice {
+    uuid: string;
+    account_id: string;
+    paid_with: 'bank' | 'cash';
+    paid_on: string;
+    operation: string;
 }
 export declare class SaveAccountDto extends FiscalQueryDto {
     code: string;

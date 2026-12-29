@@ -13,12 +13,16 @@ const ledger_account_entity_1 = require("../../entities/general-ledger/ledger-ac
 const ledger_entry_entity_1 = require("../../entities/general-ledger/ledger-entry.entity");
 const ledger_entry_document_entity_1 = require("../../entities/general-ledger/ledger-entry-document.entity");
 const ledger_entry_line_entity_1 = require("../../entities/general-ledger/ledger-entry-line.entity");
+const ledger_filing_entity_1 = require("../../entities/general-ledger/ledger-filing.entity");
 const ledger_period_entity_1 = require("../../entities/general-ledger/ledger-period.entity");
 const ledger_settings_entity_1 = require("../../entities/general-ledger/ledger-settings.entity");
 const accounting_module_1 = require("../accounting/accounting.module");
 const rbac_module_1 = require("../rbac/rbac.module");
 const general_ledger_controller_1 = require("./general-ledger.controller");
+const ledger_automation_service_1 = require("./services/ledger-automation.service");
+const ledger_closing_service_1 = require("./services/ledger-closing.service");
 const ledger_entries_service_1 = require("./services/ledger-entries.service");
+const ledger_expenses_service_1 = require("./services/ledger-expenses.service");
 const ledger_reports_service_1 = require("./services/ledger-reports.service");
 const ledger_setup_service_1 = require("./services/ledger-setup.service");
 const ledger_source_service_1 = require("./services/ledger-source.service");
@@ -33,6 +37,7 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
                 ledger_entry_entity_1.LedgerEntry,
                 ledger_entry_document_entity_1.LedgerEntryDocument,
                 ledger_entry_line_entity_1.LedgerEntryLine,
+                ledger_filing_entity_1.LedgerFiling,
                 ledger_period_entity_1.LedgerPeriod,
                 ledger_settings_entity_1.LedgerSettings,
             ]),
@@ -40,7 +45,15 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
             accounting_module_1.AccountingModule,
         ],
         controllers: [general_ledger_controller_1.GeneralLedgerController],
-        providers: [ledger_setup_service_1.LedgerSetupService, ledger_source_service_1.LedgerSourceService, ledger_entries_service_1.LedgerEntriesService, ledger_reports_service_1.LedgerReportsService],
+        providers: [
+            ledger_setup_service_1.LedgerSetupService,
+            ledger_source_service_1.LedgerSourceService,
+            ledger_entries_service_1.LedgerEntriesService,
+            ledger_reports_service_1.LedgerReportsService,
+            ledger_closing_service_1.LedgerClosingService,
+            ledger_expenses_service_1.LedgerExpensesService,
+            ledger_automation_service_1.LedgerAutomationService,
+        ],
     })
 ], GeneralLedgerModule);
 //# sourceMappingURL=general-ledger.module.js.map

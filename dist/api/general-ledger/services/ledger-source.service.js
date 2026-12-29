@@ -164,11 +164,7 @@ let LedgerSourceService = class LedgerSourceService {
          LEFT JOIN vendors v ON v.id = po.vendor_id
          WHERE po.tenant_id = ? AND po.fiscal_configuration_id = ? AND po.general_status = 'Recibida'
        ) received WHERE date BETWEEN ? AND ?`, scope);
-        const bases = await this.rateBases(rows.map((row) => row.id), `SELECT purchase_order_batch_id AS owner,
-              COALESCE(received_original_iva_percentage, iva_percentage) AS rate,
-              SUM(COALESCE(received_line_subtotal, line_subtotal, 0)) AS base
-       FROM inv_s_purchase_order_batch_detail WHERE purchase_order_batch_id IN (?)
-       GROUP BY purchase_order_batch_id, COALESCE(received_original_iva_percentage, iva_percentage)`);
+        const bases = await this.purchaseBases(rows.map((row) => row.id));
         for (const row of rows) {
             const purchase = this.purchaseAmounts(row, rates);
             if (!purchase) {
@@ -292,6 +288,7 @@ let LedgerSourceService = class LedgerSourceService {
        LEFT JOIN vendors v ON v.id = po.vendor_id
        WHERE p.tenant_id = ? AND po.fiscal_configuration_id = ? AND p.payment_date BETWEEN ? AND ?
          AND po.general_status <> 'Cancelada'`, scope);
+        const bases = await this.purchaseBases(rows.map((row) => row.id));
         for (const row of rows) {
             const usdOrder = isUsd(row.payment_currency);
             const usdPaid = isUsd(row.paid_currency);
@@ -325,6 +322,17 @@ let LedgerSourceService = class LedgerSourceService {
                     vat: purchase.vat,
                     ieps: purchase.ieps,
                 }),
+                tax_detail: owed
+                    ? (0, ledger_postings_util_1.paidTaxDetail)({
+                        amount,
+                        order_total: purchase.total,
+                        vat: purchase.vat,
+                        ieps: purchase.ieps,
+                        rate: purchase.rate,
+                        rates: bases.get(row.id) ?? [],
+                        foreign: row.vendor_type === 'INTERNATIONAL',
+                    })
+                    : undefined,
             });
         }
     }
@@ -426,6 +434,13 @@ let LedgerSourceService = class LedgerSourceService {
             map.set(row.source_id, { folio: row.folio, uuid: row.uuid });
         return map;
     }
+    purchaseBases(ids) {
+        return this.rateBases(ids, `SELECT purchase_order_batch_id AS owner,
+              COALESCE(received_original_iva_percentage, iva_percentage) AS rate,
+              SUM(COALESCE(received_line_subtotal, line_subtotal, 0)) AS base
+       FROM inv_s_purchase_order_batch_detail WHERE purchase_order_batch_id IN (?)
+       GROUP BY purchase_order_batch_id, COALESCE(received_original_iva_percentage, iva_percentage)`);
+    }
     async rateBases(ids, sql) {
         const map = new Map();
         if (!ids.length)
@@ -457,7 +472,7 @@ exports.LedgerSourceService = LedgerSourceService = __decorate([
         average_cost_report_service_1.AverageCostReportService])
 ], LedgerSourceService);
 const NO_RATE = 'Falta el tipo de cambio de ese día';
-const VENDOR_COLUMNS = "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc";
+const VENDOR_COLUMNS = "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";
 function methodOf(method) {
     const text = String(method ?? '').toLowerCase();
     if (/cash|efectivo/.test(text))

@@ -25,7 +25,7 @@ let LedgerSetupService = class LedgerSetupService {
     async assertFiscal(tenantId, fiscalId) {
         const fiscal = await this.dataSource.getRepository(fiscal_configuration_entity_1.FiscalConfiguration).findOne({
             where: { id: fiscalId, tenant_id: tenantId },
-            select: ['id', 'razon_social', 'rfc'],
+            select: ['id', 'razon_social', 'rfc', 'fiscal_regime', 'persona_type'],
         });
         if (!fiscal)
             throw new common_1.NotFoundException('No se encontró la razón social');
@@ -104,6 +104,7 @@ let LedgerSetupService = class LedgerSetupService {
         settings.numbering = dto.numbering ?? settings.numbering;
         settings.customer_accounts = dto.customer_accounts ?? settings.customer_accounts;
         settings.vendor_accounts = dto.vendor_accounts ?? settings.vendor_accounts;
+        settings.auto_generate = dto.auto_generate ?? settings.auto_generate;
         settings.updated_by = userId;
         return this.dataSource.getRepository(ledger_settings_entity_1.LedgerSettings).save(settings);
     }
@@ -151,6 +152,29 @@ let LedgerSetupService = class LedgerSetupService {
             is_active: dto.is_active,
         });
         return repo.save(account);
+    }
+    async ensureAccount(settings, code, manager = this.dataSource.manager) {
+        const base = general_ledger_constants_1.BASE_CHART.find((item) => item.code === code);
+        const scope = { tenant_id: settings.tenant_id, fiscal_configuration_id: settings.fiscal_configuration_id };
+        const existing = (await manager.findOneBy(ledger_account_entity_1.LedgerAccount, { ...scope, sat_code: base.sat, is_postable: true, is_active: true })) ??
+            (await manager.findOneBy(ledger_account_entity_1.LedgerAccount, { ...scope, code, is_postable: true, is_active: true }));
+        if (existing)
+            return existing.id;
+        const parent = await manager.findOneBy(ledger_account_entity_1.LedgerAccount, { ...scope, code: code.split('-')[0] });
+        const id = (0, crypto_1.randomUUID)();
+        await manager.insert(ledger_account_entity_1.LedgerAccount, {
+            ...scope,
+            id,
+            parent_id: parent?.id ?? null,
+            code,
+            name: base.name,
+            type: base.type,
+            nature: base.nature,
+            statement_section: base.section ?? null,
+            sat_code: base.sat,
+            is_postable: true,
+        });
+        return id;
     }
     async assertParent(scope, parentId, id) {
         const repo = this.dataSource.getRepository(ledger_account_entity_1.LedgerAccount);

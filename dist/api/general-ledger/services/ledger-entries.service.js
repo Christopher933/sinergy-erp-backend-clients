@@ -187,10 +187,80 @@ let LedgerEntriesService = class LedgerEntriesService {
             await insertInParts(manager, ledger_entry_entity_1.LedgerEntry, entries);
             await insertInParts(manager, ledger_entry_line_entity_1.LedgerEntryLine, lines);
             await insertInParts(manager, ledger_entry_document_entity_1.LedgerEntryDocument, documents);
-            return { entries: entries.length, documents: documents.length };
+            const repeated = await this.repeatEntries(manager, settings, dto.period, userId);
+            return { entries: entries.length + repeated, documents: documents.length };
         });
     }
-    async save(tenantId, userId, dto, id) {
+    async repeatEntries(manager, settings, period, userId) {
+        const originals = await manager.find(ledger_entry_entity_1.LedgerEntry, {
+            where: {
+                fiscal_configuration_id: settings.fiscal_configuration_id,
+                repeat_monthly: true,
+                status: (0, typeorm_1.Not)('cancelled'),
+                period: (0, typeorm_1.LessThan)(period),
+            },
+            relations: ['lines'],
+        });
+        if (!originals.length)
+            return 0;
+        const copies = await manager.find(ledger_entry_entity_1.LedgerEntry, {
+            where: { repeated_from: (0, typeorm_1.In)(originals.map((entry) => entry.id)), period, status: (0, typeorm_1.Not)('cancelled') },
+            select: ['id', 'repeated_from'],
+        });
+        const done = new Set(copies.map((copy) => copy.repeated_from));
+        const missing = originals.filter((entry) => !done.has(entry.id));
+        const entries = [];
+        const lines = [];
+        for (const original of missing) {
+            const id = (0, crypto_1.randomUUID)();
+            entries.push({
+                id,
+                tenant_id: original.tenant_id,
+                fiscal_configuration_id: original.fiscal_configuration_id,
+                type: original.type,
+                date: (0, ledger_postings_util_1.sameDay)(original.date, period),
+                period,
+                concept: (0, ledger_postings_util_1.moveMonthName)(original.concept, original.period, period),
+                status: 'draft',
+                is_edited: true,
+                total_debit: original.total_debit,
+                total_credit: original.total_credit,
+                repeated_from: original.id,
+                created_by: userId,
+            });
+            lines.push(...original.lines.map((line) => ({
+                id: (0, crypto_1.randomUUID)(),
+                entry_id: id,
+                line_number: line.line_number,
+                account_id: line.account_id,
+                reference: line.reference,
+                description: line.description,
+                debit: line.debit,
+                credit: line.credit,
+                billing_branch_id: line.billing_branch_id,
+            })));
+        }
+        await insertInParts(manager, ledger_entry_entity_1.LedgerEntry, entries);
+        await insertInParts(manager, ledger_entry_line_entity_1.LedgerEntryLine, lines);
+        return entries.length;
+    }
+    async setRepeat(tenantId, id, repeat) {
+        const entry = await this.find(tenantId, id);
+        if (repeat && (entry.rule_key || entry.document_count)) {
+            throw new common_1.BadRequestException('Esta póliza ya sale sola de sus documentos: no hace falta repetirla');
+        }
+        if (repeat && entry.repeated_from) {
+            throw new common_1.BadRequestException('Es la copia de una póliza que ya se repite. Cámbialo en la original');
+        }
+        if (repeat && entry.status === 'cancelled')
+            throw new common_1.BadRequestException('La póliza está cancelada');
+        await this.dataSource.getRepository(ledger_entry_entity_1.LedgerEntry).update(id, { repeat_monthly: repeat });
+        return this.detail(tenantId, id);
+    }
+    async createWithDocument(tenantId, userId, dto, document) {
+        return this.save(tenantId, userId, dto, undefined, document);
+    }
+    async save(tenantId, userId, dto, id, document) {
         const settings = await this.setup.requireSettings(tenantId, dto.fiscal_configuration_id);
         const sum = (0, ledger_postings_util_1.totals)(dto.lines);
         const period = dto.date.slice(0, 7);
@@ -223,6 +293,7 @@ let LedgerEntriesService = class LedgerEntriesService {
                 is_edited: true,
                 total_debit: sum.debit,
                 total_credit: sum.credit,
+                ...(document ? { document_count: 1 } : {}),
             });
             await manager.save(ledger_entry_entity_1.LedgerEntry, entry);
             await manager.delete(ledger_entry_line_entity_1.LedgerEntryLine, { entry_id: entry.id });
@@ -237,6 +308,8 @@ let LedgerEntriesService = class LedgerEntriesService {
                 credit: line.credit,
                 billing_branch_id: line.billing_branch_id ?? null,
             })));
+            if (document)
+                await manager.insert(ledger_entry_document_entity_1.LedgerEntryDocument, { ...document, entry_id: entry.id });
             return entry.id;
         });
         return this.detail(tenantId, savedId);
@@ -519,6 +592,7 @@ function documentRow(entryId, document) {
         rfc: document.rfc?.slice(0, 20) ?? null,
         name: document.name.slice(0, 200),
         total: document.total,
+        tax_detail: document.tax_detail ?? null,
     };
 }
 function entryView(entry) {
@@ -536,6 +610,8 @@ function entryView(entry) {
         total_debit: Number(entry.total_debit),
         total_credit: Number(entry.total_credit),
         document_count: entry.document_count,
+        repeat_monthly: !!entry.repeat_monthly,
+        repeated_from: entry.repeated_from ?? null,
     };
 }
 async function insertInParts(manager, target, rows, size = 500) {

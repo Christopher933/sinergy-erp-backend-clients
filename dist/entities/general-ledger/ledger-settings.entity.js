@@ -21,6 +21,8 @@ let LedgerSettings = class LedgerSettings {
     vendor_accounts;
     accounts;
     rules;
+    auto_generate;
+    tax_profile;
     updated_by;
     created_at;
     updated_at;
@@ -62,6 +64,14 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'json' }),
     __metadata("design:type", Array)
 ], LedgerSettings.prototype, "rules", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'tinyint', width: 1, default: 0 }),
+    __metadata("design:type", Boolean)
+], LedgerSettings.prototype, "auto_generate", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'json', nullable: true }),
+    __metadata("design:type", Object)
+], LedgerSettings.prototype, "tax_profile", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)

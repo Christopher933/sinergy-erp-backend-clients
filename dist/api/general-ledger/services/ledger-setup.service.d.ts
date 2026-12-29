@@ -16,6 +16,7 @@ export declare class LedgerSetupService {
     updateSettings(tenantId: string, userId: string, dto: SettingsDto): Promise<LedgerSettings>;
     listAccounts(tenantId: string, fiscalId: string): Promise<LedgerAccount[]>;
     saveAccount(tenantId: string, dto: SaveAccountDto, id?: string): Promise<LedgerAccount>;
+    ensureAccount(settings: LedgerSettings, code: string, manager?: EntityManager): Promise<string>;
     private assertParent;
     private validAccounts;
 }
