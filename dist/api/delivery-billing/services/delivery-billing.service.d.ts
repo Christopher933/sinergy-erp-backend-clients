@@ -32,6 +32,7 @@ export declare class DeliveryBillingService {
             orders: {
                 id: string;
                 folio: string;
+                is_redelivery: boolean;
                 sequence: number;
                 customer_name: any;
                 fiscal_name: any;
@@ -63,12 +64,13 @@ export declare class DeliveryBillingService {
         folio: string;
         invoice_id: string;
     }>;
+    private createDocument;
     cancel(tenantId: string, userId: string, documentId: string): Promise<{
         cancelled: true;
     }>;
     series(tenantId: string): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
     updateSeries(tenantId: string, dto: UpdateDocumentSeriesDto): Promise<Record<"N" | "RE" | "CN" | "CR", number>>;
-    documentPdf(tenantId: string, orderId: string): Promise<{
+    documentPdf(tenantId: string, orderId: string, shippingId?: string): Promise<{
         buffer: Buffer;
         fileName: string;
     }>;

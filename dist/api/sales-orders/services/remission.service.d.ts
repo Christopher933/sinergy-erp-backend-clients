@@ -23,10 +23,11 @@ export declare class RemissionService {
         buffer: Buffer;
         fileName: string;
     }>;
-    documentPdf(tenantId: string, orderId: string, folio: string | null): Promise<{
+    documentPdf(tenantId: string, orderId: string, folio: string | null, redeliveryId?: string | null): Promise<{
         buffer: Buffer;
         fileName: string;
     }>;
+    private onlyRedelivered;
     invoice(tenantId: string, userId: string, dto: InvoiceRemissionsDto): Promise<{
         id: string;
         sales_order_id: string;

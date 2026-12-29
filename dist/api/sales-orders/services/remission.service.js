@@ -23,6 +23,7 @@ const receivables_util_1 = require("../../accounting/utils/receivables.util");
 const electronic_invoice_service_1 = require("../../electronic-invoicing/services/electronic-invoice.service");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const document_formats_service_1 = require("../../document-formats/document-formats.service");
+const current_delivery_util_1 = require("../utils/current-delivery.util");
 const orders_invoice_util_1 = require("../utils/orders-invoice.util");
 const order_document_service_1 = require("./order-document.service");
 const sales_order_creation_settings_service_1 = require("./sales-order-creation-settings.service");
@@ -54,16 +55,38 @@ let RemissionService = class RemissionService {
         }
         return this.documentPdf(tenantId, orderId, documents.find((document) => document.kind === 'RE')?.folio ?? null);
     }
-    async documentPdf(tenantId, orderId, folio) {
+    async documentPdf(tenantId, orderId, folio, redeliveryId = null) {
         const order = await this.salesOrders.loadOrderForPdf(orderId, tenantId);
         if (!order)
             throw new common_1.NotFoundException('Orden de venta no encontrada');
+        if (redeliveryId)
+            await this.onlyRedelivered(order, redeliveryId);
         const notice = folio?.startsWith('N-');
         const labels = notice ? { title: 'NOTIFICACIÓN', subtitle: 'Notificación de entrega' } : exports.REMISSION_PDF_LABELS;
         const custom = notice ? null : await this.formats.remission(tenantId, order, folio ?? order.folio);
         const buffer = custom ??
             (await this.orderPdf.generatePdf(order, document_language_enum_1.DocumentLanguage.ES, folio ? { ...labels, documentFolio: folio } : labels));
         return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
+    }
+    async onlyRedelivered(order, redeliveryId) {
+        const redelivery = (await (0, current_delivery_util_1.redeliveriesById)(this.dataSource.manager, [redeliveryId])).get(redeliveryId);
+        if (!redelivery)
+            return;
+        order.line_items = (0, current_delivery_util_1.applyRedelivery)(order.line_items ?? [], redelivery);
+        const sum = (amount) => Math.round(order.line_items.reduce((total, line) => total + amount(line), 0) * 100) / 100;
+        const gross = (line) => Number(line.quantity) * Number(line.unit_price || 0);
+        const net = (line) => Number(line.quantity) * Math.max(0, Number(line.unit_price || 0) - Number(line.discount_unit || 0));
+        const totals = {
+            subtotal: sum(gross),
+            discount_total: sum((line) => gross(line) - net(line)),
+            iva_total: sum((line) => (net(line) * Number(line.iva_percentage || 0)) / 100),
+            ieps_total: sum((line) => (net(line) * Number(line.ieps_percentage || 0)) / 100),
+        };
+        Object.assign(order, totals, {
+            created_at: redelivery.created_at,
+            global_discount_amount: 0,
+            total: Math.round((totals.subtotal - totals.discount_total + totals.iva_total + totals.ieps_total) * 100) / 100,
+        });
     }
     invoice(tenantId, userId, dto) {
         return this.exclusive(tenantId, async () => {

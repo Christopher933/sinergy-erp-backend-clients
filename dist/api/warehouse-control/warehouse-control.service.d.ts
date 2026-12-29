@@ -25,6 +25,7 @@ import { PlannerService } from '../planner/planner.service';
 type Actor = {
     userId: string;
     hasAdminRole: boolean;
+    canManage?: boolean;
 };
 export declare class WarehouseControlService {
     private readonly soRepo;

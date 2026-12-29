@@ -2354,5 +2354,6 @@ export declare class WarehouseControlController {
             quantity_base_missing: number;
         }[];
     }>;
+    private pickActor;
     private actor;
 }

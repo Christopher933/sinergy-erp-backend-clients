@@ -27,7 +27,7 @@ export declare class UnitReturnsService {
         data: {
             id: string;
             shipping_date: Date;
-            status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+            status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
             driver_id: string | null;
             driver_name: string | null;
             truck_name: string | null;

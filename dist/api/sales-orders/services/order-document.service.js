@@ -24,7 +24,7 @@ const REMISSIONS_WITHOUT_FOLIO_SQL = `
        SELECT 1 FROM shipping_stops st JOIN shippings sh ON sh.id = st.shipping_id
         WHERE st.sales_order_id = so.id AND sh.status IN ('En Ruta', 'Completado')))
      AND so.general_status <> 'Cancelada'
-     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL AND d.redelivery_id IS NULL)
    ORDER BY so.created_at, so.folio`;
 let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
     dataSource;
@@ -55,12 +55,20 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
             };
         });
     }
-    async create(tenantId, userId, orderId, kind, collectsCash) {
+    async create(tenantId, userId, orderId, kind, collectsCash, redeliveryId = null) {
         return this.numbered(tenantId, kind, async (number) => ({
             result: { folio: (0, order_documents_util_1.documentFolio)(kind, number) },
-            rows: [{ orderId, invoiceId: null, collectsCash }],
+            rows: [{ orderId, invoiceId: null, collectsCash, redeliveryId }],
             userId,
         }));
+    }
+    async createForRedelivery(tenantId, userId, orderId, redeliveryId) {
+        if (!(await this.usesFolios(tenantId)))
+            return;
+        const documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+        if (documents.some((document) => document.redelivery_id === redeliveryId))
+            return;
+        await this.create(tenantId, userId, orderId, 'N', !!(0, order_documents_util_1.currentDocument)(documents)?.collects_cash, redeliveryId);
     }
     async usesFolios(tenantId) {
         return (await this.settings.get(tenantId)).billing_before_departure;
@@ -103,8 +111,8 @@ let OrderDocumentService = OrderDocumentService_1 = class OrderDocumentService {
             await this.saveNext(query, tenantId, kind, number + 1);
             try {
                 for (const row of rows) {
-                    await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [(0, uuid_1.v4)(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, userId]);
+                    await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, electronic_invoice_id, collects_cash, redelivery_id, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [(0, uuid_1.v4)(), tenantId, row.orderId, kind, number, row.invoiceId, row.collectsCash ? 1 : 0, row.redeliveryId ?? null, userId]);
                 }
             }
             catch (error) {

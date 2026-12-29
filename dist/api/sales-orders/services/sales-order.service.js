@@ -16,6 +16,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderService = void 0;
 const common_1 = require("@nestjs/common");
 const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
+const order_trip_util_1 = require("../utils/order-trip.util");
+const live_complement_util_1 = require("../utils/live-complement.util");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -415,6 +417,8 @@ let SalesOrderService = class SalesOrderService {
         let collectedByUserId = null;
         let posQueued = false;
         const customerId = await this.resolveSalesOrderCustomerId(tenantId, dto.customer_id, isPosSale);
+        if (!dto.line_items?.length)
+            throw new common_1.BadRequestException('Agrega al menos un producto a la orden.');
         if (!fromQuotation)
             await this.assertLineQuantities(tenantId, dto.line_items, isPosSale);
         await this.applyCreationDefaults(tenantId, dto, isPosSale);
@@ -1450,6 +1454,13 @@ let SalesOrderService = class SalesOrderService {
                 ? 'El anticipo se reversa cancelando la factura, mientras el corte siga abierto'
                 : 'No se puede eliminar un pago registrado desde cobranza POS');
         }
+        const complement = await (0, live_complement_util_1.liveComplementFolio)(this.dataSource.manager, tenantId, {
+            payment_id: payment.id,
+            sales_order_id: salesOrderId,
+        });
+        if (complement) {
+            throw new common_1.BadRequestException(`Este pago tiene el complemento ${complement}. Cancela primero el complemento.`);
+        }
         for (const doc of payment.documents ?? []) {
             try {
                 await this.s3Service.deleteFile(doc.s3_key);
@@ -1861,6 +1872,7 @@ let SalesOrderService = class SalesOrderService {
                 this.logger.log(`Sales order ${so.folio}: released ${allAllocations.length} batch allocation(s) on cancel`);
             }
             await this.controlDeskLifecycle.cancelJobForSalesOrder(qr.manager, tenantId, id, userId);
+            await (0, order_trip_util_1.removeFromOpenTrips)(qr.manager, tenantId, id, so.folio);
             await qr.manager.update(sales_order_entity_1.SalesOrder, { id }, {
                 general_status: 'Cancelada',
                 updated_by: userId,
@@ -1929,6 +1941,9 @@ let SalesOrderService = class SalesOrderService {
         if (so.general_status === 'Cancelada') {
             return 'La orden ya está cancelada';
         }
+        const tripBlock = await (0, order_trip_util_1.openTripBlock)(this.dataSource.manager, tenantId, so.id, so.folio);
+        if (tripBlock)
+            return tripBlock;
         const delivered = (so.line_items ?? []).some((line) => (line.batch_allocations ?? []).some((row) => !!row.delivered_at));
         if (delivered) {
             return 'El cliente ya recibió parte de la orden. Si ya no quiere lo que falta, cancela la entrega pendiente.';

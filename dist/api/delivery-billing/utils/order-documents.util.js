@@ -37,7 +37,7 @@ async function loadOrderDocuments(manager, tenantId, orderIds) {
         return result;
     const marks = orderIds.map(() => '?').join(', ');
     const [numbered, invoices] = await Promise.all([
-        manager.query(`SELECT d.id, d.sales_order_id, d.kind, d.number, d.electronic_invoice_id, d.collects_cash, d.created_at
+        manager.query(`SELECT d.id, d.sales_order_id, d.kind, d.number, d.electronic_invoice_id, d.collects_cash, d.redelivery_id, d.created_at
          FROM order_documents d
          LEFT JOIN electronic_invoices ei ON ei.id = d.electronic_invoice_id
         WHERE d.tenant_id = ? AND d.sales_order_id IN (${marks}) AND d.cancelled_at IS NULL
@@ -66,6 +66,7 @@ async function loadOrderDocuments(manager, tenantId, orderIds) {
             folio: documentFolio(row.kind, Number(row.number)),
             electronic_invoice_id: row.electronic_invoice_id ?? null,
             collects_cash: Number(row.collects_cash) === 1,
+            redelivery_id: row.redelivery_id ?? null,
             created_at: row.created_at ? new Date(row.created_at).toISOString() : null,
         });
     }
@@ -80,15 +81,18 @@ async function loadOrderDocuments(manager, tenantId, orderIds) {
             folio: [row.series, row.folio].filter(Boolean).join('-') || String(row.uuid ?? '').slice(0, 8).toUpperCase(),
             electronic_invoice_id: row.id,
             collects_cash: row.delivery_payment === 'cash',
+            redelivery_id: null,
             created_at: row.stamped_at ? new Date(row.stamped_at).toISOString() : null,
         });
     }
     return result;
 }
-function currentDocument(documents) {
-    if (!documents?.length)
-        return null;
-    return documents.filter((doc) => isInvoiceKind(doc.kind)).at(-1) ?? documents.at(-1) ?? null;
+function currentDocument(documents, redeliveryId) {
+    const own = redeliveryId ? documents?.find((doc) => doc.redelivery_id === redeliveryId) : undefined;
+    if (own)
+        return own;
+    const original = (documents ?? []).filter((doc) => !doc.redelivery_id);
+    return original.filter((doc) => isInvoiceKind(doc.kind)).at(-1) ?? original.at(-1) ?? null;
 }
 async function loadOrderBalances(manager, tenantId, orderIds) {
     if (!orderIds.length)

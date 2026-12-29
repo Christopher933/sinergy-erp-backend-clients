@@ -8,6 +8,7 @@ export declare class OrderDocument {
     number: number;
     electronic_invoice_id: string | null;
     collects_cash: boolean;
+    redelivery_id: string | null;
     created_by: string | null;
     created_at: Date;
     cancelled_at: Date | null;

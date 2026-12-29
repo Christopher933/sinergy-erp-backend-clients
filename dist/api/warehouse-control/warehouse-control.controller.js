@@ -76,11 +76,11 @@ let WarehouseControlController = class WarehouseControlController {
     assignPosition(jobId, dto, req) {
         return this.service.assignPosition(jobId, dto, req.user.tenant_id, this.actor(req));
     }
-    startTask(jobId, taskId, req) {
-        return this.service.startTask(jobId, taskId, req.user.tenant_id, this.actor(req));
+    async startTask(jobId, taskId, req) {
+        return this.service.startTask(jobId, taskId, req.user.tenant_id, await this.pickActor(req));
     }
-    completeTask(jobId, taskId, dto, req) {
-        return this.service.completeTask(jobId, taskId, dto, req.user.tenant_id, this.actor(req));
+    async completeTask(jobId, taskId, dto, req) {
+        return this.service.completeTask(jobId, taskId, dto, req.user.tenant_id, await this.pickActor(req));
     }
     returnTask(jobId, taskId, dto, req) {
         return this.service.returnTask(jobId, taskId, dto, req.user.tenant_id, this.actor(req));
@@ -101,6 +101,13 @@ let WarehouseControlController = class WarehouseControlController {
             }
         }
         return this.service.dispatch(jobId, dto, req.user.tenant_id, this.actor(req));
+    }
+    async pickActor(req) {
+        const canManage = Boolean(req.user.hasAdminRole) ||
+            (await this.permissionService
+                .hasPermission(req.user.id, req.user.tenant_id, 'WarehouseControl', 'Create')
+                .catch(() => false));
+        return { ...this.actor(req), canManage };
     }
     actor(req) {
         return {
@@ -251,7 +258,7 @@ __decorate([
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], WarehouseControlController.prototype, "startTask", null);
 __decorate([
     (0, common_1.Post)(':jobId/tasks/:taskId/complete'),
@@ -263,7 +270,7 @@ __decorate([
     __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, complete_pick_task_dto_1.CompletePickTaskDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], WarehouseControlController.prototype, "completeTask", null);
 __decorate([
     (0, common_1.Post)(':jobId/tasks/:taskId/return'),

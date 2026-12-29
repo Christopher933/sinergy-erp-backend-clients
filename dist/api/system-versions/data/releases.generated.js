@@ -3,40 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.429:0.0.429-1797461072430",
-        "version": "0.0.429",
-        "buildId": "0.0.429-1797461072430",
-        "channel": "frontend",
-        "title": "Versión 0.0.429",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Crear orden con IA: cliente y datos de la orden en una sola línea con controles del mismo tamaño, productos con nombre legible y su stock, y la fecha se pone sola si el pedido dice para cuándo.",
-                "module": "sales",
-                "moduleLabel": "Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T22:44:32.430Z"
-    },
-    {
-        "releaseKey": "backend:0.0.395:0.0.395-backend-1797461106597",
-        "version": "0.0.395",
-        "buildId": "0.0.395-backend-1797461106597",
-        "channel": "backend",
-        "title": "Versión 0.0.395",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en ai"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T22:45:06.597Z"
-    },
-    {
         "releaseKey": "frontend:0.0.430:0.0.430-1797461414239",
         "version": "0.0.430",
         "buildId": "0.0.430-1797461414239",
@@ -3977,6 +3943,76 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T11:33:56.054Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.534:0.0.534-1798544887752",
+        "version": "0.0.534",
+        "buildId": "0.0.534-1798544887752",
+        "channel": "frontend",
+        "title": "Versión 0.0.534",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Lo que se repone al cliente sale con su propia N, generada sola al cerrar el retorno, y se imprime solo con esos productos.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "backend",
+                "message": "Dos personas ya no pueden generar dos facturas o dos remisiones de la misma orden al mismo tiempo.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "backend",
+                "message": "Al verificar con faltantes, la orden por lo que faltó vuelve a crearse sin pedir fecha de entrega.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "backend",
+                "message": "Solo el equipo del almacén o quien coordina la Mesa puede surtir; quien verifica ya no cierra ese paso.",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            },
+            {
+                "scope": "backend",
+                "message": "Un pago o una factura con complemento vigente ya no se puede borrar ni cancelar hasta cancelar el complemento.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "El crédito vence el día correcto aunque la venta se capture por la tarde, y una remisión se factura antes de cobrarse.",
+                "module": "accounting",
+                "moduleLabel": "Cobranza y pagos"
+            },
+            {
+                "scope": "backend",
+                "message": "Al cancelar una orden ya cargada, sale sola del viaje para que las demás puedan salir. No se guardan órdenes sin productos.",
+                "module": "sales-orders",
+                "moduleLabel": "Órdenes de venta",
+                "requires": [
+                    "shippings",
+                    "trucks"
+                ]
+            }
+        ],
+        "releasedAt": "2026-12-29T11:48:07.752Z"
+    },
+    {
+        "releaseKey": "backend:0.0.494:0.0.494-backend-1798544922648",
+        "version": "0.0.494",
+        "buildId": "0.0.494-backend-1798544922648",
+        "channel": "backend",
+        "title": "Versión 0.0.494",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Reposiciones con su propia N, candados de factura, CEP, cobranza y viaje, y faltantes al verificar"
+            }
+        ],
+        "releasedAt": "2026-12-29T11:48:42.648Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

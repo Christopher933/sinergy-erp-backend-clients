@@ -16,6 +16,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderInvoicingService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
+const live_complement_util_1 = require("../utils/live-complement.util");
 const sales_order_line_name_util_1 = require("../utils/sales-order-line-name.util");
 const typeorm_2 = require("typeorm");
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
@@ -486,6 +487,12 @@ let SalesOrderInvoicingService = SalesOrderInvoicingService_1 = class SalesOrder
         const invoice = await this.electronicInvoiceService.findOne(invoiceId, tenantId);
         if (!(await this.invoiceBelongsToOrder(order, invoice))) {
             throw new common_1.NotFoundException('La factura no pertenece a esta orden de venta');
+        }
+        if ((invoice.tipo_comprobante || 'I') === 'I') {
+            const complement = await (0, live_complement_util_1.liveComplementFolio)(this.salesOrderRepo.manager, tenantId, { invoice_id: invoice.id });
+            if (complement) {
+                throw new common_1.BadRequestException(`La factura tiene el complemento de pago ${complement}. Cancela primero el complemento.`);
+            }
         }
         await this.advanceCfdi.assertAdvanceCancellable(tenantId, invoice);
         await this.advancePayments.assertVoidable(tenantId, invoiceId);

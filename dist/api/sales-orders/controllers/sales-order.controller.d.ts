@@ -655,7 +655,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -1276,7 +1276,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -1888,7 +1888,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -2502,7 +2502,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -3114,7 +3114,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -4348,7 +4348,7 @@ export declare class SalesOrderController {
             } | {
                 has_shipping: boolean;
                 shipping_id: string;
-                status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+                status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
                 delivery: {
                     reported_status: "delivered" | "partial" | "not_delivered" | null;
                     reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;

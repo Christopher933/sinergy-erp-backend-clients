@@ -28,6 +28,7 @@ const control_desk_settings_service_1 = require("../../realtime/control-desk-set
 const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const planner_week_util_1 = require("../../planner/planner-week.util");
 const current_delivery_util_1 = require("../utils/current-delivery.util");
+const order_document_service_1 = require("./order-document.service");
 const sales_order_fulfillment_service_1 = require("./sales-order-fulfillment.service");
 const sales_order_service_1 = require("./sales-order.service");
 const EPSILON = 0.0005;
@@ -42,8 +43,9 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
     debtLedger;
     creditLedger;
     realtime;
+    documents;
     logger = new common_1.Logger(SalesOrderRedeliveryService_1.name);
-    constructor(dataSource, settings, salesOrders, fulfillment, invoices, debtLedger, creditLedger, realtime) {
+    constructor(dataSource, settings, salesOrders, fulfillment, invoices, debtLedger, creditLedger, realtime, documents) {
         this.dataSource = dataSource;
         this.settings = settings;
         this.salesOrders = salesOrders;
@@ -52,6 +54,7 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
         this.debtLedger = debtLedger;
         this.creditLedger = creditLedger;
         this.realtime = realtime;
+        this.documents = documents;
     }
     async isEnabled(tenantId) {
         return !!(await this.settings.get(tenantId)).redelivery_on_return;
@@ -149,6 +152,10 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
                 this.logger.error(`${folio}: ${error.message}`);
                 warnings.push(`${folio}: no se apartó inventario. Usa «Reservar ahora» en la orden.`);
             });
+            await this.documents.createForRedelivery(tenantId, userId, order.id, followUp.redelivery.id).catch((error) => {
+                this.logger.error(`N de ${folio}: ${error.message}`);
+                warnings.push(`${folio}: no se generó su notificación (N). Sale con el documento de la orden.`);
+            });
             this.realtime.emitToTenant(tenantId, 'sales-order:backorder', {
                 id: order.id,
                 folio,
@@ -184,6 +191,7 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
                 order.id,
             ]);
             await manager.update(sales_order_redelivery_entity_1.SalesOrderRedelivery, { id: redelivery.id }, { status: 'cancelled', closed_at: new Date() });
+            await manager.query(`UPDATE order_documents SET cancelled_at = NOW(), cancelled_by = ? WHERE redelivery_id = ? AND cancelled_at IS NULL`, [userId, redelivery.id]);
             const items = redelivery.lines.map((line) => ({
                 detailId: line.sales_order_detail_id,
                 quantity: round3(Number(line.quantity) + Number(line.missing_quantity)),
@@ -356,7 +364,7 @@ let SalesOrderRedeliveryService = SalesOrderRedeliveryService_1 = class SalesOrd
             corroborated_by: null,
             updated_by: userId,
         });
-        return { number, products: items.length };
+        return { id: saved.id, number, products: items.length };
     }
     async applyDrops(manager, tenantId, userId, order, details, items, source, sourceId) {
         if (!items.length)
@@ -492,6 +500,7 @@ exports.SalesOrderRedeliveryService = SalesOrderRedeliveryService = SalesOrderRe
         electronic_invoice_service_1.ElectronicInvoiceService,
         customer_debt_ledger_service_1.CustomerDebtLedgerService,
         customer_credit_ledger_service_1.CustomerCreditLedgerService,
-        realtime_gateway_1.RealtimeGateway])
+        realtime_gateway_1.RealtimeGateway,
+        order_document_service_1.OrderDocumentService])
 ], SalesOrderRedeliveryService);
 //# sourceMappingURL=sales-order-redelivery.service.js.map

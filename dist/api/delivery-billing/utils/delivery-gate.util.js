@@ -10,10 +10,10 @@ const order_documents_util_1 = require("./order-documents.util");
 async function departureDocuments(manager, rules, tenantId, shippingId) {
     if (!rules.billing_before_departure)
         return null;
-    const orders = await manager.query(`SELECT DISTINCT so.id, so.folio FROM shipping_stops st JOIN inv_s_sales_orders so ON so.id = st.sales_order_id
+    const orders = await manager.query(`SELECT DISTINCT so.id, so.folio, st.redelivery_id FROM shipping_stops st JOIN inv_s_sales_orders so ON so.id = st.sales_order_id
       WHERE st.tenant_id = ? AND st.shipping_id = ?`, [tenantId, shippingId]);
     const documents = await (0, order_documents_util_1.loadOrderDocuments)(manager, tenantId, orders.map((order) => order.id));
-    const missing = orders.filter((order) => !(0, order_documents_util_1.currentDocument)(documents.get(order.id))).map((order) => order.folio);
+    const missing = orders.filter((order) => !(0, order_documents_util_1.currentDocument)(documents.get(order.id), order.redelivery_id)).map((order) => order.folio);
     return { total: orders.length, ready: orders.length - missing.length, missing };
 }
 async function assertReadyToDepart(manager, rules, tenantId, shippingId) {
@@ -31,7 +31,7 @@ function assertCashReturned(rules, shipping) {
     throw new common_1.BadRequestException('Falta que Caja reciba los documentos y el efectivo del chofer. La unidad se libera cuando Caja termine.');
 }
 async function syncShippingDocuments(manager, tenantId, shippingId) {
-    const stops = await manager.query(`SELECT DISTINCT sales_order_id FROM shipping_stops WHERE tenant_id = ? AND shipping_id = ?`, [tenantId, shippingId]);
+    const stops = await manager.query(`SELECT DISTINCT sales_order_id, redelivery_id FROM shipping_stops WHERE tenant_id = ? AND shipping_id = ?`, [tenantId, shippingId]);
     const ids = stops.map((stop) => stop.sales_order_id);
     await manager.query(`DELETE FROM shipping_documents WHERE tenant_id = ? AND shipping_id = ? AND status = 'pending'
       ${ids.length ? `AND sales_order_id NOT IN (${ids.map(() => '?').join(', ')})` : ''}`, [tenantId, shippingId, ...ids]);
@@ -39,8 +39,8 @@ async function syncShippingDocuments(manager, tenantId, shippingId) {
         (0, order_documents_util_1.loadOrderDocuments)(manager, tenantId, ids),
         (0, order_documents_util_1.loadOrderBalances)(manager, tenantId, ids),
     ]);
-    for (const id of ids) {
-        const document = (0, order_documents_util_1.currentDocument)(documents.get(id));
+    for (const { sales_order_id: id, redelivery_id: redeliveryId } of stops) {
+        const document = (0, order_documents_util_1.currentDocument)(documents.get(id), redeliveryId);
         if (!document)
             continue;
         const due = document.collects_cash ? balances.get(id) ?? 0 : 0;

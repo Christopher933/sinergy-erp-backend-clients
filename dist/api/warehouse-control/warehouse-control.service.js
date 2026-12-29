@@ -823,6 +823,7 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
                 fiscal_configuration_id: so.fiscal_configuration_id,
                 billing_branch_id: so.billing_branch_id ?? undefined,
                 customer_id: so.customer_id,
+                expected_delivery_date: (0, planner_week_util_1.todayInTimeZone)(new Date()),
                 expected_delivery_time: so.expected_delivery_time ?? null,
                 sales_order_type: 'MANUAL',
                 sale_scope: so.sale_scope,
@@ -1724,7 +1725,10 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         }
         const assigned = await this.getAssignedWarehouses(tenantId, actor.userId);
         if (!assigned.length) {
-            return;
+            if (actor.canManage !== false || !(await this.assignmentRepo.existsBy({ tenant_id: tenantId, warehouse_id: warehouseId }))) {
+                return;
+            }
+            throw new common_1.ForbiddenException('Este almacén lo surte su equipo asignado');
         }
         if (!assigned.some((w) => w.id === warehouseId)) {
             throw new common_1.ForbiddenException('Solo puedes surtir el almacén que tienes asignado');

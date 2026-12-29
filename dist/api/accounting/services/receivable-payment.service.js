@@ -22,6 +22,7 @@ const pos_sale_payment_method_enum_1 = require("../../../entities/pos/pos-sale-p
 const sales_order_payment_entity_1 = require("../../../entities/sales-orders/sales-order-payment.entity");
 const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
 const payment_complement_service_1 = require("../../sales-orders/services/payment-complement.service");
+const order_document_service_1 = require("../../sales-orders/services/order-document.service");
 const sales_order_service_1 = require("../../sales-orders/services/sales-order.service");
 const customer_debt_ledger_util_1 = require("../utils/customer-debt-ledger.util");
 const receivables_util_1 = require("../utils/receivables.util");
@@ -57,12 +58,14 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
     receivables;
     salesOrders;
     complements;
+    orderDocuments;
     logger = new common_1.Logger(ReceivablePaymentService_1.name);
-    constructor(dataSource, receivables, salesOrders, complements) {
+    constructor(dataSource, receivables, salesOrders, complements, orderDocuments) {
         this.dataSource = dataSource;
         this.receivables = receivables;
         this.salesOrders = salesOrders;
         this.complements = complements;
+        this.orderDocuments = orderDocuments;
     }
     create(tenantId, userId, dto) {
         return this.exclusive(tenantId, () => this.register(tenantId, userId, dto));
@@ -86,6 +89,10 @@ let ReceivablePaymentService = ReceivablePaymentService_1 = class ReceivablePaym
         }
         if (new Set(documents.map((document) => document.fiscal_configuration_id)).size > 1) {
             throw new common_1.BadRequestException('Las ventas son de distintas razones sociales de tu empresa. Regístralas por separado.');
+        }
+        const remission = documents.find((document) => !document.invoice);
+        if (remission && (await this.orderDocuments.usesFolios(tenantId))) {
+            throw new common_1.BadRequestException(`${remission.folio} es remisión. Factúrala antes de aplicar el pago.`);
         }
         if (documents.some((document) => document.currency !== 'MXN')) {
             throw new common_1.BadRequestException('Aquí solo se cobran ventas en pesos. Las de dólares se cobran desde la orden.');
@@ -223,6 +230,7 @@ exports.ReceivablePaymentService = ReceivablePaymentService = ReceivablePaymentS
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         receivables_service_1.ReceivablesService,
         sales_order_service_1.SalesOrderService,
-        payment_complement_service_1.PaymentComplementService])
+        payment_complement_service_1.PaymentComplementService,
+        order_document_service_1.OrderDocumentService])
 ], ReceivablePaymentService);
 //# sourceMappingURL=receivable-payment.service.js.map

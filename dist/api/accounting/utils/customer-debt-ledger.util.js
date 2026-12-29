@@ -24,6 +24,7 @@ exports.advanceCoveredAmount = advanceCoveredAmount;
 exports.isAdvanceDebtMovement = isAdvanceDebtMovement;
 exports.stripAdvanceFromDebtMovements = stripAdvanceFromDebtMovements;
 const customer_debt_ledger_movement_type_enum_1 = require("../../../entities/accounting/customer-debt-ledger-movement-type.enum");
+const planner_week_util_1 = require("../../planner/planner-week.util");
 const sales_order_payment_display_util_1 = require("../../sales-orders/utils/sales-order-payment-display.util");
 const WALK_IN_FISCAL_NAME = 'VENTA DE MOSTRADOR';
 const WALK_IN_DISPLAY_NAME = 'Público en General';
@@ -64,11 +65,9 @@ function billingBranchLabel(city, code) {
 }
 function debtDueDate(occurredAt, creditDays) {
     const days = Math.max(0, Number(creditDays ?? 0));
-    const due = new Date(occurredAt.getFullYear(), occurredAt.getMonth(), occurredAt.getDate());
-    due.setDate(due.getDate() + days);
-    const month = String(due.getMonth() + 1).padStart(2, '0');
-    const day = String(due.getDate()).padStart(2, '0');
-    return `${due.getFullYear()}-${month}-${day}`;
+    const due = new Date(`${(0, planner_week_util_1.todayInTimeZone)(occurredAt)}T00:00:00Z`);
+    due.setUTCDate(due.getUTCDate() + days);
+    return due.toISOString().slice(0, 10);
 }
 function calendarDaysPastDue(dueDate, asOf) {
     const [year, month, day] = dueDate.slice(0, 10).split('-').map(Number);

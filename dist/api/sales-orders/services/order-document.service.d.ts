@@ -25,9 +25,10 @@ export declare class OrderDocumentService {
     private readonly logger;
     constructor(dataSource: DataSource, settings: ControlDeskSettingsService);
     stampNumbered(tenantId: string, userId: string | null, input: StampNumberedInput, stamp: (data: StampNumbered) => Promise<ElectronicInvoice>): Promise<ElectronicInvoice>;
-    create(tenantId: string, userId: string, orderId: string, kind: 'RE' | 'N', collectsCash: boolean): Promise<{
+    create(tenantId: string, userId: string, orderId: string, kind: 'RE' | 'N', collectsCash: boolean, redeliveryId?: string | null): Promise<{
         folio: string;
     }>;
+    createForRedelivery(tenantId: string, userId: string, orderId: string, redeliveryId: string): Promise<void>;
     usesFolios(tenantId: string): Promise<boolean>;
     numberRemissions(tenantId: string, orderIds: string[]): Promise<number>;
     series(tenantId: string): Promise<Record<OrderDocumentKind, number>>;

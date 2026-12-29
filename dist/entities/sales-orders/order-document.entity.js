@@ -20,6 +20,7 @@ let OrderDocument = class OrderDocument {
     number;
     electronic_invoice_id;
     collects_cash;
+    redelivery_id;
     created_by;
     created_at;
     cancelled_at;
@@ -54,6 +55,11 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)
 ], OrderDocument.prototype, "collects_cash", void 0);
+__decorate([
+    (0, typeorm_1.Index)('idx_order_documents_redelivery'),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], OrderDocument.prototype, "redelivery_id", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)

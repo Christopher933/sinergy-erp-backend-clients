@@ -6,6 +6,7 @@ import { CustomerDebtLedgerService } from '../../accounting/services/customer-de
 import { ElectronicInvoiceService } from '../../electronic-invoicing/services/electronic-invoice.service';
 import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
+import { OrderDocumentService } from './order-document.service';
 import { SalesOrderFulfillmentService } from './sales-order-fulfillment.service';
 import { SalesOrderService } from './sales-order.service';
 export interface DeliveryFollowUp {
@@ -18,6 +19,7 @@ export interface DeliveryFollowUp {
         fiscal_configuration_id: string | null;
     };
     redelivery: {
+        id: string;
         number: number;
         products: number;
     } | null;
@@ -35,8 +37,9 @@ export declare class SalesOrderRedeliveryService {
     private readonly debtLedger;
     private readonly creditLedger;
     private readonly realtime;
+    private readonly documents;
     private readonly logger;
-    constructor(dataSource: DataSource, settings: ControlDeskSettingsService, salesOrders: SalesOrderService, fulfillment: SalesOrderFulfillmentService, invoices: ElectronicInvoiceService, debtLedger: CustomerDebtLedgerService, creditLedger: CustomerCreditLedgerService, realtime: RealtimeGateway);
+    constructor(dataSource: DataSource, settings: ControlDeskSettingsService, salesOrders: SalesOrderService, fulfillment: SalesOrderFulfillmentService, invoices: ElectronicInvoiceService, debtLedger: CustomerDebtLedgerService, creditLedger: CustomerCreditLedgerService, realtime: RealtimeGateway, documents: OrderDocumentService);
     isEnabled(tenantId: string): Promise<boolean>;
     resolveStop(manager: EntityManager, params: {
         tenantId: string;

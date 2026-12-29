@@ -6,7 +6,7 @@ export declare class DriverPortalController {
         id: string;
         folio: string | null;
         shipping_date: Date;
-        status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+        status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
         truck_name: string | null;
         truck_placa: string | null;
         origin_billing_branch_name: string | null;

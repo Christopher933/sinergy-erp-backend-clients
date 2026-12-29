@@ -7,6 +7,7 @@ export interface OrderDocumentView {
     folio: string;
     electronic_invoice_id: string | null;
     collects_cash: boolean;
+    redelivery_id: string | null;
     created_at: string | null;
 }
 export type BillingDocument = 'invoice' | 'remission' | 'notice';
@@ -21,6 +22,6 @@ export declare function orderTerms(order: OrderHint, creditCustomer: boolean): B
 export declare function invoiceKind(xml: string, terms: BillingTerms): OrderDocumentKind;
 export declare function withSeriesAndFolio(xml: string, series: string, folio: string): string;
 export declare function loadOrderDocuments(manager: Pick<EntityManager, 'query'>, tenantId: string, orderIds: string[]): Promise<Map<string, OrderDocumentView[]>>;
-export declare function currentDocument(documents: OrderDocumentView[] | undefined): OrderDocumentView | null;
+export declare function currentDocument(documents: OrderDocumentView[] | undefined, redeliveryId?: string | null): OrderDocumentView | null;
 export declare function loadOrderBalances(manager: Pick<EntityManager, 'query'>, tenantId: string, orderIds: string[]): Promise<Map<string, number>>;
 export {};

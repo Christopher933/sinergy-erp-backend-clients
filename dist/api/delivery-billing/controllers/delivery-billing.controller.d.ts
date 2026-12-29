@@ -18,6 +18,7 @@ export declare class DeliveryBillingController {
             orders: {
                 id: string;
                 folio: string;
+                is_redelivery: boolean;
                 sequence: number;
                 customer_name: any;
                 fiscal_name: any;
@@ -50,7 +51,7 @@ export declare class DeliveryBillingController {
         folio: string;
         invoice_id: string;
     }>;
-    documentPdf(id: string, req: any, res: any): Promise<void>;
+    documentPdf(id: string, shippingId: string | undefined, req: any, res: any): Promise<void>;
     cancel(id: string, req: any): Promise<{
         cancelled: true;
     }>;

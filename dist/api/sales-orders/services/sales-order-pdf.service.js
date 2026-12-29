@@ -46,6 +46,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SalesOrderPdfService = void 0;
+const planner_week_util_1 = require("../../planner/planner-week.util");
 const common_1 = require("@nestjs/common");
 const pdfmake_1 = __importDefault(require("pdfmake"));
 const path = __importStar(require("path"));
@@ -214,7 +215,7 @@ let SalesOrderPdfService = class SalesOrderPdfService {
             .filter(Boolean)
             .join(' ')
             .trim() || 'N/A';
-        const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale);
+        const createdAt = new Date(salesOrder.created_at).toLocaleDateString(labels.dateLocale, { timeZone: planner_week_util_1.PLANNER_TIME_ZONE });
         const expectedAt = new Date(salesOrder.expected_delivery_date).toLocaleDateString(labels.dateLocale);
         const status = (0, sales_order_pdf_labels_1.translateGeneralStatus)(salesOrder.general_status, labels);
         const payment = (0, sales_order_pdf_labels_1.translatePaymentStatus)(salesOrder.payment_status, labels);

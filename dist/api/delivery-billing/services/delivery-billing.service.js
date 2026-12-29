@@ -19,6 +19,7 @@ const electronic_invoice_service_1 = require("../../electronic-invoicing/service
 const control_desk_settings_service_1 = require("../../realtime/control-desk-settings.service");
 const realtime_gateway_1 = require("../../realtime/realtime.gateway");
 const sales_order_desk_status_1 = require("../../sales-orders/sales-order-desk-status");
+const current_delivery_util_1 = require("../../sales-orders/utils/current-delivery.util");
 const order_document_service_1 = require("../../sales-orders/services/order-document.service");
 const remission_service_1 = require("../../sales-orders/services/remission.service");
 const sales_order_invoicing_service_1 = require("../../sales-orders/services/sales-order-invoicing.service");
@@ -31,7 +32,7 @@ const ORDERS_SQL = `
          sh.status AS shipping_status, t.name AS truck_name, t.placa AS truck_placa, b.code AS branch_name,
          COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, u.last_name)), ''), u.email, sh.external_carrier_name) AS driver_name,
          (SELECT ps.name FROM planner_shipments ps WHERE ps.shipping_id = sh.id LIMIT 1) AS planner_name,
-         st.stop_sequence, so.id, so.folio, so.general_status, so.corroborated_at, so.total, so.currency, so.is_credit,
+         st.stop_sequence, st.redelivery_id, st.redelivery_number, so.id, so.folio, so.general_status, so.corroborated_at, so.total, so.currency, so.is_credit,
          so.delivery_document, so.delivery_payment, so.advance_invoice_id,
          c.id AS customer_id, c.name AS customer_first, c.lastname AS customer_last, c.company_name, c.fiscal_rfc,
          c.fiscal_razon_social, c.fiscal_postal_code, c.fiscal_regimen, c.credit_enabled, c.billing_class, c.uses_remissions, r.name AS route_name,
@@ -85,13 +86,14 @@ let DeliveryBillingService = class DeliveryBillingService {
         return [...byShipping.values()].map((list) => {
             const [first] = list;
             const orders = list.map((row) => {
-                const document = (0, order_documents_util_1.currentDocument)(documents.get(row.id));
+                const document = (0, order_documents_util_1.currentDocument)(documents.get(row.id), row.redelivery_id);
                 const person = [row.customer_first, row.customer_last].filter(Boolean).join(' ').trim();
                 const terms = (0, order_documents_util_1.orderTerms)(row, (0, customer_billing_class_1.classIsCredit)(row.billing_class, Number(row.credit_enabled) === 1));
                 const usesRemission = row.billing_class ? (0, customer_billing_class_1.classUsesRemission)(row.billing_class) : Number(row.uses_remissions) === 1;
                 return {
                     id: row.id,
-                    folio: row.folio,
+                    folio: (0, current_delivery_util_1.deliveryFolio)(row.folio, row.redelivery_number),
+                    is_redelivery: !!row.redelivery_id,
                     sequence: Number(row.stop_sequence),
                     customer_name: row.company_name?.trim() || person || 'Cliente',
                     fiscal_name: row.fiscal_razon_social?.trim() || null,
@@ -132,6 +134,25 @@ let DeliveryBillingService = class DeliveryBillingService {
     }
     async create(tenantId, userId, orderId, dto) {
         await this.assertEnabled(tenantId);
+        const runner = this.dataSource.createQueryRunner();
+        const key = `order-billing:${orderId}`;
+        try {
+            const [row] = await runner.query('SELECT GET_LOCK(?, 0) AS free', [key]);
+            if (Number(row?.free) !== 1) {
+                throw new common_1.BadRequestException('El documento de esta orden ya se está generando. Espera un momento.');
+            }
+            try {
+                return await this.createDocument(tenantId, userId, orderId, dto);
+            }
+            finally {
+                await runner.query('SELECT RELEASE_LOCK(?)', [key]);
+            }
+        }
+        finally {
+            await runner.release();
+        }
+    }
+    async createDocument(tenantId, userId, orderId, dto) {
         const order = await this.dataSource.getRepository(sales_order_entity_1.SalesOrder).findOne({
             where: { id: orderId, tenant_id: tenantId },
             relations: {
@@ -153,6 +174,15 @@ let DeliveryBillingService = class DeliveryBillingService {
             throw new common_1.BadRequestException(`${order.folio} tiene productos por pesar. Captura los kilos antes de facturar.`);
         }
         const existing = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [order.id])).get(order.id) ?? [];
+        const redelivery = dto.document === 'notice' ? await (0, current_delivery_util_1.openRedelivery)(this.dataSource.manager, order.id) : null;
+        if (redelivery) {
+            const own = existing.find((document) => document.redelivery_id === redelivery.id);
+            if (own)
+                throw new common_1.BadRequestException(`${(0, current_delivery_util_1.deliveryFolio)(order.folio, redelivery.number)} ya tiene ${own.folio}.`);
+            const { folio } = await this.documents.create(tenantId, userId, order.id, 'N', dto.payment === 'cash', redelivery.id);
+            this.changed(tenantId);
+            return { folio, invoice_id: null };
+        }
         const invoice = existing.find((document) => (0, order_documents_util_1.isInvoiceKind)(document.kind));
         if (invoice)
             throw new common_1.BadRequestException(`${order.folio} ya tiene factura (${invoice.folio}).`);
@@ -214,8 +244,12 @@ let DeliveryBillingService = class DeliveryBillingService {
         await this.documents.setNext(tenantId, dto.kind, dto.next_number);
         return this.documents.series(tenantId);
     }
-    async documentPdf(tenantId, orderId) {
-        const document = (0, order_documents_util_1.currentDocument)((await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId));
+    async documentPdf(tenantId, orderId, shippingId) {
+        const documents = (await (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, [orderId])).get(orderId);
+        const [stop] = shippingId
+            ? await this.dataSource.query(`SELECT redelivery_id FROM shipping_stops WHERE tenant_id = ? AND shipping_id = ? AND sales_order_id = ? LIMIT 1`, [tenantId, shippingId, orderId])
+            : [];
+        const document = (0, order_documents_util_1.currentDocument)(documents, stop?.redelivery_id);
         if (!document)
             throw new common_1.NotFoundException('La orden todavía no tiene documento.');
         if (document.electronic_invoice_id) {
@@ -224,7 +258,7 @@ let DeliveryBillingService = class DeliveryBillingService {
                 fileName: `${document.folio}.pdf`,
             };
         }
-        return this.remissions.documentPdf(tenantId, orderId, document.folio);
+        return this.remissions.documentPdf(tenantId, orderId, document.folio, document.redelivery_id);
     }
     async driverSheet(tenantId, shippingId) {
         await this.assertEnabled(tenantId);

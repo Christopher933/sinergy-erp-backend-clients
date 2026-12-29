@@ -40,8 +40,8 @@ let DeliveryBillingController = class DeliveryBillingController {
     create(id, dto, req) {
         return this.service.create(req.user.tenant_id, req.user.id, id, dto);
     }
-    async documentPdf(id, req, res) {
-        (0, send_pdf_util_1.sendPdf)(res, await this.service.documentPdf(req.user.tenant_id, id));
+    async documentPdf(id, shippingId, req, res) {
+        (0, send_pdf_util_1.sendPdf)(res, await this.service.documentPdf(req.user.tenant_id, id, shippingId));
     }
     cancel(id, req) {
         return this.service.cancel(req.user.tenant_id, req.user.id, id);
@@ -96,10 +96,11 @@ __decorate([
     (0, require_permissions_decorator_1.RequirePermissions)({ entityType: ENTITY, action: 'Read' }),
     (0, swagger_1.ApiOperation)({ summary: 'PDF del documento de la orden' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Req)()),
-    __param(2, (0, common_1.Res)()),
+    __param(1, (0, common_1.Query)('shipping_id', new common_1.ParseUUIDPipe({ optional: true }))),
+    __param(2, (0, common_1.Req)()),
+    __param(3, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:paramtypes", [String, Object, Object, Object]),
     __metadata("design:returntype", Promise)
 ], DeliveryBillingController.prototype, "documentPdf", null);
 __decorate([

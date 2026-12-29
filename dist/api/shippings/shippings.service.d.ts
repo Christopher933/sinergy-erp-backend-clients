@@ -218,7 +218,7 @@ export declare class ShippingsService {
     } | {
         has_shipping: boolean;
         shipping_id: string;
-        status: "Cancelado" | "Creado" | "En Ruta" | "Completado";
+        status: "Cancelado" | "En Ruta" | "Creado" | "Completado";
         delivery: {
             reported_status: "delivered" | "partial" | "not_delivered" | null;
             reason: "missing" | "customer_rejected_good" | "damaged" | "customer_absent" | "other" | null;
@@ -288,7 +288,7 @@ export declare class ShippingsService {
             carta_porte_missing: string[];
             active_shipping_id: string | null;
             active_shipping_folio: string | null;
-            active_shipping_status: "Cancelado" | "Creado" | "En Ruta" | "Completado" | null;
+            active_shipping_status: "Cancelado" | "En Ruta" | "Creado" | "Completado" | null;
             active_shipping_date: string | null;
             active_shipping_truck_name: string | null;
         }[];
