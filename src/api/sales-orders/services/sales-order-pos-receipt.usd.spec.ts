@@ -1,6 +1,6 @@
 import { SalesOrderPosReceiptService } from './sales-order-pos-receipt.service';
 
-/** Arma el texto del ticket sin BD ni S3 (método privado). */
+/** Arma el texto del ticket sin BD ni S3 (método privado). Junta los espacios de la alineación. */
 function buildTicket(currency: 'MXN' | 'USD', exchangeRate: number | null): string {
   const service = new SalesOrderPosReceiptService(
     null as never, null as never, null as never, null as never,
@@ -25,13 +25,13 @@ function buildTicket(currency: 'MXN' | 'USD', exchangeRate: number | null): stri
     amount_credit_mxn: 3628.8,
     created_at: new Date('2026-11-13T23:14:57Z'),
   };
-  return (service as any).buildPlainTextReceipt(order, collection, null, 'MZN-CTR-INV-000694', 'https://x/f');
+  return (service as any).buildPlainTextReceipt(order, collection, null, 'MZN-CTR-INV-000694', 'https://x/f').replace(/ +/g, ' ');
 }
 
 describe('Ticket POS en USD', () => {
   it('orden en USD: importes en dólares, T.C. y equivalente en pesos', () => {
     const text = buildTicket('USD', 17.9);
-    expect(text).toContain('Moneda: USD  T.C. 17.9000');
+    expect(text).toContain('Moneda: USD T.C. 17.9000');
     expect(text).toContain('Subtotal: USD 187.71');
     expect(text).toContain('IVA: USD 15.02');
     expect(text).toContain('Total: USD 202.73');

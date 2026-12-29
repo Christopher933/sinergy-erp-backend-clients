@@ -27,11 +27,11 @@ __decorate([
     __metadata("design:type", String)
 ], CreateProductUoMDto.prototype, "uom_catalog_id", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 24, description: 'Factor de conversión (entero)' }),
+    (0, swagger_1.ApiProperty)({ example: 9.4, description: 'Factor de conversión (hasta 4 decimales)' }),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_transformer_1.Type)(() => Number),
-    (0, class_validator_1.IsNumber)(),
-    (0, class_validator_1.Min)(1),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }),
+    (0, class_validator_1.Min)(0.0001),
     __metadata("design:type", Number)
 ], CreateProductUoMDto.prototype, "factor", void 0);
 __decorate([

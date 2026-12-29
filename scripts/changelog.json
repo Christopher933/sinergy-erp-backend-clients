@@ -9262,6 +9262,16 @@
       "version": "0.0.496",
       "shippedAt": "2026-12-29T11:31:53-08:00",
       "module": "general-ledger"
+    },
+    {
+      "id": "20261229-115826",
+      "at": "2026-12-29T11:58:26-08:00",
+      "scope": "both",
+      "message": "Las unidades de un producto aceptan equivalencias con decimales: una caja puede traer 9.4 kg. Antes solo se podían números enteros.",
+      "status": "shipped",
+      "version": "0.0.497",
+      "shippedAt": "2026-12-29T11:59:49-08:00",
+      "module": "products"
     }
   ]
 }

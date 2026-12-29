@@ -50,7 +50,16 @@ __decorate([
     __metadata("design:type", String)
 ], ProductUoM.prototype, "uom_catalog_id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'int', default: 1 }),
+    (0, typeorm_1.Column)({
+        type: 'decimal',
+        precision: 12,
+        scale: 4,
+        default: 1,
+        transformer: {
+            to: (value) => value,
+            from: (value) => (value === null || value === undefined ? value : Number(value)),
+        },
+    }),
     __metadata("design:type", Number)
 ], ProductUoM.prototype, "factor", void 0);
 __decorate([

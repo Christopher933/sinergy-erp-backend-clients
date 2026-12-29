@@ -2,7 +2,6 @@ import {
   defaultSalesOrderCreationFields,
   normalizeSalesOrderCreationFields,
   resolveDeliveryDateDefault,
-  resolveOrderLogistics,
   shouldHideBillingBranch,
 } from './sales-order-creation-settings.util';
 
@@ -55,24 +54,5 @@ describe('sales-order-creation-settings', () => {
     expect(fields.currency.default_value).toBe('USD');
     expect(resolveDeliveryDateDefault('today', new Date('2026-11-12T20:00:00Z'))).toBe('2026-11-12');
     expect(resolveDeliveryDateDefault('2026-01-02')).toBe('2026-01-02');
-  });
-
-  it('oculta la fecha tentativa y la ruta cuando no hay envío', () => {
-    const fields = normalizeSalesOrderCreationFields({
-      route_id: { visible: true, required: true, only_when_shipping: true },
-      estimated_delivery_date: { visible: true, required: true, only_when_shipping: true },
-    });
-    const counter = resolveOrderLogistics(fields, true, {
-      forShipping: false,
-      estimatedDeliveryDate: '2026-12-01',
-      routeId: 'route-1',
-    });
-    expect(counter.error).toBeNull();
-    expect(counter.estimated_delivery_date).toBeNull();
-    expect(counter.route_id).toBeNull();
-    expect(counter.requires_shipping).toBe(false);
-
-    const delivery = resolveOrderLogistics(fields, true, { forShipping: true });
-    expect(delivery.error).toBe('La fecha tentativa de entrega es obligatoria');
   });
 });

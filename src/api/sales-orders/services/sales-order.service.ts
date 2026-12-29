@@ -848,7 +848,7 @@ export class SalesOrderService {
         const factor = productUomRow.factor || 1;
         const qty_base = productUomRow.is_base
           ? Number(item.quantity)
-          : Number(item.quantity) * factor;
+          : Number((Number(item.quantity) * factor).toFixed(3));
 
         const detail = qr.manager.create(SalesOrderDetail, {
           id: uuidv4(),
@@ -3373,7 +3373,7 @@ export class SalesOrderService {
     line.product_uom_id = productUomRow.id;
     line.quantity_base_uom = productUomRow.is_base
       ? Number(line.quantity)
-      : Number(line.quantity) * (productUomRow.factor || 1);
+      : Number((Number(line.quantity) * (productUomRow.factor || 1)).toFixed(3));
 
     const discountAmounts = await this.resolveLineDiscountAmounts(
       tenantId,
@@ -3898,7 +3898,7 @@ export class SalesOrderService {
       const factor = productUomRow.factor || 1;
       const qty_base = productUomRow.is_base
         ? Number(item.quantity)
-        : Number(item.quantity) * factor;
+        : Number((Number(item.quantity) * factor).toFixed(3));
 
       const detail = qr.manager.create(SalesOrderDetail, {
         id: uuidv4(),

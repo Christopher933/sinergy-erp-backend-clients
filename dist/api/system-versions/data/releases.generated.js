@@ -3,55 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.432:0.0.432-1797464358768",
-        "version": "0.0.432",
-        "buildId": "0.0.432-1797464358768",
-        "channel": "frontend",
-        "title": "Versión 0.0.432",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Listas de precio por razón social (configurable por empresa; encendido en La Verdulería): al vender solo salen las listas de la razón social de la orden. Nuevo botón Duplicar lista con todos sus precios.",
-                "module": "products",
-                "moduleLabel": "Productos",
-                "requires": [
-                    "price_lists_by_fiscal"
-                ]
-            }
-        ],
-        "releasedAt": "2026-12-16T23:39:18.768Z"
-    },
-    {
-        "releaseKey": "backend:0.0.398:0.0.398-backend-1797464395074",
-        "version": "0.0.398",
-        "buildId": "0.0.398-backend-1797464395074",
-        "channel": "backend",
-        "title": "Versión 0.0.398",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en clientes"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en inventario"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en price updates"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en productos"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en facturación"
-            }
-        ],
-        "releasedAt": "2026-12-16T23:39:55.074Z"
-    },
-    {
         "releaseKey": "frontend:0.0.433:0.0.433-1797475085855",
         "version": "0.0.433",
         "buildId": "0.0.433-1797475085855",
@@ -4029,6 +3980,44 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T19:31:32.368Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.537:0.0.537-1798574325452",
+        "version": "0.0.537",
+        "buildId": "0.0.537-1798574325452",
+        "channel": "frontend",
+        "title": "Versión 0.0.537",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Las unidades de un producto aceptan equivalencias con decimales: una caja puede traer 9.4 kg. Antes solo se podían números enteros.",
+                "module": "products",
+                "moduleLabel": "Productos"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:58:45.452Z"
+    },
+    {
+        "releaseKey": "backend:0.0.497:0.0.497-backend-1798574368784",
+        "version": "0.0.497",
+        "buildId": "0.0.497-backend-1798574368784",
+        "channel": "backend",
+        "title": "Versión 0.0.497",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en productos"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en cotizaciones"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:59:28.784Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

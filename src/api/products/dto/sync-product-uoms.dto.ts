@@ -5,7 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
-  IsInt,
+  IsNumber,
   IsOptional,
   IsUUID,
   Min,
@@ -23,10 +23,10 @@ export class SyncProductUoMItemDto {
   @IsUUID()
   uom_catalog_id: string;
 
-  @ApiProperty({ example: 9, description: 'Cuántas unidades base contiene (entero ≥ 1). La base siempre es 1.' })
+  @ApiProperty({ example: 9.4, description: 'Cuántas unidades base contiene (hasta 4 decimales). La base siempre es 1.' })
   @Type(() => Number)
-  @IsInt()
-  @Min(1)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
   factor: number;
 
   @ApiProperty()
