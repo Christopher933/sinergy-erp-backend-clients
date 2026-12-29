@@ -6,7 +6,7 @@ Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza 
 - `GET tenant/receivables/application` y `/:customerId` reciben `kind=invoice|remission` (por defecto `invoice`). Las remisiones ya no se mezclan con lo que se cobra.
 - Cada documento trae `document_kind` (CN, CR, RE) y `document_folio`.
 - `tenant/customer-schedules` (tabla `acc_customer_schedules`): por razón social, cada cuándo enviar el estado de cuenta (`statement`) o facturar sus remisiones (`invoicing`). Solo recuerda; nada se envía ni se factura solo.
-- El estado de cuenta lo programa su agente de cobranza o quien tenga `accounting:ApproveCredit`; la facturación, quien puede timbrar.
+- El estado de cuenta lo programa su agente de cobranza o quien tenga `accounting:ManageStatements`; la facturación, quien puede timbrar.
 - Al facturar remisiones de un cliente al que ya le tocaba, pasa a su siguiente fecha.
 
 ## 2026-12-28 — Los Excel de cobranza, como los originales

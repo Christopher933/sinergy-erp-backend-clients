@@ -8,7 +8,7 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 - Generar documento acepta `as_public` para esa orden; sin él vale la clasificación. La lista devuelve `suggested.as_public`.
 
 ## 2026-12-28 — Autorización de crédito
-- Regla nueva `credit_hold` (etapa 1b), pedida por Cobranza. Detalle: `../../credit-approvals/docs/API_CREDIT_APPROVALS.md`.
+- Se agregó y se quitó el mismo día: no es parte del proceso. Las órdenes a crédito no esperan autorización.
 
 ## 2026-12-28 — Clasificación del cliente
 - `customers.billing_class` (`invoice_*`, `remission_*`, `public_*` + `_credit` / `_cash`; null = sin clasificar) define documento y cobro propuestos. Orden de prioridad: lo que indica la orden, la clasificación, el crédito del cliente.
@@ -25,7 +25,6 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 | # | Etapa | Quién | Qué deja listo | Regla que la enciende |
 |---|---|---|---|---|
 | 1 | Orden de venta | Ventas | Productos, si lleva factura o remisión y cómo se cobra | Siempre (lo de factura/remisión y cobro: `billing_before_departure`) |
-| 1b | **Autorización de crédito** | Cobranza | Orden a crédito liberada, sola o con acuerdo de pago | `credit_hold` |
 | 2 | Planificación | Logística | Envío con unidad, chofer y órdenes | `planner_shipments` |
 | 3 | Armado y verificación | Mesa de control | Pedido armado y confirmado | `confirm_assembly_start`, `storage_positions` |
 | 4 | **Facturación** | Facturación | Cada orden del envío con su factura, remisión o notificación | `billing_before_departure` |
@@ -53,7 +52,6 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 | `redelivery_on_return` | Lo que faltó se repone o se descuenta | — | La Verdulería |
 | `billing_before_departure` | Etapa 4, folios por documento, hoja del chofer y candado al iniciar viaje | — | La Verdulería |
 | `cash_return` | Etapa 8 y candado al cerrar el envío | `billing_before_departure` | La Verdulería |
-| `credit_hold` | Etapa 1b: con saldo vencido o sobre el límite no se surte ni sale | — | La Verdulería |
 
 Una empresa necesita tres cosas para usar una etapa nueva: la **regla** encendida, el **módulo** activo y el **permiso** en el rol.
 
@@ -69,7 +67,6 @@ Cada candado se revisa en el backend, dentro de `if (regla)`. La pantalla solo e
 | Acción | Con la regla apagada | Con la regla encendida |
 |---|---|---|
 | Iniciar viaje (Logística, chofer o primera entrega) | Órdenes cargadas en la unidad | Además, cada orden con documento |
-| Iniciar en Mesa, surtir o iniciar viaje | Sin revisión de crédito | Orden a crédito autorizada (`credit_hold`) |
 | Terminar envío | Órdenes aprobadas | Además, Caja cerró la recepción |
 | Usar la unidad en otro viaje | La unidad no debe estar en ruta | Igual: sigue en ruta hasta que Almacén **y** Caja terminan |
 

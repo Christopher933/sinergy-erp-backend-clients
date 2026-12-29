@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, DataSource, QueryRunner, Repository } from 'typeorm';
+import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { SalesOrder } from '../../entities/sales-orders/sales-order.entity';
 import { SalesOrderDetail } from '../../entities/sales-orders/sales-order-detail.entity';
@@ -40,7 +40,6 @@ import {
   ControlDeskSettings,
   ControlDeskSettingsService,
 } from '../realtime/control-desk-settings.service';
-import { assertCreditReleased, loadCreditHolds } from '../credit-approvals/utils/credit-hold.util';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { ShippingsService } from '../shippings/shippings.service';
 import { PlannerService } from '../planner/planner.service';
@@ -369,11 +368,6 @@ export class WarehouseControlService {
     const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
     await this.attachRedeliveries(mappedJobs);
     await this.attachDeskDates(tenantId, mappedJobs);
-    const holds = await loadCreditHolds(this.dataSource, settings, tenantId, mappedJobs.map((job) => job.sales_order_id));
-    for (const job of mappedJobs) {
-      const status = holds.get(job.sales_order_id)?.status;
-      if (status === 'pending' || status === 'rejected') Object.assign(job, { credit_hold: status });
-    }
     await this.attachPlannerSeq(tenantId, mappedJobs);
     const plannedShipments = settings.planner_shipments
       ? await this.attachPlannedShipments(tenantId, mappedJobs)
@@ -456,7 +450,6 @@ export class WarehouseControlService {
       if (job.status === 'cancelled') {
         throw new BadRequestException('El pedido de Mesa de Control está cancelado');
       }
-      if (!job.position_id) await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
 
       const position = dto.position_id
         ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id, 'assembly')
@@ -578,11 +571,6 @@ export class WarehouseControlService {
     }
   }
 
-  /** Regla `credit_hold`: sin la autorización de Cobranza no se empieza a surtir. */
-  private async assertCredit(manager: EntityManager, tenantId: string, orderId: string): Promise<void> {
-    await assertCreditReleased(manager, await this.settingsService.get(tenantId), tenantId, { orderId });
-  }
-
   async startTask(
     jobId: string,
     taskId: string,
@@ -605,7 +593,6 @@ export class WarehouseControlService {
       if (!job.position_id && (await this.settingsService.get(tenantId)).confirm_assembly_start) {
         throw new BadRequestException('Mesa de Control todavía no inicia el armado de esta orden.');
       }
-      if (task.status === 'pending') await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
 
       if (task.status === 'pending') {
         await qr.manager.update(
@@ -652,7 +639,6 @@ export class WarehouseControlService {
       if (task.status === 'cancelled') {
         throw new BadRequestException('La tarea está cancelada');
       }
-      if (task.status === 'pending') await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
 
       const pickedById = new Map(
         (dto.lines ?? []).map((line) => [line.id, line.quantity_base_picked]),

@@ -154,7 +154,7 @@ export class CustomerScheduleService {
   }
 
   private isCollectionAdmin(actor: Actor): Promise<boolean> {
-    return this.permissions.hasPermission(actor.userId, actor.tenantId, 'Accounting', 'ApproveCredit');
+    return this.permissions.hasPermission(actor.userId, actor.tenantId, 'Accounting', 'ManageStatements');
   }
 
   private async canEdit(actor: Actor, members: Customer[], kind: ScheduleKind): Promise<boolean> {

@@ -17,6 +17,5 @@ describe('normalizeControlDeskSettings', () => {
     const settings = normalizeControlDeskSettings({ planner_shipments: true, redelivery_on_return: true });
     expect(settings.billing_before_departure).toBe(false);
     expect(settings.cash_return).toBe(false);
-    expect(settings.credit_hold).toBe(false);
   });
 });

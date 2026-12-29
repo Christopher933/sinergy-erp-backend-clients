@@ -9038,6 +9038,16 @@
       "version": "0.0.488",
       "shippedAt": "2026-12-28T17:13:25-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261228-171801",
+      "at": "2026-12-28T17:18:01-08:00",
+      "scope": "both",
+      "message": "Se quitó Autorizar crédito: las órdenes a crédito ya no se detienen ni esperan aprobación.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
     }
   ]
 }

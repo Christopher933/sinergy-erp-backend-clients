@@ -1,7 +1,7 @@
 import { assertCashReturned, assertReadyToDepart, departureDocuments } from './delivery-gate.util';
 
-const OFF = { billing_before_departure: false, cash_return: false, credit_hold: false };
-const ON = { billing_before_departure: true, cash_return: true, credit_hold: false };
+const OFF = { billing_before_departure: false, cash_return: false };
+const ON = { billing_before_departure: true, cash_return: true };
 
 /** Dos órdenes; solo la primera tiene remisión. */
 function manager(documented: string[]) {

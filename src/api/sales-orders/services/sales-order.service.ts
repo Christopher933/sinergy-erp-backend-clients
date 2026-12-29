@@ -8,8 +8,6 @@ import {
 } from '@nestjs/common';
 import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
 import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
-import { CreditHoldService } from '../../credit-approvals/services/credit-hold.service';
-import { assertCreditReleased, loadCreditHolds } from '../../credit-approvals/utils/credit-hold.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, QueryRunner, Repository, SelectQueryBuilder } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
@@ -243,7 +241,6 @@ export class SalesOrderService {
     private readonly customerCreditService: CustomerCreditService,
     private readonly realtime: RealtimeGateway,
     private readonly processRules: ControlDeskSettingsService,
-    private readonly creditHolds: CreditHoldService,
   ) {}
 
   private async resolveDocumentCurrency(
@@ -979,7 +976,6 @@ export class SalesOrderService {
           `cargo ${folio}`,
         );
       }
-      if (!isPosSale) await this.creditHolds.sync(tenantId, savedSO.id);
 
       this.generateAndUploadPdf(savedSO.id, tenantId, userId).catch((err) => {
         this.logger.error('[PDF] Error in async PDF generation:', err);
@@ -1239,9 +1235,7 @@ export class SalesOrderService {
       : await this.loadOrderInvoiceShortcuts(tenantId, orderIds);
 
     const stats = await statsPromise;
-    const processRules = await this.processRules.get(tenantId);
-    const { billing_before_departure } = processRules;
-    const holdsByOrder = await loadCreditHolds(this.dataSource, processRules, tenantId, orderIds);
+    const { billing_before_departure } = await this.processRules.get(tenantId);
     const documentsByOrder = billing_before_departure
       ? await loadOrderDocuments(this.dataSource, tenantId, orderIds)
       : null;
@@ -1269,7 +1263,6 @@ export class SalesOrderService {
             ? { downloads: downloadsByOrder.get(so.id) ?? emptyOrderDownloads() }
             : { invoice: invoiceByOrder?.get(so.id) ?? null }),
           ...(documentsByOrder ? { document_folios: (documentsByOrder.get(so.id) ?? []).map((item) => item.folio) } : {}),
-          ...(holdsByOrder.has(so.id) ? { credit_hold: holdsByOrder.get(so.id) } : {}),
         };
       }),
       total,
@@ -1752,10 +1745,8 @@ export class SalesOrderService {
       so.id,
       tenantId,
     );
-    const creditHold = await loadCreditHolds(this.dataSource, await this.processRules.get(tenantId), tenantId, [so.id]);
     const header = {
       ...this.mapOrderLocation(so),
-      credit_hold: creditHold.get(so.id) ?? null,
       public_invoice_code: so.public_invoice_code ?? null,
       self_invoice_url: so.public_invoice_code
         ? buildSelfInvoicePortalUrl(so.public_invoice_code, so.customer?.email)
@@ -2676,7 +2667,6 @@ export class SalesOrderService {
     if (so.general_status !== 'Creada') {
       throw new BadRequestException(`La orden ${so.folio} ya fue ${so.general_status.toLowerCase()}`);
     }
-    await assertCreditReleased(this.dataSource, await this.processRules.get(tenantId), tenantId, { orderId: id });
 
     const qr = this.dataSource.createQueryRunner();
     await qr.connect();
@@ -3064,7 +3054,6 @@ export class SalesOrderService {
       await this.holdManualInventoryIfNeeded(qr, so, savedDetails, userId);
 
       await qr.commitTransaction();
-      await this.creditHolds.sync(tenantId, id);
 
       this.regenerateDocumentoOriginalPreservingLanguage(id, tenantId, userId).catch((err) => {
         this.logger.error('[PDF] Error regenerating DOCUMENTO_ORIGINAL after sales order replace:', err);
@@ -3312,7 +3301,6 @@ export class SalesOrderService {
       await qr.release();
     }
 
-    await this.creditHolds.sync(tenantId, orderId);
     this.realtime.emitToTenant(tenantId, 'control-desk:changed', {
       source: 'sales-order',
       action: 'order-changed',

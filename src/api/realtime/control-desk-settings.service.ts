@@ -19,8 +19,6 @@ export interface ControlDeskSettings {
   billing_before_departure: boolean;
   /** Caja recibe al chofer: documentos y efectivo, antes de liberar la unidad. Depende de `billing_before_departure`. */
   cash_return: boolean;
-  /** Órdenes a crédito con saldo vencido o sobre el límite: esperan la autorización de Cobranza para surtirse y salir. */
-  credit_hold: boolean;
 }
 
 export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
@@ -32,7 +30,6 @@ export const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[] = [
   'redelivery_on_return',
   'billing_before_departure',
   'cash_return',
-  'credit_hold',
 ];
 
 export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
@@ -44,7 +41,6 @@ export const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings = {
   redelivery_on_return: false,
   billing_before_departure: false,
   cash_return: false,
-  credit_hold: false,
 };
 
 export function normalizeControlDeskSettings(raw: unknown): ControlDeskSettings {
