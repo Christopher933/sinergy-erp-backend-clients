@@ -18,7 +18,7 @@ export declare class LedgerExpensesService {
         originalname: string;
         buffer: Buffer;
     }>): Promise<ExpensePreview[]>;
-    save(tenantId: string, userId: string, fiscalId: string, files: Array<{
+    save(tenantId: string, userId: string | null, fiscalId: string, files: Array<{
         originalname: string;
         buffer: Buffer;
     }>, rawItems: string): Promise<{

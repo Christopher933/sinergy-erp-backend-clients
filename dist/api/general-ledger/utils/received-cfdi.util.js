@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.parseReceivedCfdi = parseReceivedCfdi;
+exports.summarizeReceived = summarizeReceived;
+exports.settledOn = settledOn;
 const cfdi_xml_parser_1 = require("../../electronic-invoicing/utils/cfdi-xml.parser");
 const ledger_postings_util_1 = require("./ledger-postings.util");
 const attribute = (tag, name) => new RegExp(`\\b${name}=["']([^"']*)["']`, 'i').exec(tag)?.[1] ?? '';
@@ -72,6 +74,7 @@ function parseReceivedCfdi(raw) {
         receiver_rfc: unescape(cfdi.receptor.rfc).toUpperCase(),
         description: unescape(cfdi.conceptos[0]?.descripcion ?? '').slice(0, 200),
         payment_method: cfdi.metodoPago || 'PUE',
+        payment_form: cfdi.formaPago || '',
         total,
         vat,
         vat_withheld: vatWithheld,
@@ -89,5 +92,35 @@ function operationOf(regime, incomeTaxWithheld) {
     if (regime === '606')
         return '06';
     return regime === '612' && incomeTaxWithheld > 0 ? '03' : '85';
+}
+function summarizeReceived(raw) {
+    const xml = (0, cfdi_xml_parser_1.normalizeCfdiXml)(raw.replace(/^\uFEFF/, ''));
+    const cfdi = (0, cfdi_xml_parser_1.parseStampedCfdiXml)(xml);
+    const type = (cfdi.tipoComprobante || 'I').slice(0, 1).toUpperCase();
+    const payments = xml.match(/<(?:[\w.-]+:)?Pago\b[^>]*>/gi) ?? [];
+    return {
+        uuid: cfdi.timbre.uuid.toUpperCase(),
+        type,
+        date: cfdi.fecha.slice(0, 10),
+        folio: (`${cfdi.serie}${cfdi.folio}` || cfdi.timbre.uuid.slice(0, 8).toUpperCase()).slice(0, 60),
+        rfc: unescape(cfdi.emisor.rfc).toUpperCase(),
+        name: (unescape(cfdi.emisor.nombre) || cfdi.emisor.rfc).slice(0, 200),
+        receiver_rfc: unescape(cfdi.receptor.rfc).toUpperCase(),
+        description: unescape(cfdi.conceptos[0]?.descripcion ?? '').slice(0, 200),
+        payment_method: cfdi.metodoPago || null,
+        currency: type === 'P' ? attribute(payments[0] ?? '', 'MonedaP') || 'MXN' : cfdi.moneda || 'MXN',
+        total: (0, ledger_postings_util_1.round2)(type === 'P'
+            ? payments.reduce((sum, tag) => sum + Number(attribute(tag, 'Monto') || 0), 0)
+            : Number(cfdi.total || 0)),
+    };
+}
+function settledOn(complement, uuid) {
+    for (const [payment] of complement.matchAll(/<(?:[\w.-]+:)?Pago\b[^>]*>[\s\S]*?<\/(?:[\w.-]+:)?Pago>/gi)) {
+        const document = (payment.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*>/gi) ?? []).find((tag) => attribute(tag, 'IdDocumento').toUpperCase() === uuid);
+        if (document && Number(attribute(document, 'ImpSaldoInsoluto')) === 0 && attribute(document, 'NumParcialidad') === '1') {
+            return attribute(payment, 'FechaPago').slice(0, 10) || null;
+        }
+    }
+    return null;
 }
 //# sourceMappingURL=received-cfdi.util.js.map

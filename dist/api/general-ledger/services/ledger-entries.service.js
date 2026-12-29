@@ -461,7 +461,7 @@ let LedgerEntriesService = class LedgerEntriesService {
             },
             {
                 sheetName: 'Comprobantes',
-                title: 'Documentos y CFDI de las pólizas',
+                title: 'Documentos y facturas de las pólizas',
                 subtitle,
                 columns: [
                     ...head,

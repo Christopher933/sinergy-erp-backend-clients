@@ -16,9 +16,14 @@ const ledger_entry_line_entity_1 = require("../../entities/general-ledger/ledger
 const ledger_filing_entity_1 = require("../../entities/general-ledger/ledger-filing.entity");
 const ledger_period_entity_1 = require("../../entities/general-ledger/ledger-period.entity");
 const ledger_settings_entity_1 = require("../../entities/general-ledger/ledger-settings.entity");
+const received_invoice_entity_1 = require("../../entities/general-ledger/received-invoice.entity");
+const sat_connection_entity_1 = require("../../entities/general-ledger/sat-connection.entity");
+const sat_download_entity_1 = require("../../entities/general-ledger/sat-download.entity");
 const accounting_module_1 = require("../accounting/accounting.module");
+const finkok_encryption_service_1 = require("../electronic-invoicing/services/finkok-encryption.service");
 const rbac_module_1 = require("../rbac/rbac.module");
 const general_ledger_controller_1 = require("./general-ledger.controller");
+const received_invoices_controller_1 = require("./received-invoices.controller");
 const ledger_automation_service_1 = require("./services/ledger-automation.service");
 const ledger_closing_service_1 = require("./services/ledger-closing.service");
 const ledger_entries_service_1 = require("./services/ledger-entries.service");
@@ -26,6 +31,9 @@ const ledger_expenses_service_1 = require("./services/ledger-expenses.service");
 const ledger_reports_service_1 = require("./services/ledger-reports.service");
 const ledger_setup_service_1 = require("./services/ledger-setup.service");
 const ledger_source_service_1 = require("./services/ledger-source.service");
+const received_invoices_service_1 = require("./services/received-invoices.service");
+const sat_client_service_1 = require("./services/sat-client.service");
+const sat_sync_service_1 = require("./services/sat-sync.service");
 let GeneralLedgerModule = class GeneralLedgerModule {
 };
 exports.GeneralLedgerModule = GeneralLedgerModule;
@@ -40,11 +48,14 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
                 ledger_filing_entity_1.LedgerFiling,
                 ledger_period_entity_1.LedgerPeriod,
                 ledger_settings_entity_1.LedgerSettings,
+                received_invoice_entity_1.ReceivedInvoice,
+                sat_connection_entity_1.SatConnection,
+                sat_download_entity_1.SatDownload,
             ]),
             rbac_module_1.RBACModule,
             accounting_module_1.AccountingModule,
         ],
-        controllers: [general_ledger_controller_1.GeneralLedgerController],
+        controllers: [received_invoices_controller_1.ReceivedInvoicesController, general_ledger_controller_1.GeneralLedgerController],
         providers: [
             ledger_setup_service_1.LedgerSetupService,
             ledger_source_service_1.LedgerSourceService,
@@ -53,6 +64,10 @@ exports.GeneralLedgerModule = GeneralLedgerModule = __decorate([
             ledger_closing_service_1.LedgerClosingService,
             ledger_expenses_service_1.LedgerExpensesService,
             ledger_automation_service_1.LedgerAutomationService,
+            received_invoices_service_1.ReceivedInvoicesService,
+            sat_client_service_1.SatClientService,
+            sat_sync_service_1.SatSyncService,
+            finkok_encryption_service_1.FinkokEncryptionService,
         ],
     })
 ], GeneralLedgerModule);

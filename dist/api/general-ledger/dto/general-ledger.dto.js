@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
+exports.AccountMovementsDto = exports.StatementQueryDto = exports.SaveAccountDto = exports.SaveExpensesDto = exports.DismissReceivedDto = exports.ReceivedUuidsDto = exports.SatConnectionOptionsDto = exports.SatConnectionDto = exports.SatFileDto = exports.RemoveFilingDto = exports.FilingDto = exports.TaxProfileDto = exports.RepeatEntryDto = exports.SettingsDto = exports.CancelEntryDto = exports.PostEntriesDto = exports.SaveEntryDto = exports.EntryLineDto = exports.QueryEntriesDto = exports.GenerateEntriesDto = exports.PeriodDto = exports.FiscalQueryDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -287,12 +287,73 @@ __decorate([
 ], RemoveFilingDto.prototype, "kind", void 0);
 class SatFileDto extends PeriodDto {
     kind;
+    request_type;
+    request_number;
 }
 exports.SatFileDto = SatFileDto;
 __decorate([
-    (0, class_validator_1.IsIn)(['catalog', 'trial_balance', 'diot']),
+    (0, class_validator_1.IsIn)(['catalog', 'trial_balance', 'diot', 'entries']),
     __metadata("design:type", String)
 ], SatFileDto.prototype, "kind", void 0);
+__decorate([
+    (0, class_validator_1.ValidateIf)((dto) => dto.kind === 'entries'),
+    (0, class_validator_1.IsIn)(['AF', 'FC', 'DE', 'CO'], { message: 'Elige por qué pidió el SAT las pólizas' }),
+    __metadata("design:type", String)
+], SatFileDto.prototype, "request_type", void 0);
+__decorate([
+    (0, class_validator_1.ValidateIf)((dto) => dto.kind === 'entries'),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(20),
+    __metadata("design:type", String)
+], SatFileDto.prototype, "request_number", void 0);
+const formBoolean = ({ obj, key }) => String(obj[key]) === 'true';
+class SatConnectionDto extends FiscalQueryDto {
+    password;
+    since;
+    auto_draft;
+}
+exports.SatConnectionDto = SatConnectionDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(1, 200, { message: 'Escribe la contraseña de la e.firma' }),
+    __metadata("design:type", String)
+], SatConnectionDto.prototype, "password", void 0);
+__decorate([
+    (0, class_validator_1.Matches)(DATE, { message: 'Elige desde qué día traer facturas' }),
+    __metadata("design:type", String)
+], SatConnectionDto.prototype, "since", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(formBoolean),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], SatConnectionDto.prototype, "auto_draft", void 0);
+class SatConnectionOptionsDto extends FiscalQueryDto {
+    auto_draft;
+}
+exports.SatConnectionOptionsDto = SatConnectionOptionsDto;
+__decorate([
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], SatConnectionOptionsDto.prototype, "auto_draft", void 0);
+class ReceivedUuidsDto extends FiscalQueryDto {
+    uuids;
+}
+exports.ReceivedUuidsDto = ReceivedUuidsDto;
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMinSize)(1),
+    (0, class_validator_1.ArrayMaxSize)(60, { message: 'Elige hasta 60 facturas a la vez' }),
+    (0, class_validator_1.IsUUID)(undefined, { each: true }),
+    __metadata("design:type", Array)
+], ReceivedUuidsDto.prototype, "uuids", void 0);
+class DismissReceivedDto extends ReceivedUuidsDto {
+    dismissed;
+}
+exports.DismissReceivedDto = DismissReceivedDto;
+__decorate([
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], DismissReceivedDto.prototype, "dismissed", void 0);
 class SaveExpensesDto extends FiscalQueryDto {
     items;
 }

@@ -6,17 +6,19 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **29 dic** · Contabilidad · Los textos de Contabilidad usan nombres completos en lugar de siglas
-- **29 dic** · Contabilidad · Pólizas del mes en XML para cuando el SAT las pide en una revisión, devolución o compensación
-- **29 dic** · Contabilidad · Nueva pestaña «Cómo funciona»: guía visual de la contabilidad paso a paso
-- **29 dic** · Contabilidad · Cierre del mes con instrucciones arriba; cada aviso explica qué significa y cómo se corrige
-- **29 dic** · Contabilidad · Las facturas de proveedores llegan solas del SAT: se conecta la empresa con su e.firma y solo se confirma a qué gasto va cada una
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.495 · 29 dic
+
+- Contabilidad · Las facturas de proveedores llegan solas del SAT: se conecta la empresa con su e.firma y solo se confirma a qué gasto va cada una
+- Contabilidad · Cierre del mes con instrucciones arriba; cada aviso explica qué significa y cómo se corrige
+- Contabilidad · Nueva pestaña «Cómo funciona»: guía visual de la contabilidad paso a paso
+- Contabilidad · Pólizas del mes en XML para cuando el SAT las pide en una revisión, devolución o compensación
+- Contabilidad · Los textos de Contabilidad usan nombres completos en lugar de siglas
 
 #### Versión 0.0.494 · 29 dic
 

@@ -9208,9 +9208,9 @@
       "at": "2026-12-29T11:20:22-08:00",
       "scope": "both",
       "message": "Las facturas de proveedores llegan solas del SAT: se conecta la empresa con su e.firma y solo se confirma a qué gasto va cada una",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.495",
+      "shippedAt": "2026-12-29T11:25:40-08:00",
       "module": "general-ledger"
     },
     {
@@ -9218,9 +9218,9 @@
       "at": "2026-12-29T11:20:22-08:00",
       "scope": "both",
       "message": "Cierre del mes con instrucciones arriba; cada aviso explica qué significa y cómo se corrige",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.495",
+      "shippedAt": "2026-12-29T11:25:40-08:00",
       "module": "general-ledger"
     },
     {
@@ -9228,9 +9228,9 @@
       "at": "2026-12-29T11:20:22-08:00",
       "scope": "frontend",
       "message": "Nueva pestaña «Cómo funciona»: guía visual de la contabilidad paso a paso",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.495",
+      "shippedAt": "2026-12-29T11:25:40-08:00",
       "module": "general-ledger"
     },
     {
@@ -9238,9 +9238,9 @@
       "at": "2026-12-29T11:20:22-08:00",
       "scope": "both",
       "message": "Pólizas del mes en XML para cuando el SAT las pide en una revisión, devolución o compensación",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.495",
+      "shippedAt": "2026-12-29T11:25:40-08:00",
       "module": "general-ledger"
     },
     {
@@ -9248,9 +9248,9 @@
       "at": "2026-12-29T11:20:22-08:00",
       "scope": "both",
       "message": "Los textos de Contabilidad usan nombres completos en lugar de siglas",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.495",
+      "shippedAt": "2026-12-29T11:25:40-08:00",
       "module": "general-ledger"
     }
   ]

@@ -21,4 +21,29 @@ export declare function reportedAccounts<T extends SatAccount>(accounts: T[]): A
 export declare const invalidSatAccounts: (accounts: SatAccount[]) => SatAccount[];
 export declare function catalogXml(scope: SatFileScope, accounts: SatAccount[]): string;
 export declare function trialBalanceXml(scope: SatFileScope, rows: TrialBalanceRow[]): string;
-export declare const satFileName: (scope: SatFileScope, kind: "CT" | "BN") => string;
+export interface SatEntry {
+    number: string;
+    date: string;
+    concept: string;
+    lines: Array<{
+        code: string;
+        account: string;
+        description: string | null;
+        debit: number;
+        credit: number;
+    }>;
+    invoices: Array<{
+        uuid: string;
+        rfc: string;
+        total: number;
+    }>;
+}
+export declare function entriesXml(scope: SatFileScope, request: {
+    type: 'AF' | 'FC' | 'DE' | 'CO';
+    number: string;
+}, entries: SatEntry[]): string;
+export declare const REQUEST_NUMBER: {
+    order: RegExp;
+    process: RegExp;
+};
+export declare const satFileName: (scope: SatFileScope, kind: "CT" | "BN" | "PL") => string;

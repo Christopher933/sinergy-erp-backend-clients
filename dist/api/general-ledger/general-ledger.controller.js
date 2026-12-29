@@ -429,7 +429,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('closing/file'),
     Can('Read'),
-    (0, swagger_1.ApiOperation)({ summary: 'Catálogo o balanza en XML (ZIP) o DIOT en TXT' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Catálogo, balanza o pólizas en XML (ZIP), o declaración de proveedores en TXT' }),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Query)()),
     __param(2, (0, common_1.Res)()),

@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.430:0.0.430-1797461414239",
-        "version": "0.0.430",
-        "buildId": "0.0.430-1797461414239",
-        "channel": "frontend",
-        "title": "Versión 0.0.430",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Crear orden con IA: nota en cada renglón (pasa al alta) y unidad abreviada a la derecha de la cantidad. Alta de orden: Razón social a la derecha de Moneda.",
-                "module": "sales",
-                "moduleLabel": "Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T22:50:14.239Z"
-    },
-    {
-        "releaseKey": "backend:0.0.396:0.0.396-backend-1797461449023",
-        "version": "0.0.396",
-        "buildId": "0.0.396-backend-1797461449023",
-        "channel": "backend",
-        "title": "Versión 0.0.396",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T22:50:49.023Z"
-    },
-    {
         "releaseKey": "frontend:0.0.431:0.0.431-1797462874559",
         "version": "0.0.431",
         "buildId": "0.0.431-1797462874559",
@@ -4013,6 +3983,60 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T11:48:42.648Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.535:0.0.535-1798572283870",
+        "version": "0.0.535",
+        "buildId": "0.0.535-1798572283870",
+        "channel": "frontend",
+        "title": "Versión 0.0.535",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Las facturas de proveedores llegan solas del SAT: se conecta la empresa con su e.firma y solo se confirma a qué gasto va cada una",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Cierre del mes con instrucciones arriba; cada aviso explica qué significa y cómo se corrige",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Nueva pestaña «Cómo funciona»: guía visual de la contabilidad paso a paso",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Pólizas del mes en XML para cuando el SAT las pide en una revisión, devolución o compensación",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            },
+            {
+                "scope": "frontend",
+                "message": "Los textos de Contabilidad usan nombres completos en lugar de siglas",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:24:43.870Z"
+    },
+    {
+        "releaseKey": "backend:0.0.495:0.0.495-backend-1798572315567",
+        "version": "0.0.495",
+        "buildId": "0.0.495-backend-1798572315567",
+        "channel": "backend",
+        "title": "Versión 0.0.495",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: facturas de proveedores desde el SAT, pólizas en XML, cierre explicado y guía visual"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:25:15.567Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

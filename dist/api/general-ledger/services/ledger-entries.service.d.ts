@@ -148,7 +148,7 @@ export declare class LedgerEntriesService {
         repeat_monthly: boolean;
         repeated_from: string | null;
     }>;
-    createWithDocument(tenantId: string, userId: string, dto: SaveEntryDto, document: Partial<LedgerEntryDocument>): Promise<{
+    createWithDocument(tenantId: string, userId: string | null, dto: SaveEntryDto, document: Partial<LedgerEntryDocument>): Promise<{
         cancel_reason: string | null;
         created_by_name: string | null;
         posted_by_name: string | null;
@@ -195,7 +195,7 @@ export declare class LedgerEntriesService {
         repeat_monthly: boolean;
         repeated_from: string | null;
     }>;
-    save(tenantId: string, userId: string, dto: SaveEntryDto, id?: string, document?: Partial<LedgerEntryDocument>): Promise<{
+    save(tenantId: string, userId: string | null, dto: SaveEntryDto, id?: string, document?: Partial<LedgerEntryDocument>): Promise<{
         cancel_reason: string | null;
         created_by_name: string | null;
         posted_by_name: string | null;

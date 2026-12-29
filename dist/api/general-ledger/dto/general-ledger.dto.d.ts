@@ -66,7 +66,23 @@ export declare class RemoveFilingDto extends PeriodDto {
     kind: LedgerFilingKind;
 }
 export declare class SatFileDto extends PeriodDto {
-    kind: 'catalog' | 'trial_balance' | 'diot';
+    kind: 'catalog' | 'trial_balance' | 'diot' | 'entries';
+    request_type?: 'AF' | 'FC' | 'DE' | 'CO';
+    request_number?: string;
+}
+export declare class SatConnectionDto extends FiscalQueryDto {
+    password: string;
+    since: string;
+    auto_draft: boolean;
+}
+export declare class SatConnectionOptionsDto extends FiscalQueryDto {
+    auto_draft: boolean;
+}
+export declare class ReceivedUuidsDto extends FiscalQueryDto {
+    uuids: string[];
+}
+export declare class DismissReceivedDto extends ReceivedUuidsDto {
+    dismissed: boolean;
 }
 export declare class SaveExpensesDto extends FiscalQueryDto {
     items: string;

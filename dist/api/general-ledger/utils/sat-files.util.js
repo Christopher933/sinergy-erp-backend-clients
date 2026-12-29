@@ -1,10 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.satFileName = exports.invalidSatAccounts = exports.escapeXml = exports.SAT_LEVELS = void 0;
+exports.satFileName = exports.REQUEST_NUMBER = exports.invalidSatAccounts = exports.escapeXml = exports.SAT_LEVELS = void 0;
 exports.accountLevels = accountLevels;
 exports.reportedAccounts = reportedAccounts;
 exports.catalogXml = catalogXml;
 exports.trialBalanceXml = trialBalanceXml;
+exports.entriesXml = entriesXml;
 const sat_account_codes_1 = require("./sat-account-codes");
 exports.SAT_LEVELS = 2;
 const NAMESPACE = 'http://www.sat.gob.mx/esquemas/ContabilidadE/1_3';
@@ -73,6 +74,33 @@ function trialBalanceXml(scope, rows) {
         SaldoFin: row.closing.toFixed(2),
     })}/>`));
 }
+function entriesXml(scope, request, entries) {
+    const order = request.type === 'AF' || request.type === 'FC';
+    return document('PLZ', 'PolizasPeriodo', 'Polizas', scope, { TipoSolicitud: request.type, [order ? 'NumOrden' : 'NumTramite']: request.number }, entries.flatMap((entry) => [
+        `<PLZ:Poliza${attributes({ NumUnIdenPol: entry.number, Fecha: entry.date, Concepto: entry.concept.slice(0, 300) })}>`,
+        ...entry.lines.flatMap((line, index) => {
+            const open = `  <PLZ:Transaccion${attributes({
+                NumCta: line.code,
+                DesCta: line.account.slice(0, 100),
+                Concepto: (line.description?.trim() || entry.concept).slice(0, 200),
+                Debe: line.debit.toFixed(2),
+                Haber: line.credit.toFixed(2),
+            })}`;
+            if (index || !entry.invoices.length)
+                return [`${open}/>`];
+            return [
+                `${open}>`,
+                ...entry.invoices.map((invoice) => `    <PLZ:CompNal${attributes({ UUID_CFDI: invoice.uuid, RFC: invoice.rfc, MontoTotal: invoice.total.toFixed(2) })}/>`),
+                '  </PLZ:Transaccion>',
+            ];
+        }),
+        '</PLZ:Poliza>',
+    ]));
+}
+exports.REQUEST_NUMBER = {
+    order: /^[A-Z]{3}\d{7}\/\d{2}$/,
+    process: /^[A-Z]{2}\d{12}$/,
+};
 const satFileName = (scope, kind) => `${scope.rfc}${scope.period.replace('-', '')}${kind}`;
 exports.satFileName = satFileName;
 //# sourceMappingURL=sat-files.util.js.map

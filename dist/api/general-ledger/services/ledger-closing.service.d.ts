@@ -6,8 +6,9 @@ import { VatEstimate } from '../utils/tax-estimate.util';
 import { LedgerEntriesService } from './ledger-entries.service';
 import { LedgerReportsService } from './ledger-reports.service';
 import { LedgerSetupService } from './ledger-setup.service';
+import { ReceivedInvoicesService } from './received-invoices.service';
 export interface ClosingCheck {
-    key: 'pending' | 'issues' | 'drafts' | 'balanced' | 'sat_codes' | 'diot' | 'vat_vendor' | 'closed';
+    key: 'received' | 'pending' | 'issues' | 'drafts' | 'balanced' | 'sat_codes' | 'diot' | 'vat_vendor' | 'closed';
     ok: boolean;
     count?: number;
     amount?: number;
@@ -18,7 +19,8 @@ export declare class LedgerClosingService {
     private readonly setup;
     private readonly entries;
     private readonly reports;
-    constructor(dataSource: DataSource, setup: LedgerSetupService, entries: LedgerEntriesService, reports: LedgerReportsService);
+    private readonly received;
+    constructor(dataSource: DataSource, setup: LedgerSetupService, entries: LedgerEntriesService, reports: LedgerReportsService, received: ReceivedInvoicesService);
     summary(tenantId: string, fiscalId: string, period: string): Promise<{
         period: string;
         closed: boolean;
@@ -67,6 +69,8 @@ export declare class LedgerClosingService {
     private vatEstimate;
     private obligations;
     private diot;
+    private unlinkedVat;
+    private satEntries;
     private trialBalance;
     private accounts;
     private assertNoDrafts;
