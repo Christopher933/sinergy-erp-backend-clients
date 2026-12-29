@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.427:0.0.427-1797458968751",
-    "version": "0.0.427",
-    "buildId": "0.0.427-1797458968751",
-    "channel": "frontend",
-    "title": "Versión 0.0.427",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Alta de orden: precio y lista en un solo campo (se llena con la lista y se puede cambiar; dice si es Manual) y la nota como campo chico en el renglón. Crear orden con IA: caja de mensaje rediseñada y buscador de cliente sin doble borde.",
-        "module": "sales",
-        "moduleLabel": "Ventas"
-      }
-    ],
-    "releasedAt": "2026-12-16T22:09:28.751Z"
-  },
-  {
-    "releaseKey": "backend:0.0.393:0.0.393-backend-1797459004074",
-    "version": "0.0.393",
-    "buildId": "0.0.393-backend-1797459004074",
-    "channel": "backend",
-    "title": "Versión 0.0.393",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-16T22:10:04.074Z"
-  },
-  {
     "releaseKey": "frontend:0.0.428:0.0.428-1797460239803",
     "version": "0.0.428",
     "buildId": "0.0.428-1797460239803",
@@ -3956,5 +3926,35 @@
       }
     ],
     "releasedAt": "2026-12-29T01:42:43.022Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.531:0.0.531-1798509067960",
+    "version": "0.0.531",
+    "buildId": "0.0.531-1798509067960",
+    "channel": "frontend",
+    "title": "Versión 0.0.531",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Al abrir una remisión, factura o complemento, el botón queda en espera: varios clics ya no abren varios recuadros.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:51:07.960Z"
+  },
+  {
+    "releaseKey": "backend:0.0.492:0.0.492-backend-1798509110286",
+    "version": "0.0.492",
+    "buildId": "0.0.492-backend-1798509110286",
+    "channel": "backend",
+    "title": "Versión 0.0.492",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Un solo visor de PDF aunque se den muchos clics"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:51:50.286Z"
   }
 ]

@@ -9084,9 +9084,9 @@
       "at": "2026-12-28T17:48:47-08:00",
       "scope": "frontend",
       "message": "Al abrir una remisión, factura o complemento, el botón queda en espera: varios clics ya no abren varios recuadros.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.492",
+      "shippedAt": "2026-12-28T17:52:16-08:00",
       "module": "accounting"
     }
   ]
