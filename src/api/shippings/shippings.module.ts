@@ -19,6 +19,7 @@ import { SalesOrderDetail } from '../../entities/sales-orders/sales-order-detail
 import { ElectronicInvoicingModule } from '../electronic-invoicing/electronic-invoicing.module';
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
+import { ExternalCartaPorteService } from './services/external-carta-porte.service';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
 import { AuthModule } from '../auth/auth.module';
 import { RBACModule } from '../rbac/rbac.module';
@@ -52,6 +53,7 @@ import { InventoryModule } from '../inventory/inventory.module';
     ShippingsService,
     CartaPorteService,
     CartaPortePdfService,
+    ExternalCartaPorteService,
     ShippingDeliveryService,
     S3Service,
     ShippingDriversService,

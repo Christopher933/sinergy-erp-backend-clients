@@ -23,6 +23,8 @@ const user_entity_1 = require("../../entities/users/user.entity");
 const user_branch_scope_util_1 = require("../../common/user-branch-scope.util");
 const s3_service_1 = require("../../common/services/s3.service");
 const carta_porte_util_1 = require("../shippings/utils/carta-porte.util");
+const truck_external_util_1 = require("./utils/truck-external.util");
+const carta_porte_util_2 = require("../shippings/utils/carta-porte.util");
 function driverName(driver) {
     if (!driver)
         return null;
@@ -72,6 +74,7 @@ let TrucksService = class TrucksService {
             await this.assertPlacaUnique(tenantId, dto.placa);
         }
         this.sanitizeGps(dto);
+        this.sanitizeExternal(dto, false);
         await this.sanitizeBranch(dto, tenantId);
         await this.assertGpsUnitUnique(tenantId, dto.gps_unit_uid);
         const truck = this.repo.create({
@@ -152,6 +155,7 @@ let TrucksService = class TrucksService {
             await this.assertPlacaUnique(tenantId, dto.placa, id);
         }
         this.sanitizeGps(dto);
+        this.sanitizeExternal(dto, !!truck.is_external, truck.external_carrier_name);
         await this.sanitizeBranch(dto, tenantId);
         if (dto.gps_unit_uid !== undefined) {
             await this.assertGpsUnitUnique(tenantId, dto.gps_unit_uid, id);
@@ -175,6 +179,29 @@ let TrucksService = class TrucksService {
         truck.photo = s3Key;
         const saved = await this.repo.save(truck);
         return this.present(saved, tenantId);
+    }
+    sanitizeExternal(dto, currentExternal, currentName) {
+        const external = dto.is_external ?? currentExternal;
+        if (!external) {
+            if (dto.is_external === false) {
+                dto.external_carrier_name = null;
+                dto.external_carrier_rfc = null;
+            }
+            return;
+        }
+        if (dto.external_carrier_name !== undefined || dto.is_external === true) {
+            const name = (dto.external_carrier_name ?? currentName ?? '').trim();
+            if (!name)
+                throw new common_1.BadRequestException('Indica el nombre del transportista externo');
+            dto.external_carrier_name = name;
+        }
+        if (dto.external_carrier_rfc !== undefined) {
+            const rfc = (0, carta_porte_util_1.normalizeRfc)(dto.external_carrier_rfc) || null;
+            if (rfc && !(0, carta_porte_util_1.isValidRfc)(rfc)) {
+                throw new common_1.BadRequestException('El RFC del transportista no es válido');
+            }
+            dto.external_carrier_rfc = rfc;
+        }
     }
     async sanitizeBranch(dto, tenantId) {
         if (dto.default_billing_branch_id === undefined)
@@ -245,7 +272,7 @@ let TrucksService = class TrucksService {
             .map((truck) => truck.default_billing_branch_id)
             .filter((id) => !!id), tenantId);
         return withPhoto.map((truck) => {
-            const shipping = busy.get(truck.id);
+            const shipping = (0, truck_external_util_1.isExternalTruck)(truck) ? undefined : busy.get(truck.id);
             const fiscal = truck.default_billing_branch_id
                 ? fiscalByBranch.get(truck.default_billing_branch_id)
                 : undefined;
@@ -296,7 +323,7 @@ let TrucksService = class TrucksService {
         return truck;
     }
     async toResponseWithPhotoUrl(truck) {
-        const check = (0, carta_porte_util_1.assessTruck)(truck);
+        const check = (0, carta_porte_util_2.assessTruck)(truck);
         const photo = truck.photo
             ? await this.s3Service.getSignedUrl(truck.photo, 900).catch(() => truck.photo)
             : truck.photo;

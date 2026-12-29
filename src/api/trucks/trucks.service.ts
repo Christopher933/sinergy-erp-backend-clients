@@ -18,6 +18,8 @@ import {
   narrowBranchIds,
 } from '../../common/user-branch-scope.util';
 import { S3Service } from '../../common/services/s3.service';
+import { isValidRfc, normalizeRfc } from '../shippings/utils/carta-porte.util';
+import { isExternalTruck } from './utils/truck-external.util';
 import { CreateTruckDto } from './dto/create-truck.dto';
 import { UpdateTruckDto } from './dto/update-truck.dto';
 import { QueryTruckDto } from './dto/query-truck.dto';
@@ -76,6 +78,7 @@ export class TrucksService {
       await this.assertPlacaUnique(tenantId, dto.placa);
     }
     this.sanitizeGps(dto);
+    this.sanitizeExternal(dto, false);
     await this.sanitizeBranch(dto, tenantId);
     await this.assertGpsUnitUnique(tenantId, dto.gps_unit_uid);
 
@@ -178,6 +181,7 @@ export class TrucksService {
       await this.assertPlacaUnique(tenantId, dto.placa, id);
     }
     this.sanitizeGps(dto);
+    this.sanitizeExternal(dto, !!truck.is_external, truck.external_carrier_name);
     await this.sanitizeBranch(dto, tenantId);
     if (dto.gps_unit_uid !== undefined) {
       await this.assertGpsUnitUnique(tenantId, dto.gps_unit_uid, id);
@@ -218,6 +222,34 @@ export class TrucksService {
     truck.photo = s3Key;
     const saved = await this.repo.save(truck);
     return this.present(saved, tenantId);
+  }
+
+  /** Unidad externa: exige el nombre del transportista y valida su RFC; si deja de serlo, limpia ambos. */
+  private sanitizeExternal(
+    dto: CreateTruckDto | UpdateTruckDto,
+    currentExternal: boolean,
+    currentName?: string | null,
+  ): void {
+    const external = dto.is_external ?? currentExternal;
+    if (!external) {
+      if (dto.is_external === false) {
+        dto.external_carrier_name = null;
+        dto.external_carrier_rfc = null;
+      }
+      return;
+    }
+    if (dto.external_carrier_name !== undefined || dto.is_external === true) {
+      const name = (dto.external_carrier_name ?? currentName ?? '').trim();
+      if (!name) throw new BadRequestException('Indica el nombre del transportista externo');
+      dto.external_carrier_name = name;
+    }
+    if (dto.external_carrier_rfc !== undefined) {
+      const rfc = normalizeRfc(dto.external_carrier_rfc) || null;
+      if (rfc && !isValidRfc(rfc)) {
+        throw new BadRequestException('El RFC del transportista no es válido');
+      }
+      dto.external_carrier_rfc = rfc;
+    }
   }
 
   private async sanitizeBranch(
@@ -302,7 +334,8 @@ export class TrucksService {
     );
 
     return withPhoto.map((truck) => {
-      const shipping = busy.get(truck.id);
+      // Unidad externa: el transportista puede cubrir varios viajes a la vez; nunca se marca ocupada.
+      const shipping = isExternalTruck(truck) ? undefined : busy.get(truck.id);
       const fiscal = truck.default_billing_branch_id
         ? fiscalByBranch.get(truck.default_billing_branch_id)
         : undefined;

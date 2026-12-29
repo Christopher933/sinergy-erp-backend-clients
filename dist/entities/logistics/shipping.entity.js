@@ -47,6 +47,11 @@ let Shipping = class Shipping {
     is_external_carrier;
     external_carrier_name;
     external_carrier_rfc;
+    external_carta_porte_pdf;
+    external_carta_porte_xml;
+    external_carta_porte_uuid;
+    external_carta_porte_uploaded_at;
+    external_carta_porte_uploaded_by;
     origin_billing_branch;
     origin_billing_branch_id;
     origin_warehouse;
@@ -148,6 +153,26 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 13, nullable: true }),
     __metadata("design:type", Object)
 ], Shipping.prototype, "external_carrier_rfc", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carta_porte_pdf", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carta_porte_xml", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carta_porte_uuid", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carta_porte_uploaded_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
+    __metadata("design:type", Object)
+], Shipping.prototype, "external_carta_porte_uploaded_by", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => billing_branch_entity_1.BillingBranch, { onDelete: 'RESTRICT', nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'origin_billing_branch_id' }),

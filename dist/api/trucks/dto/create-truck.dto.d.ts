@@ -14,6 +14,9 @@ export declare class CreateTruckDto {
     placa_remolque1?: string;
     default_billing_branch_id?: string | null;
     status?: string;
+    is_external?: boolean;
+    external_carrier_name?: string | null;
+    external_carrier_rfc?: string | null;
     gps_unit_uid?: string | null;
     gps_unit_name?: string | null;
 }

@@ -34,6 +34,9 @@ let Truck = class Truck {
     gps_unit_uid;
     gps_unit_name;
     status;
+    is_external;
+    external_carrier_name;
+    external_carrier_rfc;
     default_billing_branch_id;
     default_billing_branch;
     created_at;
@@ -125,6 +128,18 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], Truck.prototype, "status", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], Truck.prototype, "is_external", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], Truck.prototype, "external_carrier_name", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 13, nullable: true }),
+    __metadata("design:type", Object)
+], Truck.prototype, "external_carrier_rfc", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)

@@ -98,6 +98,23 @@ export class Shipping {
   @Column({ type: 'varchar', length: 13, nullable: true })
   external_carrier_rfc: string | null;
 
+  /** Carta porte que emitió el transportista externo (claves S3 de PDF y XML). */
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  external_carta_porte_pdf: string | null;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  external_carta_porte_xml: string | null;
+
+  /** Folio fiscal leído del XML del transportista. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  external_carta_porte_uuid: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  external_carta_porte_uploaded_at: Date | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  external_carta_porte_uploaded_by: string | null;
+
   @ManyToOne(() => BillingBranch, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'origin_billing_branch_id' })
   origin_billing_branch: BillingBranch | null;

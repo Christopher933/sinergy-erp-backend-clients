@@ -12,9 +12,6 @@ import {
   ArrayMinSize,
   IsNumber,
   IsEnum,
-  IsBoolean,
-  MaxLength,
-  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -35,29 +32,13 @@ export class CreateShippingDto {
   @IsDateString()
   shipping_date: string;
 
-  /** Transportista contratado: no pide unidad ni chofer. */
+  /** Con unidad externa (transportista contratado) el chofer es opcional. */
   @IsOptional()
-  @IsBoolean()
-  is_external_carrier?: boolean;
-
-  @ValidateIf((dto) => dto.is_external_carrier === true)
-  @IsString()
-  @IsNotEmpty({ message: 'Indica el nombre del transportista externo' })
-  @MaxLength(150)
-  external_carrier_name?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(13)
-  external_carrier_rfc?: string;
-
-  @ValidateIf((dto) => dto.is_external_carrier !== true)
   @IsUUID()
-  driver_id?: string;
+  driver_id?: string | null;
 
-  @ValidateIf((dto) => dto.is_external_carrier !== true)
   @IsUUID()
-  truck_id?: string;
+  truck_id: string;
 
   @IsUUID()
   billing_branch_id: string;
@@ -208,29 +189,13 @@ export class QueryAvailableShippingOrdersDto {
 }
 
 export class UpdateShippingCrewDto {
-  /** Transportista contratado: no pide unidad ni chofer. */
+  /** Con unidad externa (transportista contratado) el chofer es opcional. */
   @IsOptional()
-  @IsBoolean()
-  is_external_carrier?: boolean;
-
-  @ValidateIf((dto) => dto.is_external_carrier === true)
-  @IsString()
-  @IsNotEmpty({ message: 'Indica el nombre del transportista externo' })
-  @MaxLength(150)
-  external_carrier_name?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(13)
-  external_carrier_rfc?: string;
-
-  @ValidateIf((dto) => dto.is_external_carrier !== true)
   @IsUUID()
-  driver_id?: string;
+  driver_id?: string | null;
 
-  @ValidateIf((dto) => dto.is_external_carrier !== true)
   @IsUUID()
-  truck_id?: string;
+  truck_id: string;
 }
 
 /** Pasar una orden a otro viaje; sin destino, queda libre para otro envío. */

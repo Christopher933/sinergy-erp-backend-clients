@@ -85,6 +85,16 @@ export class Truck {
   })
   status: string;
 
+  /** Unidad de un transportista contratado: la carta porte la emite el transportista. */
+  @Column({ type: 'boolean', default: false })
+  is_external: boolean;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  external_carrier_name: string | null;
+
+  @Column({ type: 'varchar', length: 13, nullable: true })
+  external_carrier_rfc: string | null;
+
   /** Sucursal con la que se lista el camión. Otra sucursal puede usarlo. */
   @Column({ type: 'varchar', length: 36, nullable: true })
   default_billing_branch_id: string | null;

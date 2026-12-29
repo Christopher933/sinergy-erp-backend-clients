@@ -28,6 +28,9 @@ class CreateTruckDto {
     placa_remolque1;
     default_billing_branch_id;
     status;
+    is_external;
+    external_carrier_name;
+    external_carrier_rfc;
     gps_unit_uid;
     gps_unit_name;
 }
@@ -122,6 +125,23 @@ __decorate([
     (0, class_validator_1.IsEnum)(['active', 'inactive']),
     __metadata("design:type", String)
 ], CreateTruckDto.prototype, "status", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateTruckDto.prototype, "is_external", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", Object)
+], CreateTruckDto.prototype, "external_carrier_name", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(13),
+    __metadata("design:type", Object)
+], CreateTruckDto.prototype, "external_carrier_rfc", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

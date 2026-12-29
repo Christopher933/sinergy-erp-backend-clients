@@ -28,6 +28,7 @@ export declare class TrucksService {
     update(id: string, dto: UpdateTruckDto, tenantId: string): Promise<Truck>;
     deactivate(id: string, tenantId: string): Promise<Truck>;
     uploadPhoto(id: string, tenantId: string, file: Express.Multer.File): Promise<Truck>;
+    private sanitizeExternal;
     private sanitizeBranch;
     private sanitizeGps;
     private assertGpsUnitUnique;
