@@ -6,13 +6,15 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-### Diciembre 2026
-
-- **29 dic** · Contabilidad · La guía de Contabilidad y el cierre se explican en lenguaje sencillo, con ejemplos de los impuestos y las fechas del SAT
+No hay solicitudes pendientes de deploy.
 
 ## Enviados
 
 ### Diciembre 2026
+
+#### Versión 0.0.496 · 29 dic
+
+- Contabilidad · La guía de Contabilidad y el cierre se explican en lenguaje sencillo, con ejemplos de los impuestos y las fechas del SAT
 
 #### Versión 0.0.495 · 29 dic
 

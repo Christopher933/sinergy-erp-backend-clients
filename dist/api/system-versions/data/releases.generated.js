@@ -3,44 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.431:0.0.431-1797462874559",
-        "version": "0.0.431",
-        "buildId": "0.0.431-1797462874559",
-        "channel": "frontend",
-        "title": "Versión 0.0.431",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Órdenes sin stock configurables por empresa (Verdulería encendido): la orden queda Creada y el nuevo proceso en segundo plano «Surtir órdenes en espera» le aparta inventario en orden al llegar (recepción, cancelación de otra orden o cada 10",
-                "module": "sales",
-                "moduleLabel": "Ventas"
-            }
-        ],
-        "releasedAt": "2026-12-16T23:14:34.559Z"
-    },
-    {
-        "releaseKey": "backend:0.0.397:0.0.397-backend-1797462909979",
-        "version": "0.0.397",
-        "buildId": "0.0.397-backend-1797462909979",
-        "channel": "backend",
-        "title": "Versión 0.0.397",
-        "changes": [
-            {
-                "scope": "backend",
-                "message": "Cambios en compras"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en ventas"
-            },
-            {
-                "scope": "backend",
-                "message": "Cambios en background processes"
-            }
-        ],
-        "releasedAt": "2026-12-16T23:15:09.979Z"
-    },
-    {
         "releaseKey": "frontend:0.0.432:0.0.432-1797464358768",
         "version": "0.0.432",
         "buildId": "0.0.432-1797464358768",
@@ -4037,6 +3999,36 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T19:25:15.567Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.536:0.0.536-1798572662344",
+        "version": "0.0.536",
+        "buildId": "0.0.536-1798572662344",
+        "channel": "frontend",
+        "title": "Versión 0.0.536",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "La guía de Contabilidad y el cierre se explican en lenguaje sencillo, con ejemplos de los impuestos y las fechas del SAT",
+                "module": "general-ledger",
+                "moduleLabel": "Contabilidad"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:31:02.344Z"
+    },
+    {
+        "releaseKey": "backend:0.0.496:0.0.496-backend-1798572692368",
+        "version": "0.0.496",
+        "buildId": "0.0.496-backend-1798572692368",
+        "channel": "backend",
+        "title": "Versión 0.0.496",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Contabilidad: guía y cierre en lenguaje sencillo"
+            }
+        ],
+        "releasedAt": "2026-12-29T19:31:32.368Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map
