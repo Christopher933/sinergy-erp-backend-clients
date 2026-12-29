@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Customer } from '../../../entities/customers/customer.entity';
+import { CUSTOMER_BILLING_CLASS_LABELS } from '../../../entities/customers/customer-billing-class';
 import { CustomerCredit } from '../../../entities/customers/customer-credit.entity';
 import { QueryCustomersExportDto } from '../dto/query-customers-export.dto';
 import {
@@ -34,6 +35,7 @@ export class CustomersExportService {
     { header: 'Almacén', key: 'warehouse_name', width: 20 },
     { header: 'Crédito activo', key: 'credit_enabled', width: 14 },
     { header: 'Crédito por razón social', key: 'credit_by_fiscal', width: 40 },
+    { header: 'Clasificación', key: 'billing_class', width: 24 },
     { header: 'Generar factura', key: 'auto_generate_invoice', width: 16 },
     { header: 'Fecha creación', key: 'created_at', width: 18, type: 'date' },
   ];
@@ -70,6 +72,7 @@ export class CustomersExportService {
         warehouse_name: c.warehouse?.name ?? '',
         credit_enabled: credit?.enabled ? 'Sí' : 'No',
         credit_by_fiscal: credit?.detail ?? '',
+        billing_class: c.billing_class ? CUSTOMER_BILLING_CLASS_LABELS[c.billing_class] : '',
         auto_generate_invoice: c.auto_generate_invoice ? 'Sí' : 'No',
         created_at: formatExportDateTime(c.created_at),
       };

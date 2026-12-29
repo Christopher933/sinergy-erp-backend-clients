@@ -20,6 +20,8 @@ export interface OrdersInvoiceInput {
   metodo_pago: 'PUE' | 'PPD';
   forma_pago?: string;
   regimen_fiscal?: string;
+  /** Sale a público en general aunque el cliente tenga RFC. */
+  as_public?: boolean;
 }
 
 export interface OrdersInvoice {
@@ -58,12 +60,12 @@ export function buildOrdersInvoice(input: OrdersInvoiceInput): OrdersInvoice {
   const lugarExpedicion = fiveDigitPostalCode(branch?.postal_code);
   if (!fiscal?.rfc || !fiscal.fiscal_regime) throw new BadRequestException('A la razón social que factura le falta RFC o régimen.');
   if (!lugarExpedicion) throw new BadRequestException('La sucursal no tiene código postal.');
-  const missing = missingFiscalData(customer, input.regimen_fiscal);
+  const isPublic = !!input.as_public || isPublicCustomer(customer);
+  const missing = isPublic ? [] : missingFiscalData(customer, input.regimen_fiscal);
   if (missing.length) throw new BadRequestException(`Al cliente le falta: ${missing.join(', ')}.`);
   if (input.metodo_pago === 'PUE' && (!input.forma_pago || input.forma_pago === '99')) {
     throw new BadRequestException('Indica con qué se paga.');
   }
-  const isPublic = isPublicCustomer(customer);
   if (isPublic && input.metodo_pago === 'PPD') {
     throw new BadRequestException('Al público en general solo se le factura con el pago definido: efectivo o transferencia.');
   }

@@ -18,6 +18,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const customer_status_entity_1 = require("../../entities/customers/customer-status.entity");
 const customer_entity_1 = require("../../entities/customers/customer.entity");
+const customer_billing_class_1 = require("../../entities/customers/customer-billing-class");
 const customer_address_entity_1 = require("../../entities/customers/customer-address.entity");
 const warehouse_entity_1 = require("../../entities/warehouse/warehouse.entity");
 const billing_branch_entity_1 = require("../../entities/billing/billing-branch.entity");
@@ -113,6 +114,8 @@ let CustomersService = class CustomersService {
         this.applySatFiscalDomicilio(dto);
         const creditPatch = this.extractCreditPatch(dto);
         this.stripLegacyCreditFields(dto);
+        if (dto.billing_class !== undefined)
+            dto.uses_remissions = (0, customer_billing_class_1.classUsesRemission)(dto.billing_class);
         const saved = await this.customerRepo.save({
             ...dto,
             group_id: groupId,
@@ -172,6 +175,8 @@ let CustomersService = class CustomersService {
             branchId: customer.registered_billing_branch_id,
             sellerId: customer.assigned_seller_user_id,
         };
+        if (dto.billing_class !== undefined)
+            dto.uses_remissions = (0, customer_billing_class_1.classUsesRemission)(dto.billing_class);
         if (dto.status_id) {
             const status = await this.statusRepo.findOneByOrFail({
                 id: dto.status_id,

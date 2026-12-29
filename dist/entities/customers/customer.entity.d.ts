@@ -1,3 +1,4 @@
+import type { CustomerBillingClass } from './customer-billing-class';
 import { CustomerStatus } from './customer-status.entity';
 import { CustomerAddress } from './customer-address.entity';
 import { CustomerGroup } from './customer-group.entity';
@@ -72,6 +73,7 @@ export declare class Customer {
     auto_generate_invoice: boolean;
     legacy_customer_id: number;
     default_route_id: string | null;
+    billing_class: CustomerBillingClass | null;
     uses_remissions: boolean;
     order_confirmation: CustomerOrderConfirmation | null;
     addresses: CustomerAddress[];

@@ -9,6 +9,7 @@ export interface OrdersInvoiceInput {
     metodo_pago: 'PUE' | 'PPD';
     forma_pago?: string;
     regimen_fiscal?: string;
+    as_public?: boolean;
 }
 export interface OrdersInvoice {
     xml: string;

@@ -1,3 +1,4 @@
+import type { CustomerBillingClass } from '../../../entities/customers/customer-billing-class';
 export declare class UpdateCustomerDto {
     status_id?: number;
     name?: string;
@@ -41,4 +42,5 @@ export declare class UpdateCustomerDto {
     credit_amount?: number;
     auto_generate_invoice?: boolean;
     uses_remissions?: boolean;
+    billing_class?: CustomerBillingClass | null;
 }

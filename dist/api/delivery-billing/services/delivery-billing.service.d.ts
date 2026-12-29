@@ -41,6 +41,7 @@ export declare class DeliveryBillingService {
                 total: number;
                 balance: number;
                 currency: any;
+                billing_class: any;
                 suggested: {
                     document: BillingDocument;
                     payment: any;

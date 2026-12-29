@@ -77,6 +77,7 @@ let Customer = class Customer {
     auto_generate_invoice;
     legacy_customer_id;
     default_route_id;
+    billing_class;
     uses_remissions;
     order_confirmation;
     addresses;
@@ -314,6 +315,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 36, nullable: true }),
     __metadata("design:type", Object)
 ], Customer.prototype, "default_route_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 20, nullable: true }),
+    __metadata("design:type", Object)
+], Customer.prototype, "billing_class", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'boolean', default: false }),
     __metadata("design:type", Boolean)

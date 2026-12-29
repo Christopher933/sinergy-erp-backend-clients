@@ -34,13 +34,13 @@ function buildOrdersInvoice(input) {
         throw new common_1.BadRequestException('A la razón social que factura le falta RFC o régimen.');
     if (!lugarExpedicion)
         throw new common_1.BadRequestException('La sucursal no tiene código postal.');
-    const missing = missingFiscalData(customer, input.regimen_fiscal);
+    const isPublic = !!input.as_public || isPublicCustomer(customer);
+    const missing = isPublic ? [] : missingFiscalData(customer, input.regimen_fiscal);
     if (missing.length)
         throw new common_1.BadRequestException(`Al cliente le falta: ${missing.join(', ')}.`);
     if (input.metodo_pago === 'PUE' && (!input.forma_pago || input.forma_pago === '99')) {
         throw new common_1.BadRequestException('Indica con qué se paga.');
     }
-    const isPublic = isPublicCustomer(customer);
     if (isPublic && input.metodo_pago === 'PPD') {
         throw new common_1.BadRequestException('Al público en general solo se le factura con el pago definido: efectivo o transferencia.');
     }

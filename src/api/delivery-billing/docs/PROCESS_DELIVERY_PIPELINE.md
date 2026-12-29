@@ -6,6 +6,12 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 ## 2026-12-28 — Autorización de crédito
 - Regla nueva `credit_hold` (etapa 1b), pedida por Cobranza. Detalle: `../../credit-approvals/docs/API_CREDIT_APPROVALS.md`.
 
+## 2026-12-28 — Clasificación del cliente
+- `customers.billing_class` (`invoice_*`, `remission_*`, `public_*` + `_credit` / `_cash`; null = sin clasificar) define documento y cobro propuestos. Orden de prioridad: lo que indica la orden, la clasificación, el crédito del cliente.
+- `public_*` factura a XAXX010101000 aunque el cliente tenga RFC.
+- `uses_remissions` ya no se captura: se actualiza sola a partir de la clasificación.
+- Migración `1799470000000`. Carga inicial de La Verdulería: 315 clientes desde sus dos catálogos (manda el NUEVO).
+
 ## 2026-12-28 — Creación
 - Se agregan Facturación antes de salir, hoja del chofer, folios RE / CN / CR / N y recepción del chofer en Caja.
 - Por qué: es el proceso de La Verdulería. Las demás empresas deben seguir trabajando igual que hoy.

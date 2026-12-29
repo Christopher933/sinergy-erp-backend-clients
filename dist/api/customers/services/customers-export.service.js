@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const customer_entity_1 = require("../../../entities/customers/customer.entity");
+const customer_billing_class_1 = require("../../../entities/customers/customer-billing-class");
 const customer_credit_entity_1 = require("../../../entities/customers/customer-credit.entity");
 const excel_export_util_1 = require("../../../common/utils/excel-export.util");
 const customer_list_insight_util_1 = require("../utils/customer-list-insight.util");
@@ -39,6 +40,7 @@ let CustomersExportService = class CustomersExportService {
         { header: 'Almacén', key: 'warehouse_name', width: 20 },
         { header: 'Crédito activo', key: 'credit_enabled', width: 14 },
         { header: 'Crédito por razón social', key: 'credit_by_fiscal', width: 40 },
+        { header: 'Clasificación', key: 'billing_class', width: 24 },
         { header: 'Generar factura', key: 'auto_generate_invoice', width: 16 },
         { header: 'Fecha creación', key: 'created_at', width: 18, type: 'date' },
     ];
@@ -67,6 +69,7 @@ let CustomersExportService = class CustomersExportService {
                 warehouse_name: c.warehouse?.name ?? '',
                 credit_enabled: credit?.enabled ? 'Sí' : 'No',
                 credit_by_fiscal: credit?.detail ?? '',
+                billing_class: c.billing_class ? customer_billing_class_1.CUSTOMER_BILLING_CLASS_LABELS[c.billing_class] : '',
                 auto_generate_invoice: c.auto_generate_invoice ? 'Sí' : 'No',
                 created_at: (0, excel_export_util_1.formatExportDateTime)(c.created_at),
             };

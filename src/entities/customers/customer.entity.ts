@@ -8,6 +8,7 @@ import {
     JoinColumn,
     CreateDateColumn,
 } from 'typeorm';
+import type { CustomerBillingClass } from './customer-billing-class';
 import { CustomerStatus } from './customer-status.entity';
 import { CustomerAddress } from './customer-address.entity';
 import { CustomerGroup } from './customer-group.entity';
@@ -217,7 +218,11 @@ export class Customer {
     @Column({ type: 'varchar', length: 36, nullable: true })
     default_route_id: string | null;
 
-    /** Se le entrega con remisión y después se facturan varias órdenes juntas. */
+    /** Factura, remisión o público en general, a crédito o de contado. null = sin clasificar. */
+    @Column({ type: 'varchar', length: 20, nullable: true })
+    billing_class: CustomerBillingClass | null;
+
+    /** Se le entrega con remisión y después se facturan varias órdenes juntas. Sigue a `billing_class`. */
     @Column({ type: 'boolean', default: false })
     uses_remissions: boolean;
 

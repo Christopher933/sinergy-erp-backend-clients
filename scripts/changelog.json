@@ -8998,6 +8998,26 @@
       "requires": [
         "sales_orders"
       ]
+    },
+    {
+      "id": "20261228-163851",
+      "at": "2026-12-28T16:38:51-08:00",
+      "scope": "both",
+      "message": "Nueva pestaña «Información adicional»: indica si el cliente trabaja con factura, remisión o público en general, a crédito o de contado",
+      "status": "shipped",
+      "version": "0.0.487",
+      "shippedAt": "2026-12-28T16:41:44-08:00",
+      "module": "customers"
+    },
+    {
+      "id": "20261228-163852",
+      "at": "2026-12-28T16:38:52-08:00",
+      "scope": "both",
+      "message": "Facturación propone el documento y el cobro según con qué trabaja cada cliente, y lo muestra en la orden",
+      "status": "shipped",
+      "version": "0.0.487",
+      "shippedAt": "2026-12-28T16:41:44-08:00",
+      "module": "logistics"
     }
   ]
 }

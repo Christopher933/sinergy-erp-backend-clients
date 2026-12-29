@@ -3,36 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM_VERSION_RELEASES = void 0;
 exports.SYSTEM_VERSION_RELEASES = [
     {
-        "releaseKey": "frontend:0.0.422:0.0.422-1797456050423",
-        "version": "0.0.422",
-        "buildId": "0.0.422-1797456050423",
-        "channel": "frontend",
-        "title": "Versión 0.0.422",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Alta de orden de venta y cotización con teclado tipo CONTPAQi: Enter pasa al siguiente campo, foco visible, cliente y productos se buscan solos y después de cantidad y precio regresa al buscador. Verdulería y Maderería ya no ven Tipo de ord",
-                "module": "quotations",
-                "moduleLabel": "Cotizaciones"
-            }
-        ],
-        "releasedAt": "2026-12-16T21:20:50.423Z"
-    },
-    {
-        "releaseKey": "backend:0.0.388:0.0.388-backend-1797456083266",
-        "version": "0.0.388",
-        "buildId": "0.0.388-backend-1797456083266",
-        "channel": "backend",
-        "title": "Versión 0.0.388",
-        "changes": [
-            {
-                "scope": "frontend",
-                "message": "Actualización de la plataforma."
-            }
-        ],
-        "releasedAt": "2026-12-16T21:21:23.266Z"
-    },
-    {
         "releaseKey": "frontend:0.0.423:0.0.423-1797456172568",
         "version": "0.0.423",
         "buildId": "0.0.423-1797456172568",
@@ -3944,6 +3914,50 @@ exports.SYSTEM_VERSION_RELEASES = [
             }
         ],
         "releasedAt": "2026-12-29T00:34:44.269Z"
+    },
+    {
+        "releaseKey": "frontend:0.0.526:0.0.526-1798504828094",
+        "version": "0.0.526",
+        "buildId": "0.0.526-1798504828094",
+        "channel": "frontend",
+        "title": "Versión 0.0.526",
+        "changes": [
+            {
+                "scope": "frontend",
+                "message": "Nueva pestaña «Información adicional»: indica si el cliente trabaja con factura, remisión o público en general, a crédito o de contado",
+                "module": "customers",
+                "moduleLabel": "Clientes"
+            },
+            {
+                "scope": "frontend",
+                "message": "Facturación propone el documento y el cobro según con qué trabaja cada cliente, y lo muestra en la orden",
+                "module": "logistics",
+                "moduleLabel": "Logística"
+            }
+        ],
+        "releasedAt": "2026-12-29T00:40:28.094Z"
+    },
+    {
+        "releaseKey": "backend:0.0.487:0.0.487-backend-1798504877232",
+        "version": "0.0.487",
+        "buildId": "0.0.487-backend-1798504877232",
+        "channel": "backend",
+        "title": "Versión 0.0.487",
+        "changes": [
+            {
+                "scope": "backend",
+                "message": "Cambios en clientes"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en facturación"
+            },
+            {
+                "scope": "backend",
+                "message": "Cambios en ventas"
+            }
+        ],
+        "releasedAt": "2026-12-29T00:41:17.232Z"
     }
 ];
 //# sourceMappingURL=releases.generated.js.map

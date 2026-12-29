@@ -77,6 +77,7 @@ export declare class CustomersController {
         warehouse_id?: string;
         auto_generate_invoice?: boolean;
         uses_remissions?: boolean;
+        billing_class?: import("../../entities/customers/customer-billing-class").CustomerBillingClass | null;
     } & import("../../entities/customers/customer.entity").Customer>;
     checkDuplicates(dto: CheckCustomerDuplicatesDto, req: any): Promise<{
         found: boolean;

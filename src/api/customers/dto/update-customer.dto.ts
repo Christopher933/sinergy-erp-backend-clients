@@ -1,4 +1,6 @@
 // src/customers/dto/update-customer.dto.ts
+import { CUSTOMER_BILLING_CLASSES } from '../../../entities/customers/customer-billing-class';
+import type { CustomerBillingClass } from '../../../entities/customers/customer-billing-class';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
@@ -303,4 +305,14 @@ export class UpdateCustomerDto {
     @IsBoolean()
     @IsOptional()
     uses_remissions?: boolean;
+
+    @ApiProperty({
+        description: 'Con qué trabaja: factura, remisión o público en general, a crédito o de contado. null = sin clasificar.',
+        enum: CUSTOMER_BILLING_CLASSES,
+        required: false,
+        nullable: true,
+    })
+    @IsIn([...CUSTOMER_BILLING_CLASSES])
+    @IsOptional()
+    billing_class?: CustomerBillingClass | null;
 }

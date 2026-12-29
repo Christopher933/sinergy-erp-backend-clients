@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DeliveryBillingService = exports.DELIVERY_BILLING_EVENT = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
+const customer_billing_class_1 = require("../../../entities/customers/customer-billing-class");
 const customer_entity_1 = require("../../../entities/customers/customer.entity");
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
 const electronic_invoice_service_1 = require("../../electronic-invoicing/services/electronic-invoice.service");
@@ -33,7 +34,7 @@ const ORDERS_SQL = `
          st.stop_sequence, so.id, so.folio, so.general_status, so.corroborated_at, so.total, so.currency, so.is_credit,
          so.delivery_document, so.delivery_payment, so.advance_invoice_id,
          c.id AS customer_id, c.name AS customer_first, c.lastname AS customer_last, c.company_name, c.fiscal_rfc,
-         c.fiscal_razon_social, c.fiscal_postal_code, c.fiscal_regimen, c.credit_enabled, c.uses_remissions, r.name AS route_name,
+         c.fiscal_razon_social, c.fiscal_postal_code, c.fiscal_regimen, c.credit_enabled, c.billing_class, c.uses_remissions, r.name AS route_name,
          EXISTS (SELECT 1 FROM inv_s_sales_order_details d WHERE d.sales_order_id = so.id AND d.quantity <= 0) AS to_weigh
     FROM shippings sh
     JOIN shipping_stops st ON st.shipping_id = sh.id
@@ -86,7 +87,9 @@ let DeliveryBillingService = class DeliveryBillingService {
             const orders = list.map((row) => {
                 const document = (0, order_documents_util_1.currentDocument)(documents.get(row.id));
                 const person = [row.customer_first, row.customer_last].filter(Boolean).join(' ').trim();
-                const terms = (0, order_documents_util_1.orderTerms)(row, Number(row.credit_enabled) === 1);
+                const terms = (0, order_documents_util_1.orderTerms)(row, (0, customer_billing_class_1.classIsCredit)(row.billing_class, Number(row.credit_enabled) === 1));
+                const isPublic = (0, orders_invoice_util_1.isPublicCustomer)(row) || (0, customer_billing_class_1.classIsPublic)(row.billing_class);
+                const usesRemission = row.billing_class ? (0, customer_billing_class_1.classUsesRemission)(row.billing_class) : Number(row.uses_remissions) === 1;
                 return {
                     id: row.id,
                     folio: row.folio,
@@ -99,12 +102,13 @@ let DeliveryBillingService = class DeliveryBillingService {
                     total: Number(row.total) || 0,
                     balance: balances.get(row.id) ?? 0,
                     currency: row.currency || 'MXN',
+                    billing_class: row.billing_class ?? null,
                     suggested: {
-                        document: suggestedDocument(row.delivery_document, Number(row.uses_remissions) === 1),
+                        document: suggestedDocument(row.delivery_document, usesRemission),
                         payment: row.delivery_payment || (terms === 'credit' ? 'credit' : 'cash'),
                     },
-                    missing_fiscal: (0, orders_invoice_util_1.missingFiscalData)(row),
-                    public_customer: (0, orders_invoice_util_1.isPublicCustomer)(row),
+                    missing_fiscal: isPublic ? [] : (0, orders_invoice_util_1.missingFiscalData)(row),
+                    public_customer: isPublic,
                     has_advance: !!row.advance_invoice_id,
                     document,
                     documents: documents.get(row.id) ?? [],
@@ -176,6 +180,7 @@ let DeliveryBillingService = class DeliveryBillingService {
             serie: 'CN',
             uso_cfdi: dto.uso_cfdi || 'G01',
             regimen_fiscal: dto.regimen_fiscal,
+            as_public: (0, customer_billing_class_1.classIsPublic)(order.customer.billing_class),
             metodo_pago: paidNow ? 'PUE' : 'PPD',
             forma_pago: dto.payment === 'cash' ? '01' : dto.payment === 'transfer' ? '03' : undefined,
         });

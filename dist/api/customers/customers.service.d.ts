@@ -112,6 +112,7 @@ export declare class CustomersService {
         warehouse_id?: string;
         auto_generate_invoice?: boolean;
         uses_remissions?: boolean;
+        billing_class?: import("../../entities/customers/customer-billing-class").CustomerBillingClass | null;
     } & Customer>;
     setDefaultRoute(id: number, tenantId: string, routeId: string | null): Promise<{
         id: number;

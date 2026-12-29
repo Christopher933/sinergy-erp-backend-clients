@@ -27,6 +27,7 @@ export declare class DeliveryBillingController {
                 total: number;
                 balance: number;
                 currency: any;
+                billing_class: any;
                 suggested: {
                     document: import("../utils/order-documents.util").BillingDocument;
                     payment: any;

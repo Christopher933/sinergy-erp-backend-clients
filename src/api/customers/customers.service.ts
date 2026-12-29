@@ -13,6 +13,7 @@ import {
 } from './dto/customer-address.dto';
 import { CustomerStatus } from '../../entities/customers/customer-status.entity';
 import { Customer } from '../../entities/customers/customer.entity';
+import { classUsesRemission } from '../../entities/customers/customer-billing-class';
 import { CustomerAddress } from '../../entities/customers/customer-address.entity';
 import { Warehouse } from '../../entities/warehouse/warehouse.entity';
 import { BillingBranch } from '../../entities/billing/billing-branch.entity';
@@ -187,6 +188,7 @@ export class CustomersService {
         const creditPatch = this.extractCreditPatch(dto);
         this.stripLegacyCreditFields(dto);
 
+        if (dto.billing_class !== undefined) dto.uses_remissions = classUsesRemission(dto.billing_class);
         const saved = await this.customerRepo.save({
             ...dto,
             group_id: groupId,
@@ -253,6 +255,7 @@ export class CustomersService {
             sellerId: customer.assigned_seller_user_id,
         };
 
+        if (dto.billing_class !== undefined) dto.uses_remissions = classUsesRemission(dto.billing_class);
         if (dto.status_id) {
             const status = await this.statusRepo.findOneByOrFail({
                 id: dto.status_id,

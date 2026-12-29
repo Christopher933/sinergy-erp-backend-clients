@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.487 · 28 dic
+
+- Clientes · Nueva pestaña «Información adicional»: indica si el cliente trabaja con factura, remisión o público en general, a crédito o de contado
+- Logística · Facturación propone el documento y el cobro según con qué trabaja cada cliente, y lo muestra en la orden
+
 #### Versión 0.0.486 · 28 dic
 
 - Cobranza y pagos · Aplicar pagos muestra solo facturas, con su folio CN o CR. Escribe el total recibido y se reparte solo; solo las PPD llevan complemento.

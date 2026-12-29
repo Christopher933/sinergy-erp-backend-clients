@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateCustomerDto = void 0;
+const customer_billing_class_1 = require("../../../entities/customers/customer-billing-class");
 const swagger_1 = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
@@ -56,6 +57,7 @@ class UpdateCustomerDto {
     credit_amount;
     auto_generate_invoice;
     uses_remissions;
+    billing_class;
 }
 exports.UpdateCustomerDto = UpdateCustomerDto;
 __decorate([
@@ -390,4 +392,15 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], UpdateCustomerDto.prototype, "uses_remissions", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Con qué trabaja: factura, remisión o público en general, a crédito o de contado. null = sin clasificar.',
+        enum: customer_billing_class_1.CUSTOMER_BILLING_CLASSES,
+        required: false,
+        nullable: true,
+    }),
+    (0, class_validator_1.IsIn)([...customer_billing_class_1.CUSTOMER_BILLING_CLASSES]),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], UpdateCustomerDto.prototype, "billing_class", void 0);
 //# sourceMappingURL=update-customer.dto.js.map
