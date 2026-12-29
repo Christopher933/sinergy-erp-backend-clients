@@ -12,6 +12,7 @@ export declare class CreateOrderDocumentDto {
     document: BillingDocument;
     payment: BillingPayment;
     uso_cfdi?: string;
+    as_public?: boolean;
     regimen_fiscal?: string;
 }
 export declare class UpdateDocumentSeriesDto {

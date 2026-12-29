@@ -3,6 +3,10 @@
 Mapa único del recorrido de un pedido: qué etapa sigue, quién la hace, qué regla la enciende y qué empresa la usa.
 Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y se actualiza este archivo.
 
+## 2026-12-28 — Cuatro clasificaciones
+- `billing_class`: `invoice_credit`, `invoice_cash`, `remission`, `public` (migración `1799480000000`). Remisión y público siguen el crédito del cliente.
+- Generar documento acepta `as_public` para esa orden; sin él vale la clasificación. La lista devuelve `suggested.as_public`.
+
 ## 2026-12-28 — Autorización de crédito
 - Regla nueva `credit_hold` (etapa 1b), pedida por Cobranza. Detalle: `../../credit-approvals/docs/API_CREDIT_APPROVALS.md`.
 

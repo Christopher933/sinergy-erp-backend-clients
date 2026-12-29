@@ -218,7 +218,7 @@ export class Customer {
     @Column({ type: 'varchar', length: 36, nullable: true })
     default_route_id: string | null;
 
-    /** Factura, remisión o público en general, a crédito o de contado. null = sin clasificar. */
+    /** Factura crédito, factura contado, remisión o factura público. null = sin clasificar. */
     @Column({ type: 'varchar', length: 20, nullable: true })
     billing_class: CustomerBillingClass | null;
 

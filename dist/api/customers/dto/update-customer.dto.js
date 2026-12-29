@@ -394,7 +394,7 @@ __decorate([
 ], UpdateCustomerDto.prototype, "uses_remissions", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
-        description: 'Con qué trabaja: factura, remisión o público en general, a crédito o de contado. null = sin clasificar.',
+        description: 'Con qué trabaja por default: factura crédito, factura contado, remisión o factura público. null = sin clasificar.',
         enum: customer_billing_class_1.CUSTOMER_BILLING_CLASSES,
         required: false,
         nullable: true,

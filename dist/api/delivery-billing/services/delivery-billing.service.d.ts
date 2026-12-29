@@ -44,6 +44,7 @@ export declare class DeliveryBillingService {
                 billing_class: any;
                 suggested: {
                     document: BillingDocument;
+                    as_public: boolean;
                     payment: any;
                 };
                 missing_fiscal: string[];

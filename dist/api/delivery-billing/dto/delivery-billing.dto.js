@@ -38,6 +38,7 @@ class CreateOrderDocumentDto {
     document;
     payment;
     uso_cfdi;
+    as_public;
     regimen_fiscal;
 }
 exports.CreateOrderDocumentDto = CreateOrderDocumentDto;
@@ -54,6 +55,11 @@ __decorate([
     (0, class_validator_1.Matches)(/^[A-Z]{1,2}\d{2}$/),
     __metadata("design:type", String)
 ], CreateOrderDocumentDto.prototype, "uso_cfdi", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], CreateOrderDocumentDto.prototype, "as_public", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.Matches)(/^\d{3}$/),

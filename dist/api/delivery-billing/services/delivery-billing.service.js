@@ -88,7 +88,6 @@ let DeliveryBillingService = class DeliveryBillingService {
                 const document = (0, order_documents_util_1.currentDocument)(documents.get(row.id));
                 const person = [row.customer_first, row.customer_last].filter(Boolean).join(' ').trim();
                 const terms = (0, order_documents_util_1.orderTerms)(row, (0, customer_billing_class_1.classIsCredit)(row.billing_class, Number(row.credit_enabled) === 1));
-                const isPublic = (0, orders_invoice_util_1.isPublicCustomer)(row) || (0, customer_billing_class_1.classIsPublic)(row.billing_class);
                 const usesRemission = row.billing_class ? (0, customer_billing_class_1.classUsesRemission)(row.billing_class) : Number(row.uses_remissions) === 1;
                 return {
                     id: row.id,
@@ -105,10 +104,11 @@ let DeliveryBillingService = class DeliveryBillingService {
                     billing_class: row.billing_class ?? null,
                     suggested: {
                         document: suggestedDocument(row.delivery_document, usesRemission),
+                        as_public: (0, orders_invoice_util_1.isPublicCustomer)(row) || (0, customer_billing_class_1.classIsPublic)(row.billing_class),
                         payment: row.delivery_payment || (terms === 'credit' ? 'credit' : 'cash'),
                     },
-                    missing_fiscal: isPublic ? [] : (0, orders_invoice_util_1.missingFiscalData)(row),
-                    public_customer: isPublic,
+                    missing_fiscal: (0, orders_invoice_util_1.missingFiscalData)(row),
+                    public_customer: (0, orders_invoice_util_1.isPublicCustomer)(row),
                     has_advance: !!row.advance_invoice_id,
                     document,
                     documents: documents.get(row.id) ?? [],
@@ -180,7 +180,7 @@ let DeliveryBillingService = class DeliveryBillingService {
             serie: 'CN',
             uso_cfdi: dto.uso_cfdi || 'G01',
             regimen_fiscal: dto.regimen_fiscal,
-            as_public: (0, customer_billing_class_1.classIsPublic)(order.customer.billing_class),
+            as_public: dto.as_public ?? (0, customer_billing_class_1.classIsPublic)(order.customer.billing_class),
             metodo_pago: paidNow ? 'PUE' : 'PPD',
             forma_pago: dto.payment === 'cash' ? '01' : dto.payment === 'transfer' ? '03' : undefined,
         });

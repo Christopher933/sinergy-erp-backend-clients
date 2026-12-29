@@ -12,6 +12,11 @@ No hay solicitudes pendientes de deploy.
 
 ### Diciembre 2026
 
+#### Versión 0.0.488 · 28 dic
+
+- Clientes · La clasificación del cliente queda en cuatro: factura crédito, factura contado, remisión y factura público
+- Logística · Al facturar se puede cambiar en cada venta entre factura, factura público, remisión y notificación
+
 #### Versión 0.0.487 · 28 dic
 
 - Clientes · Nueva pestaña «Información adicional»: indica si el cliente trabaja con factura, remisión o público en general, a crédito o de contado

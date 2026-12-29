@@ -307,7 +307,7 @@ export class UpdateCustomerDto {
     uses_remissions?: boolean;
 
     @ApiProperty({
-        description: 'Con qué trabaja: factura, remisión o público en general, a crédito o de contado. null = sin clasificar.',
+        description: 'Con qué trabaja por default: factura crédito, factura contado, remisión o factura público. null = sin clasificar.',
         enum: CUSTOMER_BILLING_CLASSES,
         required: false,
         nullable: true,

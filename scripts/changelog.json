@@ -9018,6 +9018,26 @@
       "version": "0.0.487",
       "shippedAt": "2026-12-28T16:41:44-08:00",
       "module": "logistics"
+    },
+    {
+      "id": "20261228-170309",
+      "at": "2026-12-28T17:03:09-08:00",
+      "scope": "both",
+      "message": "La clasificación del cliente queda en cuatro: factura crédito, factura contado, remisión y factura público",
+      "status": "shipped",
+      "version": "0.0.488",
+      "shippedAt": "2026-12-28T17:13:25-08:00",
+      "module": "customers"
+    },
+    {
+      "id": "20261228-170309-2",
+      "at": "2026-12-28T17:03:09-08:00",
+      "scope": "both",
+      "message": "Al facturar se puede cambiar en cada venta entre factura, factura público, remisión y notificación",
+      "status": "shipped",
+      "version": "0.0.488",
+      "shippedAt": "2026-12-28T17:13:25-08:00",
+      "module": "logistics"
     }
   ]
 }

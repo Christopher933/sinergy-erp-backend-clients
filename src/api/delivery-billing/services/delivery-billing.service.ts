@@ -88,7 +88,6 @@ export class DeliveryBillingService {
         const document = currentDocument(documents.get(row.id));
         const person = [row.customer_first, row.customer_last].filter(Boolean).join(' ').trim();
         const terms = orderTerms(row, classIsCredit(row.billing_class, Number(row.credit_enabled) === 1));
-        const isPublic = isPublicCustomer(row) || classIsPublic(row.billing_class);
         const usesRemission = row.billing_class ? classUsesRemission(row.billing_class) : Number(row.uses_remissions) === 1;
         return {
           id: row.id as string,
@@ -107,11 +106,12 @@ export class DeliveryBillingService {
           billing_class: row.billing_class ?? null,
           suggested: {
             document: suggestedDocument(row.delivery_document, usesRemission),
+            as_public: isPublicCustomer(row) || classIsPublic(row.billing_class),
             payment: row.delivery_payment || (terms === 'credit' ? 'credit' : 'cash'),
           },
-          missing_fiscal: isPublic ? [] : missingFiscalData(row),
-          /** Público en general siempre es S01 y no lleva crédito. */
-          public_customer: isPublic,
+          missing_fiscal: missingFiscalData(row),
+          /** Su RFC es el de público en general: no se le puede facturar de otra forma. */
+          public_customer: isPublicCustomer(row),
           has_advance: !!row.advance_invoice_id,
           document,
           /** La remisión que ya se facturó sigue en el historial. */
@@ -189,7 +189,7 @@ export class DeliveryBillingService {
       serie: 'CN',
       uso_cfdi: dto.uso_cfdi || 'G01',
       regimen_fiscal: dto.regimen_fiscal,
-      as_public: classIsPublic(order.customer.billing_class),
+      as_public: dto.as_public ?? classIsPublic(order.customer.billing_class),
       metodo_pago: paidNow ? 'PUE' : 'PPD',
       forma_pago: dto.payment === 'cash' ? '01' : dto.payment === 'transfer' ? '03' : undefined,
     });

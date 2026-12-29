@@ -30,6 +30,7 @@ export declare class DeliveryBillingController {
                 billing_class: any;
                 suggested: {
                     document: import("../utils/order-documents.util").BillingDocument;
+                    as_public: boolean;
                     payment: any;
                 };
                 missing_fiscal: string[];

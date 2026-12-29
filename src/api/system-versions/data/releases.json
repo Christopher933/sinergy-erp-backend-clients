@@ -1,35 +1,5 @@
 [
   {
-    "releaseKey": "frontend:0.0.423:0.0.423-1797456172568",
-    "version": "0.0.423",
-    "buildId": "0.0.423-1797456172568",
-    "channel": "frontend",
-    "title": "Versión 0.0.423",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Menú lateral cerrado más angosto (64px) para monitores grandes.",
-        "module": "platform",
-        "moduleLabel": "Plataforma"
-      }
-    ],
-    "releasedAt": "2026-12-16T21:22:52.568Z"
-  },
-  {
-    "releaseKey": "backend:0.0.389:0.0.389-backend-1797456202814",
-    "version": "0.0.389",
-    "buildId": "0.0.389-backend-1797456202814",
-    "channel": "backend",
-    "title": "Versión 0.0.389",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Actualización de la plataforma."
-      }
-    ],
-    "releasedAt": "2026-12-16T21:23:22.814Z"
-  },
-  {
     "releaseKey": "frontend:0.0.424:0.0.424-1797456292361",
     "version": "0.0.424",
     "buildId": "0.0.424-1797456292361",
@@ -3955,5 +3925,45 @@
       }
     ],
     "releasedAt": "2026-12-29T00:41:17.232Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.527:0.0.527-1798506733829",
+    "version": "0.0.527",
+    "buildId": "0.0.527-1798506733829",
+    "channel": "frontend",
+    "title": "Versión 0.0.527",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "La clasificación del cliente queda en cuatro: factura crédito, factura contado, remisión y factura público",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Al facturar se puede cambiar en cada venta entre factura, factura público, remisión y notificación",
+        "module": "logistics",
+        "moduleLabel": "Logística"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:12:13.829Z"
+  },
+  {
+    "releaseKey": "backend:0.0.488:0.0.488-backend-1798506779285",
+    "version": "0.0.488",
+    "buildId": "0.0.488-backend-1798506779285",
+    "channel": "backend",
+    "title": "Versión 0.0.488",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en clientes"
+      },
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      }
+    ],
+    "releasedAt": "2026-12-29T01:12:59.285Z"
   }
 ]

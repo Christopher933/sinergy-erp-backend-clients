@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsISO8601, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsISO8601, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 import { SHIPPING_DOCUMENT_STATUSES } from '../../../entities/logistics/shipping-document.entity';
 import type { ShippingDocumentStatus } from '../../../entities/logistics/shipping-document.entity';
 import { ORDER_DOCUMENT_KINDS } from '../../../entities/sales-orders/order-document.entity';
@@ -32,6 +32,11 @@ export class CreateOrderDocumentDto {
   @IsOptional()
   @Matches(/^[A-Z]{1,2}\d{2}$/)
   uso_cfdi?: string;
+
+  /** Factura a público en general o a nombre del cliente. Sin indicar, según su clasificación. */
+  @IsOptional()
+  @IsBoolean()
+  as_public?: boolean;
 
   /** Régimen del cliente si no lo tiene guardado; se guarda en su ficha al facturar. */
   @IsOptional()
