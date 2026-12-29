@@ -302,7 +302,7 @@ export class LedgerEntriesService {
   /** Borrador ligado a su comprobante. Los dos se guardan o no se guarda ninguno. */
   async createWithDocument(
     tenantId: string,
-    userId: string,
+    userId: string | null,
     dto: SaveEntryDto,
     document: Partial<LedgerEntryDocument>,
   ) {
@@ -311,7 +311,7 @@ export class LedgerEntriesService {
 
   async save(
     tenantId: string,
-    userId: string,
+    userId: string | null,
     dto: SaveEntryDto,
     id?: string,
     document?: Partial<LedgerEntryDocument>,
@@ -525,7 +525,7 @@ export class LedgerEntriesService {
       },
       {
         sheetName: 'Comprobantes',
-        title: 'Documentos y CFDI de las pólizas',
+        title: 'Documentos y facturas de las pólizas',
         subtitle,
         columns: [
           ...head,

@@ -9,21 +9,31 @@ import { LedgerFiling, LedgerFilingKind } from '../../../entities/general-ledger
 import { LedgerSettings, LedgerTaxProfile } from '../../../entities/general-ledger/ledger-settings.entity';
 import type { FilingDto, SatFileDto, TaxProfileDto } from '../dto/general-ledger.dto';
 import { VAT_SETTLEMENT } from '../general-ledger.constants';
-import { buildDiot, Diot, diotText } from '../utils/diot.util';
+import { buildDiot, Diot, diotText, isRfc } from '../utils/diot.util';
 import { TrialBalance } from '../utils/ledger-balances.util';
 import { round2 } from '../utils/ledger-postings.util';
-import { catalogXml, invalidSatAccounts, reportedAccounts, satFileName, trialBalanceXml } from '../utils/sat-files.util';
+import {
+  catalogXml,
+  entriesXml,
+  invalidSatAccounts,
+  reportedAccounts,
+  REQUEST_NUMBER,
+  SatEntry,
+  satFileName,
+  trialBalanceXml,
+} from '../utils/sat-files.util';
 import { dueDate, estimateIncomeTax, estimateVat, VatEstimate } from '../utils/tax-estimate.util';
 import { LedgerEntriesService } from './ledger-entries.service';
 import { LedgerReportsService } from './ledger-reports.service';
 import { LedgerSetupService } from './ledger-setup.service';
+import { ReceivedInvoicesService, ReceivedRow } from './received-invoices.service';
 
 /** Régimen general de personas morales: el único cuyo pago provisional sale del coeficiente de utilidad. */
 const GENERAL_REGIME = '601';
 const EMPTY_PROFILE: LedgerTaxProfile = { profit_coefficient: null, tax_losses: 0, vat_credit: 0 };
 
 export interface ClosingCheck {
-  key: 'pending' | 'issues' | 'drafts' | 'balanced' | 'sat_codes' | 'diot' | 'vat_vendor' | 'closed';
+  key: 'received' | 'pending' | 'issues' | 'drafts' | 'balanced' | 'sat_codes' | 'diot' | 'vat_vendor' | 'closed';
   ok: boolean;
   count?: number;
   amount?: number;
@@ -39,6 +49,7 @@ export class LedgerClosingService {
     private readonly setup: LedgerSetupService,
     private readonly entries: LedgerEntriesService,
     private readonly reports: LedgerReportsService,
+    private readonly received: ReceivedInvoicesService,
   ) {}
 
   async summary(tenantId: string, fiscalId: string, period: string) {
@@ -46,7 +57,7 @@ export class LedgerClosingService {
     const fiscal = await this.setup.assertFiscal(tenantId, fiscalId);
     const year = Number(period.slice(0, 4));
     // Lo que falta se calcula leyendo la operación del mes; lo demás sale de las pólizas.
-    const [pending, trial, accounts, diot, taxes, months, filings, vatEntry] = await Promise.all([
+    const [pending, trial, accounts, diot, taxes, months, filings, vatEntry, received, unlinkedVat] = await Promise.all([
       this.entries.pending(tenantId, fiscalId, period),
       this.trialBalance(tenantId, fiscalId, period, '1'),
       this.accounts(fiscalId),
@@ -58,6 +69,8 @@ export class LedgerClosingService {
         order: { period: 'DESC' },
       }),
       this.vatEntry(fiscalId, period),
+      this.received.list(tenantId, fiscalId, period),
+      this.unlinkedVat(settings, period),
     ]);
     const month = months[Number(period.slice(5)) - 1];
     const invalid = invalidSatAccounts(accounts);
@@ -65,6 +78,8 @@ export class LedgerClosingService {
     const vatGap = round2(taxes.vat.paid - diot.vat);
     const prior = trial.rows.find((row) => !row.account_id);
     const checks: ClosingCheck[] = [
+      // Solo si ya se bajó algo del SAT: sin conexión no hay con qué comparar.
+      ...(received.length ? [receivedCheck(received)] : []),
       { key: 'pending', ok: !pendingDocuments, count: pendingDocuments },
       {
         key: 'issues',
@@ -92,7 +107,12 @@ export class LedgerClosingService {
         details: examples(diot.issues.map((issue) => `${issue.name}: ${issue.reason}`)),
       },
       // Hasta un peso por proveedor es redondeo.
-      { key: 'vat_vendor', ok: Math.abs(vatGap) <= Math.max(1, diot.vendors.length), amount: vatGap },
+      {
+        key: 'vat_vendor',
+        ok: Math.abs(vatGap) <= Math.max(1, diot.vendors.length),
+        amount: vatGap,
+        details: unlinkedVat,
+      },
       { key: 'closed', ok: month.closed },
     ];
     return {
@@ -152,10 +172,10 @@ export class LedgerClosingService {
 
     if (dto.kind === 'diot') {
       const diot = await this.diot(dto.fiscal_configuration_id, dto.period, ['posted']);
-      if (!diot.vendors.length) throw new BadRequestException('Este mes no tiene pagos a proveedores para la DIOT');
+      if (!diot.vendors.length) throw new BadRequestException('Este mes no tiene pagos a proveedores con factura');
       return {
         buffer: Buffer.from(diotText(diot), 'utf8'),
-        filename: `DIOT_${scope.rfc}_${dto.period}.txt`,
+        filename: `Operaciones_con_terceros_${scope.rfc}_${dto.period}.txt`,
         type: 'text/plain; charset=utf-8',
       };
     }
@@ -170,12 +190,25 @@ export class LedgerClosingService {
     let xml: string;
     if (dto.kind === 'catalog') {
       xml = catalogXml(scope, accounts);
+    } else if (dto.kind === 'entries') {
+      const number = (dto.request_number ?? '').trim().toUpperCase();
+      const order = dto.request_type === 'AF' || dto.request_type === 'FC';
+      if (!(order ? REQUEST_NUMBER.order : REQUEST_NUMBER.process).test(number)) {
+        throw new BadRequestException(
+          order
+            ? 'El número de orden lleva 3 letras, 7 números, diagonal y 2 números: ABC1234567/26'
+            : 'El número de trámite lleva 2 letras y 12 números: AB123456789012',
+        );
+      }
+      const entries = await this.satEntries(dto.fiscal_configuration_id, dto.period);
+      if (!entries.length) throw new BadRequestException('Este mes no tiene pólizas contabilizadas');
+      xml = entriesXml(scope, { type: dto.request_type!, number }, entries);
     } else {
       const trial = await this.trialBalance(tenantId, dto.fiscal_configuration_id, dto.period, '0');
       if (!trial.rows.length) throw new BadRequestException('Este mes no tiene saldos ni movimientos');
       xml = trialBalanceXml(scope, trial.rows);
     }
-    const name = satFileName(scope, dto.kind === 'catalog' ? 'CT' : 'BN');
+    const name = satFileName(scope, ({ catalog: 'CT', trial_balance: 'BN', entries: 'PL' } as const)[dto.kind]);
     const zip = new JSZip();
     zip.file(`${name}.xml`, xml);
     return {
@@ -357,6 +390,45 @@ export class LedgerClosingService {
     );
   }
 
+  /** Pólizas que cargan IVA pagado y no traen la factura del proveedor: son las que explican la diferencia. */
+  private async unlinkedVat(settings: LedgerSettings, period: string): Promise<string[]> {
+    const rows: Array<{ date: string; concept: string; vat: string }> = await this.dataSource.query(
+      `SELECT e.date, e.concept, SUM(l.debit - l.credit) AS vat
+       FROM gl_entries e JOIN gl_entry_lines l ON l.entry_id = e.id
+       WHERE e.fiscal_configuration_id = ? AND e.period = ? AND e.status IN ('posted', 'draft') AND l.account_id = ?
+         AND COALESCE(e.rule_key, '') <> ?
+         AND NOT EXISTS (SELECT 1 FROM gl_entry_documents d WHERE d.entry_id = e.id AND d.tax_detail IS NOT NULL)
+       GROUP BY e.id, e.date, e.concept HAVING vat > 0 ORDER BY vat DESC LIMIT 5`,
+      [settings.fiscal_configuration_id, period, settings.accounts.input_vat_paid ?? '', VAT_SETTLEMENT],
+    );
+    return rows.map((row) => `${row.concept}: $${Number(row.vat).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+  }
+
+  private async satEntries(fiscalId: string, period: string): Promise<SatEntry[]> {
+    const entries = await this.dataSource.getRepository(LedgerEntry).find({
+      where: { fiscal_configuration_id: fiscalId, period, status: 'posted' },
+      relations: { lines: true, documents: true },
+      order: { type: 'ASC', number: 'ASC', lines: { line_number: 'ASC' } },
+    });
+    const accounts = new Map((await this.accounts(fiscalId)).map((account) => [account.id, account]));
+    const letters = { income: 'I', expense: 'E', journal: 'D' };
+    return entries.map((entry) => ({
+      number: `${letters[entry.type]}-${entry.number}`,
+      date: entry.date,
+      concept: entry.concept,
+      lines: entry.lines.map((line) => ({
+        code: accounts.get(line.account_id)!.code,
+        account: accounts.get(line.account_id)!.name,
+        description: line.description,
+        debit: Number(line.debit),
+        credit: Number(line.credit),
+      })),
+      invoices: entry.documents
+        .filter((document) => document.uuid && isRfc(document.rfc))
+        .map((document) => ({ uuid: document.uuid!, rfc: document.rfc!, total: Number(document.total) })),
+    }));
+  }
+
   private trialBalance(tenantId: string, fiscalId: string, period: string, drafts: string): Promise<TrialBalance> {
     const month = Number(period.slice(5));
     return this.reports.trialBalance(tenantId, {
@@ -382,6 +454,20 @@ export class LedgerClosingService {
       throw new BadRequestException(`Primero contabiliza o elimina los ${drafts} borradores del mes`);
     }
   }
+}
+
+function receivedCheck(received: ReceivedRow[]): ClosingCheck {
+  const cancelled = received.filter((row) => row.state === 'cancelled' && row.entry_id);
+  const pending = received.filter((row) => row.state === 'pending');
+  return {
+    key: 'received',
+    ok: !cancelled.length && !pending.length,
+    count: cancelled.length + pending.length,
+    details: examples([
+      ...cancelled.map((row) => `${row.name} ${row.folio}: el proveedor la canceló y sigue en una póliza`),
+      ...pending.map((row) => `${row.name} ${row.folio}`),
+    ]),
+  };
 }
 
 const examples = (items: string[]): string[] => items.slice(0, 5);

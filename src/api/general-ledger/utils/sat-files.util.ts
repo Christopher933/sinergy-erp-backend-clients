@@ -122,6 +122,60 @@ export function trialBalanceXml(scope: SatFileScope, rows: TrialBalanceRow[]): s
   );
 }
 
-/** CT = catálogo, BN = balanza normal. El XML y el ZIP llevan el mismo nombre. */
-export const satFileName = (scope: SatFileScope, kind: 'CT' | 'BN'): string =>
+export interface SatEntry {
+  /** Tipo y número: E-12. */
+  number: string;
+  date: string;
+  concept: string;
+  lines: Array<{ code: string; account: string; description: string | null; debit: number; credit: number }>;
+  invoices: Array<{ uuid: string; rfc: string; total: number }>;
+}
+
+/** Pólizas del periodo, Anexo 24 versión 1.3. Solo se entregan cuando el SAT las pide. */
+export function entriesXml(
+  scope: SatFileScope,
+  request: { type: 'AF' | 'FC' | 'DE' | 'CO'; number: string },
+  entries: SatEntry[],
+): string {
+  const order = request.type === 'AF' || request.type === 'FC';
+  return document(
+    'PLZ',
+    'PolizasPeriodo',
+    'Polizas',
+    scope,
+    { TipoSolicitud: request.type, [order ? 'NumOrden' : 'NumTramite']: request.number },
+    entries.flatMap((entry) => [
+      `<PLZ:Poliza${attributes({ NumUnIdenPol: entry.number, Fecha: entry.date, Concepto: entry.concept.slice(0, 300) })}>`,
+      ...entry.lines.flatMap((line, index) => {
+        const open = `  <PLZ:Transaccion${attributes({
+          NumCta: line.code,
+          DesCta: line.account.slice(0, 100),
+          Concepto: (line.description?.trim() || entry.concept).slice(0, 200),
+          Debe: line.debit.toFixed(2),
+          Haber: line.credit.toFixed(2),
+        })}`;
+        // Las facturas respaldan toda la póliza: van en su primer movimiento para no repetirlas.
+        if (index || !entry.invoices.length) return [`${open}/>`];
+        return [
+          `${open}>`,
+          ...entry.invoices.map(
+            (invoice) =>
+              `    <PLZ:CompNal${attributes({ UUID_CFDI: invoice.uuid, RFC: invoice.rfc, MontoTotal: invoice.total.toFixed(2) })}/>`,
+          ),
+          '  </PLZ:Transaccion>',
+        ];
+      }),
+      '</PLZ:Poliza>',
+    ]),
+  );
+}
+
+/** Formato del número con que el SAT pide las pólizas. */
+export const REQUEST_NUMBER = {
+  order: /^[A-Z]{3}\d{7}\/\d{2}$/,
+  process: /^[A-Z]{2}\d{12}$/,
+};
+
+/** CT = catálogo, BN = balanza normal, PL = pólizas. El XML y el ZIP llevan el mismo nombre. */
+export const satFileName = (scope: SatFileScope, kind: 'CT' | 'BN' | 'PL'): string =>
   `${scope.rfc}${scope.period.replace('-', '')}${kind}`;

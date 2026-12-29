@@ -13,6 +13,8 @@ export interface ReceivedCfdi {
   description: string;
   /** PUE = pagada al facturar; PPD = se paga después. */
   payment_method: string;
+  /** Forma de pago del SAT; 01 = efectivo. */
+  payment_form: string;
   /** Importes en pesos. */
   total: number;
   vat: number;
@@ -90,6 +92,7 @@ export function parseReceivedCfdi(raw: string): ReceivedCfdi {
     receiver_rfc: unescape(cfdi.receptor.rfc).toUpperCase(),
     description: unescape(cfdi.conceptos[0]?.descripcion ?? '').slice(0, 200),
     payment_method: cfdi.metodoPago || 'PUE',
+    payment_form: cfdi.formaPago || '',
     total,
     vat,
     vat_withheld: vatWithheld,
@@ -104,8 +107,61 @@ export function parseReceivedCfdi(raw: string): ReceivedCfdi {
   };
 }
 
-/** Tipo de operación de la DIOT según el régimen de quien factura. Se puede cambiar al revisar. */
+/** Tipo de operación de la declaración de proveedores según el régimen de quien factura. Se puede cambiar al revisar. */
 function operationOf(regime: string, incomeTaxWithheld: number): string {
   if (regime === '606') return '06';
   return regime === '612' && incomeTaxWithheld > 0 ? '03' : '85';
+}
+
+export interface ReceivedSummary {
+  uuid: string;
+  type: string;
+  date: string;
+  folio: string;
+  rfc: string;
+  name: string;
+  receiver_rfc: string;
+  description: string;
+  payment_method: string | null;
+  currency: string;
+  total: number;
+}
+
+/** Datos para la lista de recibidos. Sirve para cualquier tipo de comprobante. */
+export function summarizeReceived(raw: string): ReceivedSummary {
+  const xml = normalizeCfdiXml(raw.replace(/^\uFEFF/, ''));
+  const cfdi = parseStampedCfdiXml(xml);
+  const type = (cfdi.tipoComprobante || 'I').slice(0, 1).toUpperCase();
+  const payments: string[] = xml.match(/<(?:[\w.-]+:)?Pago\b[^>]*>/gi) ?? [];
+  return {
+    uuid: cfdi.timbre.uuid.toUpperCase(),
+    type,
+    date: cfdi.fecha.slice(0, 10),
+    folio: (`${cfdi.serie}${cfdi.folio}` || cfdi.timbre.uuid.slice(0, 8).toUpperCase()).slice(0, 60),
+    rfc: unescape(cfdi.emisor.rfc).toUpperCase(),
+    name: (unescape(cfdi.emisor.nombre) || cfdi.emisor.rfc).slice(0, 200),
+    receiver_rfc: unescape(cfdi.receptor.rfc).toUpperCase(),
+    description: unescape(cfdi.conceptos[0]?.descripcion ?? '').slice(0, 200),
+    payment_method: cfdi.metodoPago || null,
+    // Un complemento de pago viene en ceros y moneda XXX: lo que importa es cuánto se pagó.
+    currency: type === 'P' ? attribute(payments[0] ?? '', 'MonedaP') || 'MXN' : cfdi.moneda || 'MXN',
+    total: round2(
+      type === 'P'
+        ? payments.reduce((sum, tag) => sum + Number(attribute(tag, 'Monto') || 0), 0)
+        : Number(cfdi.total || 0),
+    ),
+  };
+}
+
+/** Día en que un complemento liquidó la factura en un solo pago; null si fue en partes o no la menciona. */
+export function settledOn(complement: string, uuid: string): string | null {
+  for (const [payment] of complement.matchAll(/<(?:[\w.-]+:)?Pago\b[^>]*>[\s\S]*?<\/(?:[\w.-]+:)?Pago>/gi)) {
+    const document = (payment.match(/<(?:[\w.-]+:)?DoctoRelacionado\b[^>]*>/gi) ?? []).find(
+      (tag) => attribute(tag, 'IdDocumento').toUpperCase() === uuid,
+    );
+    if (document && Number(attribute(document, 'ImpSaldoInsoluto')) === 0 && attribute(document, 'NumParcialidad') === '1') {
+      return attribute(payment, 'FechaPago').slice(0, 10) || null;
+    }
+  }
+  return null;
 }

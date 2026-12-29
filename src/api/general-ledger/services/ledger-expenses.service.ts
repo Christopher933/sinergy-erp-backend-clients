@@ -78,10 +78,10 @@ export class LedgerExpensesService {
     });
   }
 
-  /** Un borrador por factura, con fecha del pago: en ese mes cuentan el IVA y la DIOT. */
+  /** Un borrador por factura, con fecha del pago: en ese mes cuentan el IVA y la declaración de proveedores. */
   async save(
     tenantId: string,
-    userId: string,
+    userId: string | null,
     fiscalId: string,
     files: Array<{ originalname: string; buffer: Buffer }>,
     rawItems: string,
@@ -120,7 +120,7 @@ export class LedgerExpensesService {
 
   private async createEntry(
     tenantId: string,
-    userId: string,
+    userId: string | null,
     settings: LedgerSettings,
     choice: ExpenseChoice,
     cfdi: ReceivedCfdi,

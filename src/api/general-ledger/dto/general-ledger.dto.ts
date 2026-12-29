@@ -1,5 +1,6 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -214,8 +215,53 @@ export class RemoveFilingDto extends PeriodDto {
 }
 
 export class SatFileDto extends PeriodDto {
-  @IsIn(['catalog', 'trial_balance', 'diot'])
-  kind: 'catalog' | 'trial_balance' | 'diot';
+  @IsIn(['catalog', 'trial_balance', 'diot', 'entries'])
+  kind: 'catalog' | 'trial_balance' | 'diot' | 'entries';
+
+  /** Solo para las pólizas: por qué las pidió el SAT. AF y FC llevan número de orden; DE y CO, de trámite. */
+  @ValidateIf((dto) => dto.kind === 'entries')
+  @IsIn(['AF', 'FC', 'DE', 'CO'], { message: 'Elige por qué pidió el SAT las pólizas' })
+  request_type?: 'AF' | 'FC' | 'DE' | 'CO';
+
+  @ValidateIf((dto) => dto.kind === 'entries')
+  @IsString()
+  @MaxLength(20)
+  request_number?: string;
+}
+
+/** Lee el texto original: la conversión automática vuelve true cualquier texto, hasta 'false'. */
+const formBoolean = ({ obj, key }: { obj: Record<string, unknown>; key: string }) => String(obj[key]) === 'true';
+
+/** Va junto con los archivos .cer y .key de la e.firma. */
+export class SatConnectionDto extends FiscalQueryDto {
+  @IsString()
+  @Length(1, 200, { message: 'Escribe la contraseña de la e.firma' })
+  password: string;
+
+  @Matches(DATE, { message: 'Elige desde qué día traer facturas' })
+  since: string;
+
+  @Transform(formBoolean)
+  @IsBoolean()
+  auto_draft: boolean;
+}
+
+export class SatConnectionOptionsDto extends FiscalQueryDto {
+  @IsBoolean()
+  auto_draft: boolean;
+}
+
+export class ReceivedUuidsDto extends FiscalQueryDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(60, { message: 'Elige hasta 60 facturas a la vez' })
+  @IsUUID(undefined, { each: true })
+  uuids: string[];
+}
+
+export class DismissReceivedDto extends ReceivedUuidsDto {
+  @IsBoolean()
+  dismissed: boolean;
 }
 
 /** Va junto con los XML; `items` es un JSON con lo que se eligió para cada factura. */

@@ -2,6 +2,42 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-29 — Facturas recibidas desde el SAT y pólizas en XML
+
+Por qué: que las facturas de proveedores lleguen solas y que las pólizas estén listas si el SAT las pide.
+
+### Endpoints (`/received`)
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| GET | `/received` (`period`): estado de la conexión y comprobantes del mes | Read |
+| GET | `/received/:uuid/xml` | Read |
+| POST, PUT, DELETE | `/received/connection`: conectar (multipart `certificate`, `private_key`, `password`, `since`, `auto_draft`), cambiar la opción, borrar la e.firma | Configure |
+| POST | `/received/sync`: buscar ahora y reintentar lo que falló | Create |
+| POST | `/received/preview`, `/received/expenses`, `/received/dismiss` | Create |
+
+### Descarga (`services/sat-sync.service.ts`)
+- Servicio de descarga masiva del SAT, versión 1.5. Pide la **e.firma**; con el sello digital el SAT no entrega facturas. Llave y contraseña van cifradas (`ENCRYPTION_KEY`) y no salen por la API.
+- Cada 10 minutos avanza lo pendiente. Pide mes por mes desde el día elegido hasta ayer y vuelve a cubrir los últimos 3 días. Al estar al día pide una vez por día la lista de canceladas de los últimos 90.
+- El SAT tarda de minutos a horas y limita de por vida las solicitudes iguales: cada reintento empieza un segundo antes. Si un periodo trae demasiadas facturas se parte a la mitad.
+- Si el SAT rechaza la e.firma se detiene hasta que alguien la cambie o use «Buscar ahora».
+- No guarda nómina ni comprobantes a nombre de otro RFC.
+- Estados: `pending`, `purchase` (el proveedor existe en Compras), `recorded`, `dismissed`, `other` (complementos y notas de crédito), `cancelled`.
+- `auto_draft` (apagado de inicio): deja el borrador si ya se conoce la cuenta del proveedor y la fecha de pago. La de una factura a crédito sale de su complemento de pago si se liquidó en uno solo.
+
+### Pólizas en XML
+- `GET /closing/file` con `kind=entries`, `request_type` (`AF` revisión, `FC` revisión a un tercero, `DE` devolución, `CO` compensación) y `request_number`. Anexo 24 versión 1.3, validado contra el XSD del SAT. No se envía cada mes.
+- Las facturas de una póliza van en su primer movimiento.
+
+### Cierre
+- Aviso nuevo `received`: facturas del SAT sin registrar o canceladas que siguen en una póliza.
+- `vat_vendor` lista las pólizas que tienen IVA pagado sin factura.
+
+### Tablas
+Migración `1799570000000-sat-received-invoices`: `sat_connections`, `sat_downloads`, `sat_received_invoices`. También cambia las siglas por el nombre completo en las cuentas del catálogo inicial que nadie renombró.
+
+### Pendiente
+Conciliación bancaria, balanza de cierre (mes 13) y complementaria, proveedores extranjeros en la declaración de proveedores. Falta probar la descarga con una e.firma real.
+
 ## 2026-12-29 — Cierre del mes, declaraciones y gastos por XML
 
 Por qué: declarar sin capturar dos veces y dejar solo la revisión en manos de una persona.
@@ -34,9 +70,6 @@ Por qué: declarar sin capturar dos veces y dejar solo la revisión en manos de 
 
 ### Tablas
 Migración `1799510000000-ledger-closing`: tabla `gl_filings` y columnas `gl_settings.auto_generate`, `gl_settings.tax_profile`, `gl_entries.repeat_monthly`, `gl_entries.repeated_from`, `gl_entry_documents.tax_detail`.
-
-### Pendiente
-Descargar solas las facturas recibidas del SAT, conciliación bancaria, pólizas en XML, balanza de cierre (mes 13) y complementaria, proveedores extranjeros en la DIOT.
 
 ## 2026-12-23 — Ejemplos para demostraciones
 

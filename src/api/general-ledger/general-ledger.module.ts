@@ -7,9 +7,14 @@ import { LedgerEntryLine } from '../../entities/general-ledger/ledger-entry-line
 import { LedgerFiling } from '../../entities/general-ledger/ledger-filing.entity';
 import { LedgerPeriod } from '../../entities/general-ledger/ledger-period.entity';
 import { LedgerSettings } from '../../entities/general-ledger/ledger-settings.entity';
+import { ReceivedInvoice } from '../../entities/general-ledger/received-invoice.entity';
+import { SatConnection } from '../../entities/general-ledger/sat-connection.entity';
+import { SatDownload } from '../../entities/general-ledger/sat-download.entity';
 import { AccountingModule } from '../accounting/accounting.module';
+import { FinkokEncryptionService } from '../electronic-invoicing/services/finkok-encryption.service';
 import { RBACModule } from '../rbac/rbac.module';
 import { GeneralLedgerController } from './general-ledger.controller';
+import { ReceivedInvoicesController } from './received-invoices.controller';
 import { LedgerAutomationService } from './services/ledger-automation.service';
 import { LedgerClosingService } from './services/ledger-closing.service';
 import { LedgerEntriesService } from './services/ledger-entries.service';
@@ -17,6 +22,9 @@ import { LedgerExpensesService } from './services/ledger-expenses.service';
 import { LedgerReportsService } from './services/ledger-reports.service';
 import { LedgerSetupService } from './services/ledger-setup.service';
 import { LedgerSourceService } from './services/ledger-source.service';
+import { ReceivedInvoicesService } from './services/received-invoices.service';
+import { SatClientService } from './services/sat-client.service';
+import { SatSyncService } from './services/sat-sync.service';
 
 /** Contabilidad: catálogo de cuentas, pólizas y estado de resultados. */
 @Module({
@@ -29,11 +37,14 @@ import { LedgerSourceService } from './services/ledger-source.service';
       LedgerFiling,
       LedgerPeriod,
       LedgerSettings,
+      ReceivedInvoice,
+      SatConnection,
+      SatDownload,
     ]),
     RBACModule,
     AccountingModule,
   ],
-  controllers: [GeneralLedgerController],
+  controllers: [ReceivedInvoicesController, GeneralLedgerController],
   providers: [
     LedgerSetupService,
     LedgerSourceService,
@@ -42,6 +53,10 @@ import { LedgerSourceService } from './services/ledger-source.service';
     LedgerClosingService,
     LedgerExpensesService,
     LedgerAutomationService,
+    ReceivedInvoicesService,
+    SatClientService,
+    SatSyncService,
+    FinkokEncryptionService,
   ],
 })
 export class GeneralLedgerModule {}

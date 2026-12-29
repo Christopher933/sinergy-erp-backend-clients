@@ -257,7 +257,7 @@ export class GeneralLedgerController {
 
   @Get('closing/file')
   @Can('Read')
-  @ApiOperation({ summary: 'Catálogo o balanza en XML (ZIP) o DIOT en TXT' })
+  @ApiOperation({ summary: 'Catálogo, balanza o pólizas en XML (ZIP), o declaración de proveedores en TXT' })
   async satFile(@Req() req: any, @Query() query: SatFileDto, @Res() res: any): Promise<void> {
     const file = await this.closing.file(req.user.tenant_id, query);
     res.setHeader('Content-Type', file.type);
