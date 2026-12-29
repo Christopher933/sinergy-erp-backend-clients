@@ -8921,6 +8921,20 @@
       "version": "0.0.484",
       "shippedAt": "2026-12-28T15:26:38-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-161539",
+      "at": "2026-12-28T16:15:39-08:00",
+      "scope": "both",
+      "message": "Retorno de unidad queda en una sola sección, por día y por envío: paso 1 mercancía, paso 2 facturas y efectivo, con un solo inicio. Ya no existen Recepción de choferes ni Recepción en Caja por separado.",
+      "status": "shipped",
+      "version": "0.0.485",
+      "shippedAt": "2026-12-28T16:18:29-08:00",
+      "module": "logistics",
+      "requires": [
+        "shippings",
+        "trucks"
+      ]
     }
   ]
 }

@@ -9,36 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.420:0.0.420-1797386832969",
-    "version": "0.0.420",
-    "buildId": "0.0.420-1797386832969",
-    "channel": "frontend",
-    "title": "Versión 0.0.420",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Configuración › Inteligencia artificial: cada empresa pone su proveedor y llave de IA. En Agregar chofer, la IA llena nombre y licencia desde la foto.",
-        "module": "logistics",
-        "moduleLabel": "Logística"
-      }
-    ],
-    "releasedAt": "2026-12-16T02:07:12.969Z"
-  },
-  {
-    "releaseKey": "backend:0.0.386:0.0.386-backend-1797386869759",
-    "version": "0.0.386",
-    "buildId": "0.0.386-backend-1797386869759",
-    "channel": "backend",
-    "title": "Versión 0.0.386",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en ai"
-      }
-    ],
-    "releasedAt": "2026-12-16T02:07:49.759Z"
-  },
-  {
     "releaseKey": "frontend:0.0.421:0.0.421-1797453756192",
     "version": "0.0.421",
     "buildId": "0.0.421-1797453756192",
@@ -3917,5 +3887,39 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-28T23:26:12.898Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.524:0.0.524-1798503435119",
+    "version": "0.0.524",
+    "buildId": "0.0.524-1798503435119",
+    "channel": "frontend",
+    "title": "Versión 0.0.524",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Retorno de unidad queda en una sola sección, por día y por envío: paso 1 mercancía, paso 2 facturas y efectivo, con un solo inicio. Ya no existen Recepción de choferes ni Recepción en Caja por separado.",
+        "module": "logistics",
+        "moduleLabel": "Logística",
+        "requires": [
+          "shippings",
+          "trucks"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-29T00:17:15.119Z"
+  },
+  {
+    "releaseKey": "backend:0.0.485:0.0.485-backend-1798503483076",
+    "version": "0.0.485",
+    "buildId": "0.0.485-backend-1798503483076",
+    "channel": "backend",
+    "title": "Versión 0.0.485",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cambios en facturación"
+      }
+    ],
+    "releasedAt": "2026-12-29T00:18:03.076Z"
   }
 ];

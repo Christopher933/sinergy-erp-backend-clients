@@ -10,7 +10,7 @@ import { sendPdf } from '../utils/send-pdf.util';
 
 const ENTITY = 'DriverReturn';
 
-@ApiTags('Recepción de choferes')
+@ApiTags('Retorno de unidad · Caja')
 @ApiBearerAuth()
 @Controller('tenant/driver-returns')
 @UseGuards(JwtAuthGuard, TenantModuleValidationGuard, PermissionGuard)
@@ -49,7 +49,7 @@ export class DriverReturnController {
   @RequirePermissions({ entityType: ENTITY, action: 'Update' })
   @ApiOperation({ summary: 'El chofer llegó: empezar a recibir' })
   start(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
-    return this.service.start(req.user.tenant_id, id);
+    return this.service.start(req.user.tenant_id, req.user.id, id);
   }
 
   @Post(':id/documents/:documentId')
