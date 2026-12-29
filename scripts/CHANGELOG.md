@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **28 dic** · Cobranza y pagos · Al abrir una remisión, factura o complemento, el botón queda en espera: varios clics ya no abren varios recuadros.
 
 ## Enviados
 

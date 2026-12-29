@@ -9078,6 +9078,16 @@
       "version": "0.0.491",
       "shippedAt": "2026-12-28T17:43:09-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-174847",
+      "at": "2026-12-28T17:48:47-08:00",
+      "scope": "frontend",
+      "message": "Al abrir una remisión, factura o complemento, el botón queda en espera: varios clics ya no abren varios recuadros.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
     }
   ]
 }
