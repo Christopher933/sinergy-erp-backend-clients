@@ -7,6 +7,7 @@ import {
   MaxLength,
   IsNumber,
   Min,
+  IsBoolean,
 } from 'class-validator';
 
 export class CreateTruckDto {
@@ -84,6 +85,21 @@ export class CreateTruckDto {
   @IsOptional()
   @IsEnum(['active', 'inactive'])
   status?: string;
+
+  /** Unidad de un transportista contratado (la carta porte la emite él). */
+  @IsOptional()
+  @IsBoolean()
+  is_external?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  external_carrier_name?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(13)
+  external_carrier_rfc?: string | null;
 
   @IsOptional()
   @IsString()

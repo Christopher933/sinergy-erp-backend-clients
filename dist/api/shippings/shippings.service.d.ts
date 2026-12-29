@@ -265,7 +265,8 @@ export declare class ShippingsService {
     private getRouteOriginFromBranch;
     private getRouteOriginFromShipping;
     private assertCrewNotInRoute;
-    private externalCarrierFields;
+    private carrierFromTruck;
+    private resolveCrewDriver;
     private getActiveTruck;
     listDrivers(tenantId: string, userId?: string, billingBranchId?: string, unrestricted?: boolean): Promise<{
         data: {

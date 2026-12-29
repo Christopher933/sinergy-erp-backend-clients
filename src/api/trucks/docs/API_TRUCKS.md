@@ -4,6 +4,7 @@ CRUD de flota por organización (`tenant_id` del JWT). Mensajes al cliente habla
 
 ## Historial
 
+- 2026-12-29: unidad externa (transportista contratado). Campos `is_external`, `external_carrier_name` (obligatorio si es externa) y `external_carrier_rfc` (opcional, se valida). Al quitar la bandera se limpian. Una unidad externa nunca sale ocupada (`active_shipping_*` en `null`). Migración `1799550000000-external-trucks`.
 - 2026-11-27: `assigned_only=1` con `billing_branch_ids` lista solo unidades de esas sucursales. Sin el flag se sigue incluyendo la unidad sin sucursal. Si el usuario tiene sucursales asignadas, el filtro se cruza con las suyas.
 
 ## Permisos

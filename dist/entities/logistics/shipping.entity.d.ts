@@ -27,6 +27,11 @@ export declare class Shipping {
     is_external_carrier: boolean;
     external_carrier_name: string | null;
     external_carrier_rfc: string | null;
+    external_carta_porte_pdf: string | null;
+    external_carta_porte_xml: string | null;
+    external_carta_porte_uuid: string | null;
+    external_carta_porte_uploaded_at: Date | null;
+    external_carta_porte_uploaded_by: string | null;
     origin_billing_branch: BillingBranch | null;
     origin_billing_branch_id: string | null;
     origin_warehouse: Warehouse | null;

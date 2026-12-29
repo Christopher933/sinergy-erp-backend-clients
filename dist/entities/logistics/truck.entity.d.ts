@@ -21,6 +21,9 @@ export declare class Truck {
     gps_unit_uid: string | null;
     gps_unit_name: string | null;
     status: string;
+    is_external: boolean;
+    external_carrier_name: string | null;
+    external_carrier_rfc: string | null;
     default_billing_branch_id: string | null;
     default_billing_branch?: BillingBranch | null;
     created_at: Date;

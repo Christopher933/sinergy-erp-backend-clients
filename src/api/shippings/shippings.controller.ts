@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -8,9 +10,12 @@ import {
   Query,
   Req,
   Res,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionGuard } from '../rbac/guards/permission.guard';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
@@ -23,6 +28,10 @@ function seesAllBranches(user: any): boolean {
 }
 import { CartaPorteService } from './services/carta-porte.service';
 import { CartaPortePdfService } from './services/carta-porte-pdf.service';
+import {
+  ExternalCartaPorteKind,
+  ExternalCartaPorteService,
+} from './services/external-carta-porte.service';
 import { ShippingDriversService } from './services/shipping-drivers.service';
 import { ShippingStopMoveService } from './services/shipping-stop-move.service';
 import { CreateDriverDto } from './dto/create-driver.dto';
@@ -51,6 +60,7 @@ export class ShippingsController {
     private readonly service: ShippingsService,
     private readonly cartaPorte: CartaPorteService,
     private readonly cartaPortePdf: CartaPortePdfService,
+    private readonly externalCartaPorte: ExternalCartaPorteService,
     private readonly drivers: ShippingDriversService,
     private readonly stopMove: ShippingStopMoveService,
   ) {}
@@ -154,6 +164,49 @@ export class ShippingsController {
       dto.environment,
       dto.distances_km,
     );
+  }
+
+  @Post(':id/external-carta-porte')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Update' })
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'pdf', maxCount: 1 },
+      { name: 'xml', maxCount: 1 },
+    ]),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary: 'Subir la carta porte del transportista externo',
+    description: 'Campos pdf y/o xml. Solo viajes con unidad externa. El XML debe ser un CFDI con complemento Carta Porte.',
+  })
+  uploadExternalCartaPorte(
+    @Param('id') id: string,
+    @UploadedFiles() files: { pdf?: Express.Multer.File[]; xml?: Express.Multer.File[] },
+    @Req() req: any,
+  ) {
+    return this.externalCartaPorte.upload(id, req.user.tenant_id, req.user.id, {
+      pdf: files?.pdf?.[0],
+      xml: files?.xml?.[0],
+    });
+  }
+
+  @Get(':id/external-carta-porte/:kind')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Read' })
+  @ApiOperation({ summary: 'Liga temporal (15 min) al PDF o XML de la carta porte del transportista' })
+  externalCartaPorteUrl(@Param('id') id: string, @Param('kind') kind: string, @Req() req: any) {
+    return this.externalCartaPorte.downloadUrl(id, req.user.tenant_id, this.cartaPorteKind(kind));
+  }
+
+  @Delete(':id/external-carta-porte/:kind')
+  @RequirePermissions({ entityType: 'Shipping', action: 'Update' })
+  @ApiOperation({ summary: 'Quitar el PDF o XML de la carta porte del transportista' })
+  removeExternalCartaPorte(@Param('id') id: string, @Param('kind') kind: string, @Req() req: any) {
+    return this.externalCartaPorte.remove(id, req.user.tenant_id, this.cartaPorteKind(kind));
+  }
+
+  private cartaPorteKind(kind: string): ExternalCartaPorteKind {
+    if (kind !== 'pdf' && kind !== 'xml') throw new BadRequestException('Tipo de archivo no válido');
+    return kind;
   }
 
   @Get(':id/carta-porte/route')
