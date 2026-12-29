@@ -297,7 +297,7 @@ export class LedgerReportsService {
   }
 
   /** Por mes: borradores que faltan por contabilizar y si está cerrado. */
-  private async monthStatus(query: StatementQueryDto) {
+  async monthStatus(query: StatementQueryDto) {
     const params = [query.fiscal_configuration_id, `${query.year}-01`, `${query.year}-12`];
     const [entries, closed] = await Promise.all([
       this.dataSource.query(

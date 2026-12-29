@@ -2,6 +2,42 @@
 
 Catálogo de cuentas, pólizas y estado de resultados por razón social. Base: `/api/tenant/general-ledger`. Módulo `general_ledger`; permisos `general_ledger:ViewMenu | Read | Create | Post | Configure`. Vistas: `src/app/features/general-ledger/docs/UI_GENERAL_LEDGER.md` del frontend.
 
+## 2026-12-29 — Cierre del mes, declaraciones y gastos por XML
+
+Por qué: declarar sin capturar dos veces y dejar solo la revisión en manos de una persona.
+
+### Endpoints
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| GET | `/closing` (`period`): pendientes, IVA, ISR, retenciones, DIOT y fechas límite | Read |
+| GET | `/closing/file` (`period`, `kind` = `catalog`, `trial_balance`, `diot`) | Read |
+| POST | `/closing/vat-entry`: borrador que salda el IVA | Create |
+| PUT | `/closing/profile`: coeficiente, pérdidas e IVA a favor del año | Post |
+| POST, DELETE | `/closing/filings`: anotar o quitar un acuse. No envía nada al SAT | Post |
+| POST | `/expenses/preview`, `/expenses`: leer XML de gastos y guardar un borrador por factura | Create |
+| PUT | `/entries/:id/repeat`: repetir cada mes | Create |
+
+### Archivos para el SAT
+- Catálogo y balanza: Anexo 24 versión 1.3, en ZIP con nombre RFC + año + mes + `CT` o `BN`. Validados contra los XSD del SAT. Solo dos niveles de cuenta.
+- DIOT: 54 campos separados por `|`, sin decimales (instructivo de enero de 2025). Sale de `gl_entry_documents.tax_detail`, que llenan los pagos a proveedores y los gastos por XML. Las pólizas a mano no entran: el cierre avisa cuánto IVA quedó sin factura.
+- La balanza y la DIOT no se descargan si el mes tiene borradores.
+
+### Impuestos (estimación; los confirma el contador)
+- IVA: cobrado menos pagado, con el saldo a favor arrastrado desde enero.
+- ISR: solo régimen 601. Ingresos del año × coeficiente − pérdidas, al 30%, menos los pagos de la cuenta con código 114.01. Otros regímenes no se calculan.
+- Fechas límite sin recorrer por días inhábiles.
+
+### Automático
+- `auto_generate` (apagado de inicio): a las 3:30 de Tijuana rehace los borradores del mes y, hasta el día 20, los del anterior. Nunca contabiliza ni toca meses cerrados.
+- `repeat_monthly`: la póliza se copia una vez por mes, el mismo día, cambiando el mes en el concepto.
+- Gastos: valida que la factura sea de la empresa y no esté ya en otra póliza, y propone la cuenta usada la última vez con ese RFC. Se fecha el día del pago.
+
+### Tablas
+Migración `1799510000000-ledger-closing`: tabla `gl_filings` y columnas `gl_settings.auto_generate`, `gl_settings.tax_profile`, `gl_entries.repeat_monthly`, `gl_entries.repeated_from`, `gl_entry_documents.tax_detail`.
+
+### Pendiente
+Descargar solas las facturas recibidas del SAT, conciliación bancaria, pólizas en XML, balanza de cierre (mes 13) y complementaria, proveedores extranjeros en la DIOT.
+
 ## 2026-12-23 — Ejemplos para demostraciones
 
 - `scripts/ledger-examples.js <razón social>` inicia la contabilidad (compras directo al costo) y captura noviembre y diciembre con nombres ficticios y el prefijo «EJEMPLO ·».

@@ -72,6 +72,14 @@ export class LedgerEntry {
   @Column({ type: 'varchar', length: 200, nullable: true })
   cancel_reason: string | null;
 
+  /** Se copia como borrador en cada mes siguiente (renta, nómina, depreciación). */
+  @Column({ type: 'tinyint', width: 1, default: 0 })
+  repeat_monthly: boolean;
+
+  /** Póliza de la que se copió. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  repeated_from: string | null;
+
   @OneToMany(() => LedgerEntryLine, (line) => line.entry)
   lines: LedgerEntryLine[];
 

@@ -16,6 +16,7 @@ import {
   creditNotePostings,
   MethodAmounts,
   outflowPostings,
+  paidTaxDetail,
   purchasePostings,
   RateBase,
   round2,
@@ -210,14 +211,7 @@ export class LedgerSourceService {
        ) received WHERE date BETWEEN ? AND ?`,
       scope,
     );
-    const bases = await this.rateBases(
-      rows.map((row) => row.id),
-      `SELECT purchase_order_batch_id AS owner,
-              COALESCE(received_original_iva_percentage, iva_percentage) AS rate,
-              SUM(COALESCE(received_line_subtotal, line_subtotal, 0)) AS base
-       FROM inv_s_purchase_order_batch_detail WHERE purchase_order_batch_id IN (?)
-       GROUP BY purchase_order_batch_id, COALESCE(received_original_iva_percentage, iva_percentage)`,
-    );
+    const bases = await this.purchaseBases(rows.map((row) => row.id));
     for (const row of rows) {
       const purchase = this.purchaseAmounts(row, rates);
       if (!purchase) {
@@ -354,6 +348,7 @@ export class LedgerSourceService {
          AND po.general_status <> 'Cancelada'`,
       scope,
     );
+    const bases = await this.purchaseBases(rows.map((row) => row.id));
     for (const row of rows) {
       const usdOrder = isUsd(row.payment_currency);
       const usdPaid = isUsd(row.paid_currency);
@@ -389,6 +384,18 @@ export class LedgerSourceService {
           vat: purchase.vat,
           ieps: purchase.ieps,
         }),
+        // Un anticipo todavía no se reporta: no hay compra recibida ni IVA acreditable.
+        tax_detail: owed
+          ? paidTaxDetail({
+              amount,
+              order_total: purchase.total,
+              vat: purchase.vat,
+              ieps: purchase.ieps,
+              rate: purchase.rate,
+              rates: bases.get(row.id) ?? [],
+              foreign: row.vendor_type === 'INTERNATIONAL',
+            })
+          : undefined,
       });
     }
   }
@@ -508,6 +515,18 @@ export class LedgerSourceService {
     return map;
   }
 
+  /** Lo recibido de cada compra por tasa de IVA. */
+  private purchaseBases(ids: string[]): Promise<Map<string, RateBase[]>> {
+    return this.rateBases(
+      ids,
+      `SELECT purchase_order_batch_id AS owner,
+              COALESCE(received_original_iva_percentage, iva_percentage) AS rate,
+              SUM(COALESCE(received_line_subtotal, line_subtotal, 0)) AS base
+       FROM inv_s_purchase_order_batch_detail WHERE purchase_order_batch_id IN (?)
+       GROUP BY purchase_order_batch_id, COALESCE(received_original_iva_percentage, iva_percentage)`,
+    );
+  }
+
   private async rateBases(ids: string[], sql: string): Promise<Map<string, RateBase[]>> {
     const map = new Map<string, RateBase[]>();
     if (!ids.length) return map;
@@ -543,7 +562,7 @@ type RateFinder = (date: string) => number;
 const NO_RATE = 'Falta el tipo de cambio de ese día';
 
 const VENDOR_COLUMNS =
-  "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc";
+  "COALESCE(NULLIF(v.razon_social, ''), NULLIF(v.legal_name, ''), NULLIF(v.company_name, ''), v.name) AS vendor_name, COALESCE(NULLIF(v.rfc, ''), v.tax_id) AS vendor_rfc, v.vendor_type";
 
 function methodOf(method: unknown): keyof MethodAmounts {
   const text = String(method ?? '').toLowerCase();

@@ -9088,6 +9088,46 @@
       "version": "0.0.492",
       "shippedAt": "2026-12-28T17:52:16-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261229-033110",
+      "at": "2026-12-29T03:31:10-08:00",
+      "scope": "both",
+      "message": "Contabilidad estrena «Cierre del mes»: qué falta antes de declarar, cuánto sale de IVA, ISR y retenciones, y cuándo vence cada declaración.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
+    },
+    {
+      "id": "20261229-033111",
+      "at": "2026-12-29T03:31:11-08:00",
+      "scope": "both",
+      "message": "Descarga el catálogo y la balanza en XML para el Buzón Tributario y el archivo de la DIOT, listos para subir al SAT.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
+    },
+    {
+      "id": "20261229-033111-2",
+      "at": "2026-12-29T03:31:11-08:00",
+      "scope": "both",
+      "message": "Sube los XML de tus gastos y queda una póliza en borrador por factura; recuerda la cuenta que usaste con cada proveedor.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
+    },
+    {
+      "id": "20261229-033111-3",
+      "at": "2026-12-29T03:31:11-08:00",
+      "scope": "both",
+      "message": "Las pólizas pueden prepararse solas cada noche (se enciende en Configuración) y las fijas, como renta o nómina, se repiten cada mes.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "general-ledger"
     }
   ]
 }

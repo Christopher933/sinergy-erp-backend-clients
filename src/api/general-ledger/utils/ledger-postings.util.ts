@@ -1,3 +1,4 @@
+import type { LedgerTaxDetail } from '../../../entities/general-ledger/ledger-entry-document.entity';
 import type {
   LedgerConcept,
   LedgerGrouping,
@@ -37,6 +38,8 @@ export interface SourceDocument {
   billing_branch_id: string | null;
   total: number;
   postings: Posting[];
+  /** Solo pagos a proveedores: lo que se reporta en la DIOT. */
+  tax_detail?: LedgerTaxDetail;
 }
 
 export interface PlannedEntry {
@@ -231,6 +234,36 @@ export function vendorPaymentPostings(input: {
   ]);
 }
 
+/** Bases e IVA de lo pagado a un proveedor, en pesos y en proporción a lo que cubre el pago. */
+export function paidTaxDetail(input: {
+  amount: number;
+  order_total: number;
+  vat: number;
+  ieps: number;
+  rate: number;
+  rates: RateBase[];
+  foreign: boolean;
+}): LedgerTaxDetail {
+  const share = input.order_total > 0 ? Math.min(1, input.amount / input.order_total) : 0;
+  const net = round2((input.order_total - input.vat - input.ieps) * share * input.rate);
+  // Sin IVA todo es tasa 0, igual que en la póliza de la compra.
+  const base = splitBase(net, input.vat ? input.rates : []);
+  const vat = round2(taxShare(input.vat, input.amount, input.order_total) * input.rate);
+  const weight = base['16'] * 0.16 + base['8'] * 0.08;
+  const vat16 = weight ? round2((vat * base['16'] * 0.16) / weight) : 0;
+  return {
+    operation: '02',
+    foreign: input.foreign,
+    base_16: base['16'],
+    base_8: base['8'],
+    base_0: base['0'],
+    exempt: 0,
+    vat_16: vat16,
+    vat_8: round2(vat - vat16),
+    vat_withheld: 0,
+  };
+}
+
 export const outflowPostings = (amount: number, isVoucher: boolean): Posting[] =>
   balance([debit(isVoucher ? 'cash_voucher' : 'cash_expense', amount), credit('cash', amount)]);
 
@@ -246,6 +279,38 @@ export function addDays(date: string, days: number): string {
   const value = new Date(`${date}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
+}
+
+/** El mismo día en otro mes; si no existe (31 de febrero), el último. */
+export function sameDay(date: string, period: string): string {
+  const [year, month] = period.split('-').map(Number);
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${period}-${String(Math.min(Number(date.slice(8, 10)), last)).padStart(2, '0')}`;
+}
+
+const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** «Nómina de noviembre» pasa a «Nómina de diciembre» al repetirse. */
+export function moveMonthName(concept: string, from: string, to: string): string {
+  const name = (period: string) => MONTH_NAMES[Number(period.slice(5)) - 1];
+  return concept
+    .replace(new RegExp(`\\b${name(from)}\\b`, 'gi'), (match) =>
+      match === match.toUpperCase() ? name(to).toUpperCase() : name(to),
+    )
+    .replace(new RegExp(`\\b${from.slice(0, 4)}\\b`, 'g'), to.slice(0, 4));
 }
 
 function mondayOf(date: string): string {

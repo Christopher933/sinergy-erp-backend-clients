@@ -4,12 +4,16 @@ import { LedgerAccount } from '../../entities/general-ledger/ledger-account.enti
 import { LedgerEntry } from '../../entities/general-ledger/ledger-entry.entity';
 import { LedgerEntryDocument } from '../../entities/general-ledger/ledger-entry-document.entity';
 import { LedgerEntryLine } from '../../entities/general-ledger/ledger-entry-line.entity';
+import { LedgerFiling } from '../../entities/general-ledger/ledger-filing.entity';
 import { LedgerPeriod } from '../../entities/general-ledger/ledger-period.entity';
 import { LedgerSettings } from '../../entities/general-ledger/ledger-settings.entity';
 import { AccountingModule } from '../accounting/accounting.module';
 import { RBACModule } from '../rbac/rbac.module';
 import { GeneralLedgerController } from './general-ledger.controller';
+import { LedgerAutomationService } from './services/ledger-automation.service';
+import { LedgerClosingService } from './services/ledger-closing.service';
 import { LedgerEntriesService } from './services/ledger-entries.service';
+import { LedgerExpensesService } from './services/ledger-expenses.service';
 import { LedgerReportsService } from './services/ledger-reports.service';
 import { LedgerSetupService } from './services/ledger-setup.service';
 import { LedgerSourceService } from './services/ledger-source.service';
@@ -22,6 +26,7 @@ import { LedgerSourceService } from './services/ledger-source.service';
       LedgerEntry,
       LedgerEntryDocument,
       LedgerEntryLine,
+      LedgerFiling,
       LedgerPeriod,
       LedgerSettings,
     ]),
@@ -29,6 +34,14 @@ import { LedgerSourceService } from './services/ledger-source.service';
     AccountingModule,
   ],
   controllers: [GeneralLedgerController],
-  providers: [LedgerSetupService, LedgerSourceService, LedgerEntriesService, LedgerReportsService],
+  providers: [
+    LedgerSetupService,
+    LedgerSourceService,
+    LedgerEntriesService,
+    LedgerReportsService,
+    LedgerClosingService,
+    LedgerExpensesService,
+    LedgerAutomationService,
+  ],
 })
 export class GeneralLedgerModule {}

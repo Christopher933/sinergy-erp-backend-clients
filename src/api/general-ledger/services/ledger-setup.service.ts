@@ -23,7 +23,7 @@ export class LedgerSetupService {
   async assertFiscal(tenantId: string, fiscalId: string): Promise<FiscalConfiguration> {
     const fiscal = await this.dataSource.getRepository(FiscalConfiguration).findOne({
       where: { id: fiscalId, tenant_id: tenantId },
-      select: ['id', 'razon_social', 'rfc'],
+      select: ['id', 'razon_social', 'rfc', 'fiscal_regime', 'persona_type'],
     });
     if (!fiscal) throw new NotFoundException('No se encontró la razón social');
     return fiscal;
@@ -109,6 +109,7 @@ export class LedgerSetupService {
     settings.numbering = dto.numbering ?? settings.numbering;
     settings.customer_accounts = dto.customer_accounts ?? settings.customer_accounts;
     settings.vendor_accounts = dto.vendor_accounts ?? settings.vendor_accounts;
+    settings.auto_generate = dto.auto_generate ?? settings.auto_generate;
     settings.updated_by = userId;
     return this.dataSource.getRepository(LedgerSettings).save(settings);
   }
@@ -156,6 +157,32 @@ export class LedgerSetupService {
       is_active: dto.is_active,
     });
     return repo.save(account);
+  }
+
+  /** Cuenta de movimientos con ese código del catálogo inicial. Si la empresa no la tiene, se crea. */
+  async ensureAccount(settings: LedgerSettings, code: string, manager = this.dataSource.manager): Promise<string> {
+    const base = BASE_CHART.find((item) => item.code === code)!;
+    const scope = { tenant_id: settings.tenant_id, fiscal_configuration_id: settings.fiscal_configuration_id };
+    // Primero por código agrupador: la empresa pudo cambiar su numeración.
+    const existing =
+      (await manager.findOneBy(LedgerAccount, { ...scope, sat_code: base.sat, is_postable: true, is_active: true })) ??
+      (await manager.findOneBy(LedgerAccount, { ...scope, code, is_postable: true, is_active: true }));
+    if (existing) return existing.id;
+    const parent = await manager.findOneBy(LedgerAccount, { ...scope, code: code.split('-')[0] });
+    const id = randomUUID();
+    await manager.insert(LedgerAccount, {
+      ...scope,
+      id,
+      parent_id: parent?.id ?? null,
+      code,
+      name: base.name,
+      type: base.type,
+      nature: base.nature,
+      statement_section: base.section ?? null,
+      sat_code: base.sat,
+      is_postable: true,
+    });
+    return id;
   }
 
   /** La cuenta que agrupa debe existir y no puede ser la misma cuenta ni una de sus hijas. */

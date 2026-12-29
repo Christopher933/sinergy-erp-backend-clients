@@ -2,6 +2,19 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } 
 import type { LedgerSourceType } from '../../api/general-ledger/general-ledger.constants';
 import { LedgerEntry } from './ledger-entry.entity';
 
+export interface LedgerTaxDetail {
+  /** Tipo de operación de la DIOT: 02 bienes, 03 servicios profesionales, 06 renta, 85 otros. */
+  operation: string;
+  foreign: boolean;
+  base_16: number;
+  base_8: number;
+  base_0: number;
+  exempt: number;
+  vat_16: number;
+  vat_8: number;
+  vat_withheld: number;
+}
+
 /** Documento que respalda la póliza (orden, compra, pago…) con su CFDI si lo tiene. */
 @Entity('gl_entry_documents')
 @Index('idx_gl_document_entry', ['entry_id'])
@@ -47,4 +60,8 @@ export class LedgerEntryDocument {
 
   @Column({ type: 'decimal', precision: 16, scale: 2, default: 0 })
   total: number;
+
+  /** Bases e IVA de lo pagado a un proveedor. De aquí sale la DIOT. */
+  @Column({ type: 'json', nullable: true })
+  tax_detail: LedgerTaxDetail | null;
 }

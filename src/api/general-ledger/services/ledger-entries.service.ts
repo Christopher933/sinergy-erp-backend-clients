@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { DataSource, EntityManager, In } from 'typeorm';
+import { DataSource, EntityManager, In, LessThan, Not } from 'typeorm';
 import { LedgerAccount } from '../../../entities/general-ledger/ledger-account.entity';
 import { LedgerEntry } from '../../../entities/general-ledger/ledger-entry.entity';
 import { LedgerEntryDocument } from '../../../entities/general-ledger/ledger-entry-document.entity';
@@ -16,7 +16,7 @@ import type {
   SaveEntryDto,
 } from '../dto/general-ledger.dto';
 import { ENTRY_TYPE_LABELS, LedgerRule, LedgerRuleKey } from '../general-ledger.constants';
-import { buildLines, planEntries, shortDate, SourceDocument, totals } from '../utils/ledger-postings.util';
+import { buildLines, moveMonthName, planEntries, sameDay, shortDate, SourceDocument, totals } from '../utils/ledger-postings.util';
 import { AccountResolver, LedgerSetupService } from './ledger-setup.service';
 import { LedgerSourceService, SourceIssue, SourceResult } from './ledger-source.service';
 
@@ -154,7 +154,7 @@ export class LedgerEntriesService {
    * Arma los borradores del mes. Los borradores generados se rehacen con los datos de hoy; los editados
    * a mano y las pólizas contabilizadas no se tocan, y sus documentos no se repiten.
    */
-  async generate(tenantId: string, userId: string, dto: GenerateEntriesDto) {
+  async generate(tenantId: string, userId: string | null, dto: GenerateEntriesDto) {
     const settings = await this.setup.requireSettings(tenantId, dto.fiscal_configuration_id);
     const active = activeRules(settings);
     const rules = active.filter((rule) => !dto.rules?.length || dto.rules.includes(rule.key));
@@ -218,11 +218,104 @@ export class LedgerEntriesService {
       await insertInParts(manager, LedgerEntry, entries);
       await insertInParts(manager, LedgerEntryLine, lines);
       await insertInParts(manager, LedgerEntryDocument, documents);
-      return { entries: entries.length, documents: documents.length };
+      const repeated = await this.repeatEntries(manager, settings, dto.period, userId);
+      return { entries: entries.length + repeated, documents: documents.length };
     });
   }
 
-  async save(tenantId: string, userId: string, dto: SaveEntryDto, id?: string) {
+  /** Copia al mes las pólizas que se repiten y que todavía no tienen su copia. Devuelve cuántas creó. */
+  private async repeatEntries(
+    manager: EntityManager,
+    settings: LedgerSettings,
+    period: string,
+    userId: string | null,
+  ): Promise<number> {
+    const originals = await manager.find(LedgerEntry, {
+      where: {
+        fiscal_configuration_id: settings.fiscal_configuration_id,
+        repeat_monthly: true,
+        status: Not('cancelled'),
+        period: LessThan(period),
+      },
+      relations: ['lines'],
+    });
+    if (!originals.length) return 0;
+    const copies = await manager.find(LedgerEntry, {
+      where: { repeated_from: In(originals.map((entry) => entry.id)), period, status: Not('cancelled') },
+      select: ['id', 'repeated_from'],
+    });
+    const done = new Set(copies.map((copy) => copy.repeated_from));
+    const missing = originals.filter((entry) => !done.has(entry.id));
+    const entries: Array<Partial<LedgerEntry>> = [];
+    const lines: Array<Partial<LedgerEntryLine>> = [];
+    for (const original of missing) {
+      const id = randomUUID();
+      entries.push({
+        id,
+        tenant_id: original.tenant_id,
+        fiscal_configuration_id: original.fiscal_configuration_id,
+        type: original.type,
+        date: sameDay(original.date, period),
+        period,
+        concept: moveMonthName(original.concept, original.period, period),
+        status: 'draft',
+        // Se trata como capturada a mano: generar otra vez no borra los cambios que se le hagan.
+        is_edited: true,
+        total_debit: original.total_debit,
+        total_credit: original.total_credit,
+        repeated_from: original.id,
+        created_by: userId,
+      });
+      lines.push(
+        ...original.lines.map((line) => ({
+          id: randomUUID(),
+          entry_id: id,
+          line_number: line.line_number,
+          account_id: line.account_id,
+          reference: line.reference,
+          description: line.description,
+          debit: line.debit,
+          credit: line.credit,
+          billing_branch_id: line.billing_branch_id,
+        })),
+      );
+    }
+    await insertInParts(manager, LedgerEntry, entries);
+    await insertInParts(manager, LedgerEntryLine, lines);
+    return entries.length;
+  }
+
+  /** Solo se repite lo capturado a mano; lo que viene de la operación ya se genera solo. */
+  async setRepeat(tenantId: string, id: string, repeat: boolean) {
+    const entry = await this.find(tenantId, id);
+    if (repeat && (entry.rule_key || entry.document_count)) {
+      throw new BadRequestException('Esta póliza ya sale sola de sus documentos: no hace falta repetirla');
+    }
+    if (repeat && entry.repeated_from) {
+      throw new BadRequestException('Es la copia de una póliza que ya se repite. Cámbialo en la original');
+    }
+    if (repeat && entry.status === 'cancelled') throw new BadRequestException('La póliza está cancelada');
+    await this.dataSource.getRepository(LedgerEntry).update(id, { repeat_monthly: repeat });
+    return this.detail(tenantId, id);
+  }
+
+  /** Borrador ligado a su comprobante. Los dos se guardan o no se guarda ninguno. */
+  async createWithDocument(
+    tenantId: string,
+    userId: string,
+    dto: SaveEntryDto,
+    document: Partial<LedgerEntryDocument>,
+  ) {
+    return this.save(tenantId, userId, dto, undefined, document);
+  }
+
+  async save(
+    tenantId: string,
+    userId: string,
+    dto: SaveEntryDto,
+    id?: string,
+    document?: Partial<LedgerEntryDocument>,
+  ) {
     const settings = await this.setup.requireSettings(tenantId, dto.fiscal_configuration_id);
     const sum = totals(dto.lines);
     const period = dto.date.slice(0, 7);
@@ -254,6 +347,7 @@ export class LedgerEntriesService {
         is_edited: true,
         total_debit: sum.debit,
         total_credit: sum.credit,
+        ...(document ? { document_count: 1 } : {}),
       });
       await manager.save(LedgerEntry, entry);
       await manager.delete(LedgerEntryLine, { entry_id: entry.id });
@@ -272,6 +366,7 @@ export class LedgerEntriesService {
           billing_branch_id: line.billing_branch_id ?? null,
         })),
       );
+      if (document) await manager.insert(LedgerEntryDocument, { ...document, entry_id: entry.id } as object);
       return entry.id;
     });
     return this.detail(tenantId, savedId);
@@ -588,6 +683,7 @@ function documentRow(entryId: string, document: SourceDocument): Partial<LedgerE
     rfc: document.rfc?.slice(0, 20) ?? null,
     name: document.name.slice(0, 200),
     total: document.total,
+    tax_detail: document.tax_detail ?? null,
   };
 }
 
@@ -606,6 +702,8 @@ function entryView(entry: LedgerEntry) {
     total_debit: Number(entry.total_debit),
     total_credit: Number(entry.total_credit),
     document_count: entry.document_count,
+    repeat_monthly: !!entry.repeat_monthly,
+    repeated_from: entry.repeated_from ?? null,
   };
 }
 

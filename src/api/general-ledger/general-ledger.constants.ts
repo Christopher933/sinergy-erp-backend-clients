@@ -22,7 +22,8 @@ export type LedgerSourceType =
   | 'order_payment'
   | 'advance'
   | 'vendor_payment'
-  | 'cash_outflow';
+  | 'cash_outflow'
+  | 'received_cfdi';
 
 /** payment: un pago al mismo proveedor, el mismo día y con la misma referencia, aunque cubra varias facturas. */
 export type LedgerGrouping = 'document' | 'day' | 'week' | 'month' | 'due_date' | 'payment';
@@ -94,6 +95,9 @@ export const DEFAULT_RULES: LedgerRule[] = [
   { key: 'cash_outflows', enabled: true, entry_type: 'expense', grouping: 'day', detail: 'document', concept: 'SALIDAS DE CAJA DEL {fecha}' },
 ];
 
+/** Marca de la póliza que salda el IVA del mes. No es una regla: se crea desde el cierre. */
+export const VAT_SETTLEMENT = 'vat_settlement';
+
 export interface BaseAccount {
   code: string;
   name: string;
@@ -163,6 +167,9 @@ export const BASE_CHART: BaseAccount[] = [
   { code: '213-003', name: 'ISR por pagar', type: 'liability', nature: 'credit', sat: '213.03' },
   { code: '216', name: 'Impuestos retenidos', type: 'liability', nature: 'credit', sat: '216' },
   { code: '216-001', name: 'ISR retenido por sueldos', type: 'liability', nature: 'credit', sat: '216.01' },
+  { code: '216-004', name: 'ISR retenido por honorarios', type: 'liability', nature: 'credit', sat: '216.04' },
+  { code: '216-003', name: 'ISR retenido por arrendamiento', type: 'liability', nature: 'credit', sat: '216.03' },
+  { code: '216-010', name: 'IVA retenido', type: 'liability', nature: 'credit', sat: '216.10' },
   { code: '252', name: 'Cuentas por pagar a largo plazo', type: 'liability', nature: 'credit', sat: '252' },
   { code: '252-001', name: 'Créditos bancarios a largo plazo', type: 'liability', nature: 'credit', sat: '252' },
   { code: '301', name: 'Capital social', type: 'equity', nature: 'credit', sat: '301' },

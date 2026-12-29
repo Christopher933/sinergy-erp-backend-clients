@@ -15,10 +15,12 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import type { StatementSection, LedgerAccountType } from '../../../entities/general-ledger/ledger-account.entity';
 import type { LedgerEntryStatus, LedgerEntryType } from '../../../entities/general-ledger/ledger-entry.entity';
+import type { LedgerFilingKind } from '../../../entities/general-ledger/ledger-filing.entity';
 import type { LedgerConcept, LedgerRule, LedgerRuleKey } from '../general-ledger.constants';
 
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -153,6 +155,82 @@ export class SettingsDto extends FiscalQueryDto {
   @IsOptional()
   @IsArray()
   rules?: LedgerRule[];
+
+  @IsOptional()
+  @IsBoolean()
+  auto_generate?: boolean;
+}
+
+export class RepeatEntryDto {
+  @IsBoolean()
+  repeat: boolean;
+}
+
+export class TaxProfileDto extends FiscalQueryDto {
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  year: number;
+
+  /** null = todavía no se tiene. */
+  @ValidateIf((dto: TaxProfileDto) => dto.profit_coefficient !== null)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(1, { message: 'El coeficiente va de 0 a 1, por ejemplo 0.0850' })
+  profit_coefficient: number | null;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  tax_losses: number;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  vat_credit: number;
+}
+
+const FILING_KINDS: LedgerFilingKind[] = ['monthly_taxes', 'diot', 'catalog', 'trial_balance', 'annual'];
+
+export class FilingDto extends PeriodDto {
+  @IsIn(FILING_KINDS)
+  kind: LedgerFilingKind;
+
+  @Matches(DATE, { message: 'La fecha no es válida' })
+  filed_on: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  reference?: string | null;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  amount?: number | null;
+}
+
+export class RemoveFilingDto extends PeriodDto {
+  @IsIn(FILING_KINDS)
+  kind: LedgerFilingKind;
+}
+
+export class SatFileDto extends PeriodDto {
+  @IsIn(['catalog', 'trial_balance', 'diot'])
+  kind: 'catalog' | 'trial_balance' | 'diot';
+}
+
+/** Va junto con los XML; `items` es un JSON con lo que se eligió para cada factura. */
+export class SaveExpensesDto extends FiscalQueryDto {
+  @IsString()
+  @MaxLength(60000)
+  items: string;
+}
+
+export interface ExpenseChoice {
+  uuid: string;
+  account_id: string;
+  paid_with: 'bank' | 'cash';
+  paid_on: string;
+  operation: string;
 }
 
 export class SaveAccountDto extends FiscalQueryDto {
