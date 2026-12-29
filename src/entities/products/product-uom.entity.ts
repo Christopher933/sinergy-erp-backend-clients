@@ -33,7 +33,17 @@ export class ProductUoM {
   @Column()
   uom_catalog_id: string;
 
-  @Column({ type: 'int', default: 1 })
+  /** Cuántas unidades base contiene. Acepta decimales (caja de 9.4 kg, libra de 0.4536 kg). */
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 4,
+    default: 1,
+    transformer: {
+      to: (value?: number) => value,
+      from: (value: string | number | null) => (value === null || value === undefined ? value : Number(value)),
+    },
+  })
   factor: number;
 
   @Column({ default: false })

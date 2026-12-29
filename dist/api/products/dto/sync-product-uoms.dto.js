@@ -33,10 +33,10 @@ __decorate([
     __metadata("design:type", String)
 ], SyncProductUoMItemDto.prototype, "uom_catalog_id", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 9, description: 'Cuántas unidades base contiene (entero ≥ 1). La base siempre es 1.' }),
+    (0, swagger_1.ApiProperty)({ example: 9.4, description: 'Cuántas unidades base contiene (hasta 4 decimales). La base siempre es 1.' }),
     (0, class_transformer_1.Type)(() => Number),
-    (0, class_validator_1.IsInt)(),
-    (0, class_validator_1.Min)(1),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 4 }),
+    (0, class_validator_1.Min)(0.0001),
     __metadata("design:type", Number)
 ], SyncProductUoMItemDto.prototype, "factor", void 0);
 __decorate([

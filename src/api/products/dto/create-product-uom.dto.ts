@@ -8,11 +8,11 @@ export class CreateProductUoMDto {
   @IsUUID()
   uom_catalog_id: string;
 
-  @ApiProperty({ example: 24, description: 'Factor de conversión (entero)' })
+  @ApiProperty({ example: 9.4, description: 'Factor de conversión (hasta 4 decimales)' })
   @IsNotEmpty()
   @Type(() => Number)
-  @IsNumber()
-  @Min(1)
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0.0001)
   factor: number;
 
   @ApiProperty({ example: true, description: 'Es la unidad base del producto' })

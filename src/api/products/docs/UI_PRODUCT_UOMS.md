@@ -1,5 +1,11 @@
 # UI — Unidades del producto (product_uoms)
 
+## 2026-12-29 — Equivalencias con decimales
+
+- El factor de una unidad acepta hasta 4 decimales (caja de 9.4 kg, libra de 0.4536 kg). Antes solo enteros y 9.4 se guardaba como 9.
+- `product_uoms.factor` pasa de `int` a `decimal(12,4)` (migración `1799580000000`). Los valores que ya había no cambian.
+- Cotizaciones y órdenes redondean a 3 decimales la cantidad convertida a la unidad base.
+
 ## 2026-12-08 — PRD-05: flujo de unidades arreglado
 
 Problemas en Verdulería: "no puedo borrar una unidad", "la crea y luego no la deja editar".

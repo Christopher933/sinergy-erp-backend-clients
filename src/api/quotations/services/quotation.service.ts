@@ -925,7 +925,7 @@ export class QuotationService {
       const factor = productUomRow.factor || 1;
       line.quantity_base_uom = productUomRow.is_base
         ? Number(line.quantity)
-        : Number(line.quantity) * factor;
+        : Number((Number(line.quantity) * factor).toFixed(3));
 
       const discountAmounts = await this.resolveLineDiscountAmounts(
         tenantId,
@@ -1428,7 +1428,7 @@ export class QuotationService {
       const factor = productUomRow.factor || 1;
       const qty_base = productUomRow.is_base
         ? Number(item.quantity)
-        : Number(item.quantity) * factor;
+        : Number((Number(item.quantity) * factor).toFixed(3));
 
       const detail = qr.manager.create(QuotationDetail, {
         id: uuidv4(),
