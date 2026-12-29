@@ -6,7 +6,14 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **28 dic** · Órdenes de venta · Las órdenes que esperan autorización de crédito se marcan en la lista, en el detalle y en Mesa de Control.
+- **28 dic** · Clientes · El perfil del cliente, en Crédito, muestra cada cuándo se le envía su estado de cuenta.
+- **28 dic** · Cobranza y pagos · Estados de cuenta programados: cada cuándo se envía el de cada cliente y lista de los que tocan hoy.
+- **28 dic** · Cobranza y pagos · Autorizar crédito: la orden a crédito con saldo vencido o sobre el límite espera a Cobranza, que la autoriza sola o con un acuerdo de pago. Se enciende por empresa.
+- **28 dic** · Cobranza y pagos · Facturar remisiones: sección propia con las remisiones de todos los clientes y fechas programadas para saber a quién le toca.
+- **28 dic** · Cobranza y pagos · Aplicar pagos muestra solo facturas, con su folio CN o CR. Escribe el total recibido y se reparte solo; solo las PPD llevan complemento.
 
 ## Enviados
 

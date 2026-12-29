@@ -8,12 +8,19 @@ export interface ApplicationCompany {
   name: string;
   rfc: string | null;
   branches: number;
-  /** En pesos; lo de dólares va aparte. */
+  /** En pesos; lo de dólares va aparte. Con remisiones, lo que falta facturar. */
   pending: number;
   pending_usd: number;
   overdue: number;
   invoices: number;
   remissions: number;
+}
+
+export type ApplicationKind = 'invoice' | 'remission';
+
+/** Facturas con saldo para cobranza; ventas sin factura, pagadas o no, para facturar. */
+export function isApplicationDocument(document: Pick<ReceivableDocument, 'invoice' | 'balance'>, kind: ApplicationKind): boolean {
+  return kind === 'invoice' ? !!document.invoice && document.balance > 0.009 : !document.invoice;
 }
 
 /** Primer día del mes anterior: hasta ahí se buscan remisiones pagadas sin facturar. */
@@ -28,11 +35,14 @@ export function buildApplicationCompanies(
   parties: Map<number, ReceivableParty>,
   today: string,
   search?: string,
+  kind: ApplicationKind = 'invoice',
 ): ApplicationCompany[] {
   const term = search?.trim().toLowerCase();
   const groups = new Map<string, { row: ApplicationCompany; branches: Set<number>; invoices: Set<string>; matches: boolean }>();
   for (const document of documents) {
-    if (document.balance <= 0.009 && document.invoice) continue;
+    if (!isApplicationDocument(document, kind)) continue;
+    // Una remisión se factura completa aunque ya tenga abonos.
+    const amount = kind === 'remission' ? document.total : document.balance;
     const party = parties.get(document.customer_id);
     if (!party) continue;
     const key = receivableGroupKey(party);
@@ -60,9 +70,9 @@ export function buildApplicationCompanies(
     }
     const { row } = group;
     group.branches.add(party.customer_id);
-    if (document.currency === 'USD') row.pending_usd = roundDebtMoney(row.pending_usd + document.balance);
+    if (document.currency === 'USD') row.pending_usd = roundDebtMoney(row.pending_usd + amount);
     else {
-      row.pending = roundDebtMoney(row.pending + document.balance);
+      row.pending = roundDebtMoney(row.pending + amount);
       if (daysBetween(document.due_date, today) > 0) row.overdue = roundDebtMoney(row.overdue + document.balance);
     }
     if (document.invoice_id) group.invoices.add(document.invoice_id);

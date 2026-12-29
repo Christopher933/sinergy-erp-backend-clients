@@ -35,6 +35,8 @@ import { ReceivablePaymentService } from './services/receivable-payment.service'
 import { ReceivablesExportService } from './services/receivables-export.service';
 import { ReceivablesService } from './services/receivables.service';
 import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
+import { CustomerSchedulesController } from './customer-schedules.controller';
+import { CustomerScheduleService } from './services/customer-schedule.service';
 
 @Module({
   imports: [
@@ -65,7 +67,7 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
     CustomerDebtLedgerModule,
     SalesOrdersModule,
   ],
-  controllers: [AccountingController, ReceivablesController],
+  controllers: [AccountingController, ReceivablesController, CustomerSchedulesController],
   providers: [
     AccountingService,
     AverageCostReportService,
@@ -76,6 +78,7 @@ import { CustomerDebtLedgerModule } from './customer-debt-ledger.module';
     ReceivablePaymentService,
     PaymentApplicationService,
     PaymentComplementsService,
+    CustomerScheduleService,
   ],
   exports: [AccountingService, AverageCostReportService],
 })

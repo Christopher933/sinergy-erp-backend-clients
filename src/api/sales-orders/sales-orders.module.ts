@@ -61,6 +61,7 @@ import { SalesOrderStockWaitService } from './services/sales-order-stock-wait.se
 
 import { CustomerOptionsService } from './services/customer-options.service';
 import { OrderDocumentService } from './services/order-document.service';
+import { CreditApprovalsModule } from '../credit-approvals/credit-approvals.module';
 
 @Module({
   imports: [
@@ -99,6 +100,7 @@ import { OrderDocumentService } from './services/order-document.service';
     ExchangeRateModule,
     WhatsappModule,
     CustomersModule,
+    CreditApprovalsModule,
     LogisticsRoutesModule,
     BackgroundProcessesModule,
   ],
@@ -139,6 +141,7 @@ import { OrderDocumentService } from './services/order-document.service';
     SalesOrderCreationSettingsService,
     OrderDocumentService,
     RemissionService,
+    SalesOrderInvoiceEmailService,
   ],
 })
 export class SalesOrdersModule {}

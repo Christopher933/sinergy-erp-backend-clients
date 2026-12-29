@@ -4,12 +4,15 @@ import { Customer } from '../../../entities/customers/customer.entity';
 import { fiveDigitPostalCode } from '../../electronic-invoicing/utils/advance-cfdi.util';
 import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert';
 import { QueryPaymentApplicationDto } from '../dto/receivables.dto';
-import { buildApplicationCompanies, previousMonthStart } from '../utils/payment-application.util';
+import { loadOrderDocuments, OrderDocumentView } from '../../delivery-billing/utils/order-documents.util';
+import { ReceivableDocument } from '../utils/receivables.util';
+import { buildApplicationCompanies, isApplicationDocument, previousMonthStart } from '../utils/payment-application.util';
 import { ReceivablesService } from './receivables.service';
 
 /**
- * Aplicar pagos: quién debe por razón social y sus facturas y remisiones de todas las sucursales.
- * Remisión es toda venta sin factura. Las ya pagadas siguen saliendo mientras falte facturarlas.
+ * Dos listas por razón social, con todas sus sucursales: facturas con saldo (Aplicar pagos) o
+ * remisiones por facturar. Remisión es toda venta sin factura; las ya pagadas siguen saliendo
+ * mientras falte facturarlas. Una remisión nunca aparece en Aplicar pagos.
  */
 @Injectable()
 export class PaymentApplicationService {
@@ -23,9 +26,9 @@ export class PaymentApplicationService {
     const { documents, parties } = await this.receivables.documents(tenantId, {
       fiscalConfigurationId: query.fiscal_configuration_id,
       cutDate: today,
-      uninvoicedSince: previousMonthStart(today),
+      uninvoicedSince: query.kind === 'remission' ? previousMonthStart(today) : undefined,
     });
-    return { companies: buildApplicationCompanies(documents, parties, today, query.search) };
+    return { companies: buildApplicationCompanies(documents, parties, today, query.search, query.kind) };
   }
 
   async documents(tenantId: string, customerId: number, query: QueryPaymentApplicationDto) {
@@ -36,12 +39,16 @@ export class PaymentApplicationService {
         fiscalConfigurationId: query.fiscal_configuration_id,
         customerIds,
         cutDate: today,
-        uninvoicedSince: previousMonthStart(today),
+        uninvoicedSince: query.kind === 'remission' ? previousMonthStart(today) : undefined,
       }),
       this.dataSource.getRepository(Customer).findOneOrFail({ where: { id: customerId, tenant_id: tenantId } }),
     ]);
-    const open = documents.filter((document) => document.balance > 0.009 || !document.invoice);
-    const toWeigh = await this.toWeigh(tenantId, open.filter((document) => !document.invoice).map((document) => document.sales_order_id));
+    const open = documents.filter((document) => isApplicationDocument(document, query.kind ?? 'invoice'));
+    const ids = open.map((document) => document.sales_order_id);
+    const [toWeigh, folios] = await Promise.all([
+      query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set<string>(),
+      loadOrderDocuments(this.dataSource, tenantId, ids),
+    ]);
     return {
       customer: {
         id: customer.id,
@@ -53,6 +60,7 @@ export class PaymentApplicationService {
       },
       documents: open.map(({ movements: _movements, ...document }) => ({
         ...document,
+        ...documentTag(document, folios.get(document.sales_order_id)),
         branch: parties.get(document.customer_id)!.code,
         to_weigh: toWeigh.has(document.sales_order_id),
       })),
@@ -70,4 +78,17 @@ export class PaymentApplicationService {
     );
     return new Set(rows.map((row) => row.id));
   }
+}
+
+/** Serie y folio propios (CN, CR, RE). Las facturas anteriores a las series se clasifican por su método y crédito. */
+export function documentTag(
+  document: Pick<ReceivableDocument, 'invoice_id' | 'payment_method' | 'is_credit'>,
+  views: OrderDocumentView[] = [],
+): { document_kind: string | null; document_folio: string | null } {
+  const own = document.invoice_id
+    ? views.find((view) => view.id && view.electronic_invoice_id === document.invoice_id)
+    : views.find((view) => view.kind === 'RE');
+  if (own) return { document_kind: own.kind, document_folio: own.folio };
+  if (!document.invoice_id) return { document_kind: null, document_folio: null };
+  return { document_kind: document.payment_method === 'PPD' && document.is_credit ? 'CR' : 'CN', document_folio: null };
 }

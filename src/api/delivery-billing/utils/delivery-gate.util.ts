@@ -2,9 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import type { ControlDeskSettings } from '../../realtime/control-desk-settings.service';
+import { assertCreditReleased } from '../../credit-approvals/utils/credit-hold.util';
 import { currentDocument, loadOrderBalances, loadOrderDocuments } from './order-documents.util';
 
-type Rules = Pick<ControlDeskSettings, 'billing_before_departure' | 'cash_return'>;
+type Rules = Pick<ControlDeskSettings, 'billing_before_departure' | 'cash_return' | 'credit_hold'>;
 
 export interface DepartureDocuments {
   total: number;
@@ -31,13 +32,14 @@ export async function departureDocuments(
   return { total: orders.length, ready: orders.length - missing.length, missing };
 }
 
-/** Candado de salida: con la etapa apagada no revisa nada. Encendida, exige documento y guarda la hoja del chofer. */
+/** Candado de salida: crédito autorizado y documento de cada orden, según las reglas encendidas. Guarda la hoja del chofer. */
 export async function assertReadyToDepart(
   manager: Pick<EntityManager, 'query'>,
   rules: Rules,
   tenantId: string,
   shippingId: string,
 ): Promise<void> {
+  await assertCreditReleased(manager, rules, tenantId, { shippingId });
   const state = await departureDocuments(manager, rules, tenantId, shippingId);
   if (!state) return;
   if (state.missing.length) {

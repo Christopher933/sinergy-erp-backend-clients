@@ -32,6 +32,10 @@ export class UpdateControlDeskSettingsDto {
   @IsOptional()
   @IsBoolean()
   cash_return?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  credit_hold?: boolean;
 }
 
 export class UpdateWarehouseStorageKindDto {

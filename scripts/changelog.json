@@ -8921,6 +8921,69 @@
       "version": "0.0.484",
       "shippedAt": "2026-12-28T15:26:38-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-163243",
+      "at": "2026-12-28T16:32:43-08:00",
+      "scope": "both",
+      "message": "Aplicar pagos muestra solo facturas, con su folio CN o CR. Escribe el total recibido y se reparte solo; solo las PPD llevan complemento.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-163243-2",
+      "at": "2026-12-28T16:32:43-08:00",
+      "scope": "both",
+      "message": "Facturar remisiones: sección propia con las remisiones de todos los clientes y fechas programadas para saber a quién le toca.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-163243-3",
+      "at": "2026-12-28T16:32:43-08:00",
+      "scope": "both",
+      "message": "Autorizar crédito: la orden a crédito con saldo vencido o sobre el límite espera a Cobranza, que la autoriza sola o con un acuerdo de pago. Se enciende por empresa.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-163244",
+      "at": "2026-12-28T16:32:44-08:00",
+      "scope": "both",
+      "message": "Estados de cuenta programados: cada cuándo se envía el de cada cliente y lista de los que tocan hoy.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
+    },
+    {
+      "id": "20261228-163244-2",
+      "at": "2026-12-28T16:32:44-08:00",
+      "scope": "both",
+      "message": "El perfil del cliente, en Crédito, muestra cada cuándo se le envía su estado de cuenta.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "customers"
+    },
+    {
+      "id": "20261228-163244-3",
+      "at": "2026-12-28T16:32:44-08:00",
+      "scope": "both",
+      "message": "Las órdenes que esperan autorización de crédito se marcan en la lista, en el detalle y en Mesa de Control.",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "sales-orders",
+      "requires": [
+        "sales-orders"
+      ]
     }
   ]
 }

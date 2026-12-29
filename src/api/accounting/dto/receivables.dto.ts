@@ -63,6 +63,11 @@ export class QueryReceivablesDto {
 }
 
 export class QueryPaymentApplicationDto {
+  /** Cobranza solo ve facturas; las remisiones se facturan en su propia sección. */
+  @IsOptional()
+  @IsIn(['invoice', 'remission'])
+  kind?: 'invoice' | 'remission';
+
   @IsOptional()
   @IsUUID()
   fiscal_configuration_id?: string;

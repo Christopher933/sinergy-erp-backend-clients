@@ -1,4 +1,5 @@
 import { explicitParts } from '../services/receivable-payment.service';
+import { documentTag } from '../services/payment-application.service';
 import { buildApplicationCompanies, previousMonthStart } from './payment-application.util';
 import { ReceivableDocument, ReceivableParty } from './receivables.util';
 
@@ -33,25 +34,44 @@ describe('buildApplicationCompanies', () => {
 
   it('junta sucursales por RFC y cuenta una vez la factura compartida', () => {
     const rows = buildApplicationCompanies(documents, parties, '2026-12-28');
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toMatchObject({ branches: 2, pending: 175, overdue: 150, invoices: 1, remissions: 1 });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ branches: 2, pending: 150, overdue: 150, invoices: 1, remissions: 0 });
   });
 
   it('el RFC genérico no junta clientes distintos', () => {
-    expect(buildApplicationCompanies(documents, parties, '2026-12-28').slice(1).map((row) => row.pending)).toEqual([10, 5]);
+    const generic = documents.slice(3).map((row) => ({ ...row, invoice: 'V-1', invoice_id: row.folio }));
+    expect(buildApplicationCompanies(generic, parties, '2026-12-28').map((row) => row.pending)).toEqual([10, 5]);
   });
 
   it('buscar un folio trae a la razón social con su saldo completo', () => {
-    expect(buildApplicationCompanies(documents, parties, '2026-12-28', 'osv-3')).toEqual([expect.objectContaining({ pending: 175 })]);
+    expect(buildApplicationCompanies(documents, parties, '2026-12-28', 'osv-2')).toEqual([expect.objectContaining({ pending: 150 })]);
+    expect(buildApplicationCompanies(documents, parties, '2026-12-28', 'osv-3')).toEqual([]);
   });
 
   it('cuenta la remisión pagada que falta facturar y omite la factura pagada', () => {
-    const rows = buildApplicationCompanies([doc('A', 1, 0), doc('B', 1, 0, { invoice: 'V-2', invoice_id: 'f2' })], parties, '2026-12-28');
-    expect(rows).toEqual([expect.objectContaining({ pending: 0, remissions: 1, invoices: 0 })]);
+    const rows = buildApplicationCompanies(
+      [doc('A', 1, 0, { total: 80 }), doc('B', 1, 0, { invoice: 'V-2', invoice_id: 'f2' })],
+      parties,
+      '2026-12-28',
+      undefined,
+      'remission',
+    );
+    expect(rows).toEqual([expect.objectContaining({ pending: 80, remissions: 1, invoices: 0 })]);
   });
 
   it('calcula el inicio del mes anterior', () => {
     expect(previousMonthStart('2027-01-15')).toBe('2026-12-01');
+  });
+});
+
+describe('documentTag', () => {
+  const invoice = { invoice_id: 'f1', payment_method: 'PPD' as const, is_credit: true };
+  it('usa el folio propio y clasifica las facturas anteriores a las series', () => {
+    const own = [{ id: 'd', kind: 'CR', folio: 'CR-201202', electronic_invoice_id: 'f1' }] as never;
+    expect(documentTag(invoice, own)).toEqual({ document_kind: 'CR', document_folio: 'CR-201202' });
+    expect(documentTag(invoice).document_kind).toBe('CR');
+    expect(documentTag({ ...invoice, payment_method: 'PUE' }).document_kind).toBe('CN');
+    expect(documentTag({ ...invoice, invoice_id: null }).document_kind).toBeNull();
   });
 });
 

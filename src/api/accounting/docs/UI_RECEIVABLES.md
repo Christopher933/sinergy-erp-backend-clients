@@ -2,6 +2,13 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-28 — Solo facturas en Aplicar pagos y programación por cliente
+- `GET tenant/receivables/application` y `/:customerId` reciben `kind=invoice|remission` (por defecto `invoice`). Las remisiones ya no se mezclan con lo que se cobra.
+- Cada documento trae `document_kind` (CN, CR, RE) y `document_folio`.
+- `tenant/customer-schedules` (tabla `acc_customer_schedules`): por razón social, cada cuándo enviar el estado de cuenta (`statement`) o facturar sus remisiones (`invoicing`). Solo recuerda; nada se envía ni se factura solo.
+- El estado de cuenta lo programa su agente de cobranza o quien tenga `accounting:ApproveCredit`; la facturación, quien puede timbrar.
+- Al facturar remisiones de un cliente al que ya le tocaba, pasa a su siguiente fecha.
+
 ## 2026-12-28 — Los Excel de cobranza, como los originales
 - Cobranza pidió el mismo acomodo de los reportes que ya usaba: encabezado azul, «SALDOS VENCIDOS» y «SALDOS POR VENCER» en rojo, el total antes de sus tramos y renglones con borde.
 - Una columna angosta en blanco separa lo vencido de lo por vencer.

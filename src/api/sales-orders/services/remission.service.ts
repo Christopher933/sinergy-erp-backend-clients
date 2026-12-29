@@ -5,6 +5,8 @@ import { Customer } from '../../../entities/customers/customer.entity';
 import { ElectronicInvoiceOrder } from '../../../entities/electronic-invoicing/electronic-invoice-order.entity';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { assertSalesOrderNotInGlobalInvoice } from '../../accounting/utils/global-invoice.util';
+import { completeSchedule } from '../../accounting/utils/customer-schedule.util';
+import { getTodayDateString } from '../../pos-shifts/utils/unclosed-shift-alert';
 import { receivableGroupKey } from '../../accounting/utils/receivables.util';
 import { ElectronicInvoiceService } from '../../electronic-invoicing/services/electronic-invoice.service';
 import { loadOrderDocuments } from '../../delivery-billing/utils/order-documents.util';
@@ -114,6 +116,14 @@ export class RemissionService {
           amount: String(order.total),
         })),
       );
+      // Si hoy tocaba facturarle, su programación pasa a la siguiente fecha.
+      await completeSchedule(this.dataSource, {
+        tenantId,
+        partyKey: remissionGroup(customer),
+        kind: 'invoicing',
+        userId,
+        today: getTodayDateString(),
+      });
       return {
         id: invoice.id,
         sales_order_id: first.id,

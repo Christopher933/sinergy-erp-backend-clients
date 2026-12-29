@@ -3,6 +3,9 @@
 Mapa único del recorrido de un pedido: qué etapa sigue, quién la hace, qué regla la enciende y qué empresa la usa.
 Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y se actualiza este archivo.
 
+## 2026-12-28 — Autorización de crédito
+- Regla nueva `credit_hold` (etapa 1b), pedida por Cobranza. Detalle: `../../credit-approvals/docs/API_CREDIT_APPROVALS.md`.
+
 ## 2026-12-28 — Creación
 - Se agregan Facturación antes de salir, hoja del chofer, folios RE / CN / CR / N y recepción del chofer en Caja.
 - Por qué: es el proceso de La Verdulería. Las demás empresas deben seguir trabajando igual que hoy.
@@ -12,6 +15,7 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 | # | Etapa | Quién | Qué deja listo | Regla que la enciende |
 |---|---|---|---|---|
 | 1 | Orden de venta | Ventas | Productos, si lleva factura o remisión y cómo se cobra | Siempre (lo de factura/remisión y cobro: `billing_before_departure`) |
+| 1b | **Autorización de crédito** | Cobranza | Orden a crédito liberada, sola o con acuerdo de pago | `credit_hold` |
 | 2 | Planificación | Logística | Envío con unidad, chofer y órdenes | `planner_shipments` |
 | 3 | Armado y verificación | Mesa de control | Pedido armado y confirmado | `confirm_assembly_start`, `storage_positions` |
 | 4 | **Facturación** | Facturación | Cada orden del envío con su factura, remisión o notificación | `billing_before_departure` |
@@ -39,6 +43,7 @@ Antes de tocar cualquier candado de envíos, facturación o retorno, se revisa y
 | `redelivery_on_return` | Lo que faltó se repone o se descuenta | — | La Verdulería |
 | `billing_before_departure` | Etapa 4, folios por documento, hoja del chofer y candado al iniciar viaje | — | La Verdulería |
 | `cash_return` | Etapa 8 y candado al cerrar el envío | `billing_before_departure` | La Verdulería |
+| `credit_hold` | Etapa 1b: con saldo vencido o sobre el límite no se surte ni sale | — | La Verdulería |
 
 Una empresa necesita tres cosas para usar una etapa nueva: la **regla** encendida, el **módulo** activo y el **permiso** en el rol.
 
@@ -54,6 +59,7 @@ Cada candado se revisa en el backend, dentro de `if (regla)`. La pantalla solo e
 | Acción | Con la regla apagada | Con la regla encendida |
 |---|---|---|
 | Iniciar viaje (Logística, chofer o primera entrega) | Órdenes cargadas en la unidad | Además, cada orden con documento |
+| Iniciar en Mesa, surtir o iniciar viaje | Sin revisión de crédito | Orden a crédito autorizada (`credit_hold`) |
 | Terminar envío | Órdenes aprobadas | Además, Caja cerró la recepción |
 | Usar la unidad en otro viaje | La unidad no debe estar en ruta | Igual: sigue en ruta hasta que Almacén **y** Caja terminan |
 
