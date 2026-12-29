@@ -1,6 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableIndex } from 'typeorm';
 
 const ENTITY_CODE = 'InventoryAdjustment';
+const MODULE_CODE = 'inventory_adjustments';
 const NEW_LEDGER_TYPES = ['manual_entry', 'reclassification'];
 
 /**
@@ -8,7 +9,9 @@ const NEW_LEDGER_TYPES = ['manual_entry', 'reclassification'];
  * - Kardex: tipos `manual_entry` y `reclassification`.
  * - inv_s_batches.unit_cost_mxn: costo de lotes que no vienen de OC.
  * - inv_s_inventory_adjustments / inv_s_inventory_adjustment_lines.
- * - Permisos InventoryAdjustment:Read/Create/Authorize (módulo Inventario), solo a roles administradores.
+ * - Módulo `inventory_adjustments` (habilitado donde está habilitado Inventario).
+ *   rbac_permissions tiene UNIQUE(module_id, action): no pueden colgar del módulo Inventario.
+ * - Permisos InventoryAdjustment:Read/Create/Authorize, solo a roles administradores.
  */
 export class InventoryAdjustments1799600000000 implements MigrationInterface {
   name = 'InventoryAdjustments1799600000000';
@@ -151,7 +154,28 @@ export class InventoryAdjustments1799600000000 implements MigrationInterface {
       ]);
     }
 
-    // 5) Entidad y permisos (cuelgan del módulo Inventario; si no existe, quedan sin módulo)
+    // 5) Módulo propio, entidad y permisos
+    await queryRunner.query(`
+      INSERT INTO modules (id, name, code, description, category, sort_order, created_at)
+      SELECT UUID(), 'Ajustes de inventario', '${MODULE_CODE}',
+        'Entradas manuales y reclasificaciones de existencia con autorización', 'inventory', 31, NOW()
+      WHERE NOT EXISTS (SELECT 1 FROM modules WHERE code = '${MODULE_CODE}');
+    `);
+    await queryRunner.query(`
+      INSERT INTO tenant_modules (id, tenant_id, module_id, is_enabled, created_at)
+      SELECT UUID(), t.id, m.id,
+        COALESCE((
+          SELECT MAX(tm.is_enabled) FROM tenant_modules tm
+          JOIN modules inv ON inv.id = tm.module_id AND inv.code = 'inventory'
+          WHERE tm.tenant_id = t.id
+        ), 0),
+        NOW()
+      FROM rbac_tenants t
+      JOIN modules m ON m.code = '${MODULE_CODE}'
+      WHERE NOT EXISTS (
+        SELECT 1 FROM tenant_modules tm WHERE tm.tenant_id = t.id AND tm.module_id = m.id
+      );
+    `);
     await queryRunner.query(`
       INSERT INTO entity_registry (code, name)
       SELECT '${ENTITY_CODE}', 'Ajustes de inventario'
@@ -163,7 +187,7 @@ export class InventoryAdjustments1799600000000 implements MigrationInterface {
         is_system_permission, created_at, updated_at
       )
       SELECT UUID(), er.id,
-        (SELECT id FROM modules WHERE code = 'inventory' LIMIT 1),
+        (SELECT id FROM modules WHERE code = '${MODULE_CODE}' LIMIT 1),
         a.action, a.description, 1, NOW(), NOW()
       FROM entity_registry er
       JOIN (
@@ -219,6 +243,12 @@ export class InventoryAdjustments1799600000000 implements MigrationInterface {
       WHERE er.code = '${ENTITY_CODE}';
     `);
     await queryRunner.query(`DELETE FROM entity_registry WHERE code = '${ENTITY_CODE}';`);
+    await queryRunner.query(`
+      DELETE tm FROM tenant_modules tm
+      INNER JOIN modules m ON m.id = tm.module_id
+      WHERE m.code = '${MODULE_CODE}';
+    `);
+    await queryRunner.query(`DELETE FROM modules WHERE code = '${MODULE_CODE}';`);
 
     if (await queryRunner.hasTable('inv_s_inventory_adjustment_lines')) {
       await queryRunner.dropTable('inv_s_inventory_adjustment_lines');
