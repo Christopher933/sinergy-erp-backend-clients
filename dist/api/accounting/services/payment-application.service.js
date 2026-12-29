@@ -10,11 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentApplicationService = void 0;
+exports.documentTag = documentTag;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("typeorm");
 const customer_entity_1 = require("../../../entities/customers/customer.entity");
 const advance_cfdi_util_1 = require("../../electronic-invoicing/utils/advance-cfdi.util");
 const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
+const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
 const payment_application_util_1 = require("../utils/payment-application.util");
 const receivables_service_1 = require("./receivables.service");
 let PaymentApplicationService = class PaymentApplicationService {
@@ -29,9 +31,9 @@ let PaymentApplicationService = class PaymentApplicationService {
         const { documents, parties } = await this.receivables.documents(tenantId, {
             fiscalConfigurationId: query.fiscal_configuration_id,
             cutDate: today,
-            uninvoicedSince: (0, payment_application_util_1.previousMonthStart)(today),
+            uninvoicedSince: query.kind === 'remission' ? (0, payment_application_util_1.previousMonthStart)(today) : undefined,
         });
-        return { companies: (0, payment_application_util_1.buildApplicationCompanies)(documents, parties, today, query.search) };
+        return { companies: (0, payment_application_util_1.buildApplicationCompanies)(documents, parties, today, query.search, query.kind) };
     }
     async documents(tenantId, customerId, query) {
         const today = (0, unclosed_shift_alert_1.getTodayDateString)();
@@ -41,12 +43,16 @@ let PaymentApplicationService = class PaymentApplicationService {
                 fiscalConfigurationId: query.fiscal_configuration_id,
                 customerIds,
                 cutDate: today,
-                uninvoicedSince: (0, payment_application_util_1.previousMonthStart)(today),
+                uninvoicedSince: query.kind === 'remission' ? (0, payment_application_util_1.previousMonthStart)(today) : undefined,
             }),
             this.dataSource.getRepository(customer_entity_1.Customer).findOneOrFail({ where: { id: customerId, tenant_id: tenantId } }),
         ]);
-        const open = documents.filter((document) => document.balance > 0.009 || !document.invoice);
-        const toWeigh = await this.toWeigh(tenantId, open.filter((document) => !document.invoice).map((document) => document.sales_order_id));
+        const open = documents.filter((document) => (0, payment_application_util_1.isApplicationDocument)(document, query.kind ?? 'invoice'));
+        const ids = open.map((document) => document.sales_order_id);
+        const [toWeigh, folios] = await Promise.all([
+            query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set(),
+            (0, order_documents_util_1.loadOrderDocuments)(this.dataSource, tenantId, ids),
+        ]);
         return {
             customer: {
                 id: customer.id,
@@ -58,6 +64,7 @@ let PaymentApplicationService = class PaymentApplicationService {
             },
             documents: open.map(({ movements: _movements, ...document }) => ({
                 ...document,
+                ...documentTag(document, folios.get(document.sales_order_id)),
                 branch: parties.get(document.customer_id).code,
                 to_weigh: toWeigh.has(document.sales_order_id),
             })),
@@ -78,4 +85,14 @@ exports.PaymentApplicationService = PaymentApplicationService = __decorate([
     __metadata("design:paramtypes", [typeorm_1.DataSource,
         receivables_service_1.ReceivablesService])
 ], PaymentApplicationService);
+function documentTag(document, views = []) {
+    const own = document.invoice_id
+        ? views.find((view) => view.id && view.electronic_invoice_id === document.invoice_id)
+        : views.find((view) => view.kind === 'RE');
+    if (own)
+        return { document_kind: own.kind, document_folio: own.folio };
+    if (!document.invoice_id)
+        return { document_kind: null, document_folio: null };
+    return { document_kind: document.payment_method === 'PPD' && document.is_credit ? 'CR' : 'CN', document_folio: null };
+}
 //# sourceMappingURL=payment-application.service.js.map

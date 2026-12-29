@@ -20,6 +20,7 @@ class UpdateControlDeskSettingsDto {
     redelivery_on_return;
     billing_before_departure;
     cash_return;
+    credit_hold;
 }
 exports.UpdateControlDeskSettingsDto = UpdateControlDeskSettingsDto;
 __decorate([
@@ -62,6 +63,11 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateControlDeskSettingsDto.prototype, "cash_return", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateControlDeskSettingsDto.prototype, "credit_hold", void 0);
 class UpdateWarehouseStorageKindDto {
     storage_kind;
 }

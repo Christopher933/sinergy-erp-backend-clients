@@ -17,6 +17,8 @@ const customer_entity_1 = require("../../../entities/customers/customer.entity")
 const electronic_invoice_order_entity_1 = require("../../../entities/electronic-invoicing/electronic-invoice-order.entity");
 const sales_order_entity_1 = require("../../../entities/sales-orders/sales-order.entity");
 const global_invoice_util_1 = require("../../accounting/utils/global-invoice.util");
+const customer_schedule_util_1 = require("../../accounting/utils/customer-schedule.util");
+const unclosed_shift_alert_1 = require("../../pos-shifts/utils/unclosed-shift-alert");
 const receivables_util_1 = require("../../accounting/utils/receivables.util");
 const electronic_invoice_service_1 = require("../../electronic-invoicing/services/electronic-invoice.service");
 const order_documents_util_1 = require("../../delivery-billing/utils/order-documents.util");
@@ -111,6 +113,13 @@ let RemissionService = class RemissionService {
                 sales_order_id: order.id,
                 amount: String(order.total),
             })));
+            await (0, customer_schedule_util_1.completeSchedule)(this.dataSource, {
+                tenantId,
+                partyKey: remissionGroup(customer),
+                kind: 'invoicing',
+                userId,
+                today: (0, unclosed_shift_alert_1.getTodayDateString)(),
+            });
             return {
                 id: invoice.id,
                 sales_order_id: first.id,

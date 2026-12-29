@@ -101,6 +101,7 @@ export declare class SalesOrderController {
         allow_out_of_stock: boolean;
         rules: import("../utils/sales-order-rules.util").SalesOrderRules;
         delivery_billing: boolean;
+        credit_hold: boolean;
     }>;
     updateCreationSettings(dto: UpdateSalesOrderCreationSettingsDto, req: any): Promise<{
         fields: import("../utils/sales-order-creation-settings.util").SalesOrderCreationFields;
@@ -137,6 +138,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;
@@ -758,6 +760,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;
@@ -1370,6 +1373,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;
@@ -1984,6 +1988,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;
@@ -2596,6 +2601,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;
@@ -3466,6 +3472,7 @@ export declare class SalesOrderController {
     }[]>;
     findAll(filters: QuerySalesOrderDto, req: any): Promise<{
         data: ({
+            credit_hold?: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | undefined;
             document_folios?: string[] | undefined;
             downloads: import("../utils/sales-order-downloads.util").OrderDownloads | {
                 invoice: import("../utils/sales-order-downloads.util").OrderDownloads["invoice"];
@@ -3582,6 +3589,7 @@ export declare class SalesOrderController {
             created_with_ai: boolean;
             line_items: import("../../../entities/sales-orders").SalesOrderDetail[];
         } | {
+            credit_hold?: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | undefined;
             document_folios?: string[] | undefined;
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
             customer_display_name: string | null;
@@ -3830,6 +3838,7 @@ export declare class SalesOrderController {
     } | {
         data: {
             header: {
+                credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
                 public_invoice_code: string | null;
                 self_invoice_url: string | null;
                 customer_display_name: string | null;

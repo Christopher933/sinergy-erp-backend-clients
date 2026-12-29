@@ -64,6 +64,8 @@ export declare class ReceivablesController {
         documents: {
             branch: string;
             to_weigh: boolean;
+            document_kind: string | null;
+            document_folio: string | null;
             sales_order_id: string;
             fiscal_configuration_id: string;
             customer_id: number;

@@ -1,5 +1,7 @@
 import { DataSource } from 'typeorm';
 import { QueryPaymentApplicationDto } from '../dto/receivables.dto';
+import { OrderDocumentView } from '../../delivery-billing/utils/order-documents.util';
+import { ReceivableDocument } from '../utils/receivables.util';
 import { ReceivablesService } from './receivables.service';
 export declare class PaymentApplicationService {
     private readonly dataSource;
@@ -20,6 +22,8 @@ export declare class PaymentApplicationService {
         documents: {
             branch: string;
             to_weigh: boolean;
+            document_kind: string | null;
+            document_folio: string | null;
             sales_order_id: string;
             fiscal_configuration_id: string;
             customer_id: number;
@@ -39,3 +43,7 @@ export declare class PaymentApplicationService {
     }>;
     private toWeigh;
 }
+export declare function documentTag(document: Pick<ReceivableDocument, 'invoice_id' | 'payment_method' | 'is_credit'>, views?: OrderDocumentView[]): {
+    document_kind: string | null;
+    document_folio: string | null;
+};

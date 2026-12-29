@@ -23,6 +23,7 @@ exports.CONTROL_DESK_SETTING_KEYS = [
     'redelivery_on_return',
     'billing_before_departure',
     'cash_return',
+    'credit_hold',
 ];
 exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     planner_shipments: false,
@@ -33,6 +34,7 @@ exports.DEFAULT_CONTROL_DESK_SETTINGS = {
     redelivery_on_return: false,
     billing_before_departure: false,
     cash_return: false,
+    credit_hold: false,
 };
 function normalizeControlDeskSettings(raw) {
     let source = {};

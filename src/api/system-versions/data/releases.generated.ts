@@ -9,40 +9,6 @@ export const SYSTEM_VERSION_RELEASES: Array<{
   releasedAt: string;
 }> = [
   {
-    "releaseKey": "frontend:0.0.421:0.0.421-1797453756192",
-    "version": "0.0.421",
-    "buildId": "0.0.421-1797453756192",
-    "channel": "frontend",
-    "title": "Versión 0.0.421",
-    "changes": [
-      {
-        "scope": "frontend",
-        "message": "Empleados con solo el rol Empleado ya entran directo a su portal (antes salía 'Tu cuenta no tiene módulos asignados').",
-        "module": "employees",
-        "moduleLabel": "Empleados"
-      }
-    ],
-    "releasedAt": "2026-12-16T20:42:36.192Z"
-  },
-  {
-    "releaseKey": "backend:0.0.387:0.0.387-backend-1797453790389",
-    "version": "0.0.387",
-    "buildId": "0.0.387-backend-1797453790389",
-    "channel": "backend",
-    "title": "Versión 0.0.387",
-    "changes": [
-      {
-        "scope": "backend",
-        "message": "Cambios en accesos y permisos"
-      },
-      {
-        "scope": "backend",
-        "message": "Cambios en empleados"
-      }
-    ],
-    "releasedAt": "2026-12-16T20:43:10.389Z"
-  },
-  {
     "releaseKey": "frontend:0.0.422:0.0.422-1797456050423",
     "version": "0.0.422",
     "buildId": "0.0.422-1797456050423",
@@ -3921,5 +3887,68 @@ export const SYSTEM_VERSION_RELEASES: Array<{
       }
     ],
     "releasedAt": "2026-12-29T00:18:03.076Z"
+  },
+  {
+    "releaseKey": "frontend:0.0.525:0.0.525-1798504439199",
+    "version": "0.0.525",
+    "buildId": "0.0.525-1798504439199",
+    "channel": "frontend",
+    "title": "Versión 0.0.525",
+    "changes": [
+      {
+        "scope": "frontend",
+        "message": "Aplicar pagos muestra solo facturas, con su folio CN o CR. Escribe el total recibido y se reparte solo; solo las PPD llevan complemento.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Facturar remisiones: sección propia con las remisiones de todos los clientes y fechas programadas para saber a quién le toca.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Autorizar crédito: la orden a crédito con saldo vencido o sobre el límite espera a Cobranza, que la autoriza sola o con un acuerdo de pago. Se enciende por empresa.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "Estados de cuenta programados: cada cuándo se envía el de cada cliente y lista de los que tocan hoy.",
+        "module": "accounting",
+        "moduleLabel": "Cobranza y pagos"
+      },
+      {
+        "scope": "frontend",
+        "message": "El perfil del cliente, en Crédito, muestra cada cuándo se le envía su estado de cuenta.",
+        "module": "customers",
+        "moduleLabel": "Clientes"
+      },
+      {
+        "scope": "frontend",
+        "message": "Las órdenes que esperan autorización de crédito se marcan en la lista, en el detalle y en Mesa de Control.",
+        "module": "sales-orders",
+        "moduleLabel": "Órdenes de venta",
+        "requires": [
+          "sales_orders"
+        ]
+      }
+    ],
+    "releasedAt": "2026-12-29T00:33:59.199Z"
+  },
+  {
+    "releaseKey": "backend:0.0.486:0.0.486-backend-1798504484269",
+    "version": "0.0.486",
+    "buildId": "0.0.486-backend-1798504484269",
+    "channel": "backend",
+    "title": "Versión 0.0.486",
+    "changes": [
+      {
+        "scope": "backend",
+        "message": "Cobranza: solo facturas al aplicar pagos, facturar remisiones con fechas, crédito con autorización y estados de cuenta programados"
+      }
+    ],
+    "releasedAt": "2026-12-29T00:34:44.269Z"
   }
 ];

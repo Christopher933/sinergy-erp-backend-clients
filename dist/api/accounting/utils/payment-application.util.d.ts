@@ -11,5 +11,7 @@ export interface ApplicationCompany {
     invoices: number;
     remissions: number;
 }
+export type ApplicationKind = 'invoice' | 'remission';
+export declare function isApplicationDocument(document: Pick<ReceivableDocument, 'invoice' | 'balance'>, kind: ApplicationKind): boolean;
 export declare function previousMonthStart(day: string): string;
-export declare function buildApplicationCompanies(documents: ReceivableDocument[], parties: Map<number, ReceivableParty>, today: string, search?: string): ApplicationCompany[];
+export declare function buildApplicationCompanies(documents: ReceivableDocument[], parties: Map<number, ReceivableParty>, today: string, search?: string, kind?: ApplicationKind): ApplicationCompany[];

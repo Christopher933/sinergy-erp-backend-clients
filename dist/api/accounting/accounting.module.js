@@ -44,6 +44,8 @@ const receivable_payment_service_1 = require("./services/receivable-payment.serv
 const receivables_export_service_1 = require("./services/receivables-export.service");
 const receivables_service_1 = require("./services/receivables.service");
 const customer_debt_ledger_module_1 = require("./customer-debt-ledger.module");
+const customer_schedules_controller_1 = require("./customer-schedules.controller");
+const customer_schedule_service_1 = require("./services/customer-schedule.service");
 let AccountingModule = class AccountingModule {
 };
 exports.AccountingModule = AccountingModule;
@@ -77,7 +79,7 @@ exports.AccountingModule = AccountingModule = __decorate([
             customer_debt_ledger_module_1.CustomerDebtLedgerModule,
             sales_orders_module_1.SalesOrdersModule,
         ],
-        controllers: [accounting_controller_1.AccountingController, receivables_controller_1.ReceivablesController],
+        controllers: [accounting_controller_1.AccountingController, receivables_controller_1.ReceivablesController, customer_schedules_controller_1.CustomerSchedulesController],
         providers: [
             accounting_service_1.AccountingService,
             average_cost_report_service_1.AverageCostReportService,
@@ -88,6 +90,7 @@ exports.AccountingModule = AccountingModule = __decorate([
             receivable_payment_service_1.ReceivablePaymentService,
             payment_application_service_1.PaymentApplicationService,
             payment_complements_service_1.PaymentComplementsService,
+            customer_schedule_service_1.CustomerScheduleService,
         ],
         exports: [accounting_service_1.AccountingService, average_cost_report_service_1.AverageCostReportService],
     })

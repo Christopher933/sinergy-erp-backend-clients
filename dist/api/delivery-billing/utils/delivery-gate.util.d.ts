@@ -1,6 +1,6 @@
 import type { EntityManager } from 'typeorm';
 import type { ControlDeskSettings } from '../../realtime/control-desk-settings.service';
-type Rules = Pick<ControlDeskSettings, 'billing_before_departure' | 'cash_return'>;
+type Rules = Pick<ControlDeskSettings, 'billing_before_departure' | 'cash_return' | 'credit_hold'>;
 export interface DepartureDocuments {
     total: number;
     ready: number;

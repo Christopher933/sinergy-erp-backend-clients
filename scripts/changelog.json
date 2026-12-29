@@ -8941,9 +8941,9 @@
       "at": "2026-12-28T16:32:43-08:00",
       "scope": "both",
       "message": "Aplicar pagos muestra solo facturas, con su folio CN o CR. Escribe el total recibido y se reparte solo; solo las PPD llevan complemento.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "accounting"
     },
     {
@@ -8951,9 +8951,9 @@
       "at": "2026-12-28T16:32:43-08:00",
       "scope": "both",
       "message": "Facturar remisiones: sección propia con las remisiones de todos los clientes y fechas programadas para saber a quién le toca.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "accounting"
     },
     {
@@ -8961,9 +8961,9 @@
       "at": "2026-12-28T16:32:43-08:00",
       "scope": "both",
       "message": "Autorizar crédito: la orden a crédito con saldo vencido o sobre el límite espera a Cobranza, que la autoriza sola o con un acuerdo de pago. Se enciende por empresa.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "accounting"
     },
     {
@@ -8971,9 +8971,9 @@
       "at": "2026-12-28T16:32:44-08:00",
       "scope": "both",
       "message": "Estados de cuenta programados: cada cuándo se envía el de cada cliente y lista de los que tocan hoy.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "accounting"
     },
     {
@@ -8981,9 +8981,9 @@
       "at": "2026-12-28T16:32:44-08:00",
       "scope": "both",
       "message": "El perfil del cliente, en Crédito, muestra cada cuándo se le envía su estado de cuenta.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "customers"
     },
     {
@@ -8991,9 +8991,9 @@
       "at": "2026-12-28T16:32:44-08:00",
       "scope": "both",
       "message": "Las órdenes que esperan autorización de crédito se marcan en la lista, en el detalle y en Mesa de Control.",
-      "status": "pending",
-      "version": null,
-      "shippedAt": null,
+      "status": "shipped",
+      "version": "0.0.486",
+      "shippedAt": "2026-12-28T16:35:11-08:00",
       "module": "sales-orders",
       "requires": [
         "sales_orders"

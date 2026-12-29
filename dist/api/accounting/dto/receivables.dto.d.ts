@@ -9,6 +9,7 @@ export declare class QueryReceivablesDto {
     search?: string;
 }
 export declare class QueryPaymentApplicationDto {
+    kind?: 'invoice' | 'remission';
     fiscal_configuration_id?: string;
     search?: string;
 }

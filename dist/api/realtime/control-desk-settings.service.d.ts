@@ -8,6 +8,7 @@ export interface ControlDeskSettings {
     redelivery_on_return: boolean;
     billing_before_departure: boolean;
     cash_return: boolean;
+    credit_hold: boolean;
 }
 export declare const CONTROL_DESK_SETTING_KEYS: (keyof ControlDeskSettings)[];
 export declare const DEFAULT_CONTROL_DESK_SETTINGS: ControlDeskSettings;

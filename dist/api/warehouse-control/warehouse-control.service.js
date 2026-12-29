@@ -34,6 +34,7 @@ const sales_order_service_1 = require("../sales-orders/services/sales-order.serv
 const control_desk_lifecycle_service_1 = require("./control-desk-lifecycle.service");
 const planner_week_util_1 = require("../planner/planner-week.util");
 const control_desk_settings_service_1 = require("../realtime/control-desk-settings.service");
+const credit_hold_util_1 = require("../credit-approvals/utils/credit-hold.util");
 const realtime_gateway_1 = require("../realtime/realtime.gateway");
 const shippings_service_1 = require("../shippings/shippings.service");
 const planner_service_1 = require("../planner/planner.service");
@@ -255,6 +256,12 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
         const mappedJobs = jobs.map((job) => this.mapJob(job, scope.warehouseIds));
         await this.attachRedeliveries(mappedJobs);
         await this.attachDeskDates(tenantId, mappedJobs);
+        const holds = await (0, credit_hold_util_1.loadCreditHolds)(this.dataSource, settings, tenantId, mappedJobs.map((job) => job.sales_order_id));
+        for (const job of mappedJobs) {
+            const status = holds.get(job.sales_order_id)?.status;
+            if (status === 'pending' || status === 'rejected')
+                Object.assign(job, { credit_hold: status });
+        }
         await this.attachPlannerSeq(tenantId, mappedJobs);
         const plannedShipments = settings.planner_shipments
             ? await this.attachPlannedShipments(tenantId, mappedJobs)
@@ -322,6 +329,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (job.status === 'cancelled') {
                 throw new common_1.BadRequestException('El pedido de Mesa de Control está cancelado');
             }
+            if (!job.position_id)
+                await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
             const position = dto.position_id
                 ? await this.requirePosition(qr.manager, tenantId, dto.position_id, job.billing_branch_id, 'assembly')
                 : await this.nextFreePosition(qr.manager, tenantId, job.billing_branch_id, job.id, 'assembly');
@@ -410,6 +419,9 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             await qr.release();
         }
     }
+    async assertCredit(manager, tenantId, orderId) {
+        await (0, credit_hold_util_1.assertCreditReleased)(manager, await this.settingsService.get(tenantId), tenantId, { orderId });
+    }
     async startTask(jobId, taskId, tenantId, actor) {
         const qr = this.dataSource.createQueryRunner();
         await qr.connect();
@@ -424,6 +436,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (!job.position_id && (await this.settingsService.get(tenantId)).confirm_assembly_start) {
                 throw new common_1.BadRequestException('Mesa de Control todavía no inicia el armado de esta orden.');
             }
+            if (task.status === 'pending')
+                await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
             if (task.status === 'pending') {
                 await qr.manager.update(control_desk_pick_task_entity_1.ControlDeskPickTask, { id: task.id }, {
                     status: 'in_progress',
@@ -458,6 +472,8 @@ let WarehouseControlService = WarehouseControlService_1 = class WarehouseControl
             if (task.status === 'cancelled') {
                 throw new common_1.BadRequestException('La tarea está cancelada');
             }
+            if (task.status === 'pending')
+                await this.assertCredit(qr.manager, tenantId, job.sales_order_id);
             const pickedById = new Map((dto.lines ?? []).map((line) => [line.id, line.quantity_base_picked]));
             if (dto.lines?.length) {
                 const taskLineIds = new Set((task.lines ?? []).map((line) => line.id));

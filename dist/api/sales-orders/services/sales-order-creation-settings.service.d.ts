@@ -28,6 +28,7 @@ export declare class SalesOrderCreationSettingsService {
         allow_out_of_stock: boolean;
         rules: SalesOrderRules;
         delivery_billing: boolean;
+        credit_hold: boolean;
     }>;
     isOutOfStockAllowed(tenantId: string): Promise<boolean>;
     updateStockPolicy(tenantId: string, userId: string, allow: boolean): Promise<{

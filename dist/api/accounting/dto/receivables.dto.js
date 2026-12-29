@@ -69,10 +69,16 @@ __decorate([
     __metadata("design:type", String)
 ], QueryReceivablesDto.prototype, "search", void 0);
 class QueryPaymentApplicationDto {
+    kind;
     fiscal_configuration_id;
     search;
 }
 exports.QueryPaymentApplicationDto = QueryPaymentApplicationDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(['invoice', 'remission']),
+    __metadata("design:type", String)
+], QueryPaymentApplicationDto.prototype, "kind", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),

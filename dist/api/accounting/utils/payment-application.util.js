@@ -1,19 +1,24 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.isApplicationDocument = isApplicationDocument;
 exports.previousMonthStart = previousMonthStart;
 exports.buildApplicationCompanies = buildApplicationCompanies;
 const customer_debt_ledger_util_1 = require("./customer-debt-ledger.util");
 const receivables_util_1 = require("./receivables.util");
+function isApplicationDocument(document, kind) {
+    return kind === 'invoice' ? !!document.invoice && document.balance > 0.009 : !document.invoice;
+}
 function previousMonthStart(day) {
     const [year, month] = day.split('-').map(Number);
     return new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 10);
 }
-function buildApplicationCompanies(documents, parties, today, search) {
+function buildApplicationCompanies(documents, parties, today, search, kind = 'invoice') {
     const term = search?.trim().toLowerCase();
     const groups = new Map();
     for (const document of documents) {
-        if (document.balance <= 0.009 && document.invoice)
+        if (!isApplicationDocument(document, kind))
             continue;
+        const amount = kind === 'remission' ? document.total : document.balance;
         const party = parties.get(document.customer_id);
         if (!party)
             continue;
@@ -42,9 +47,9 @@ function buildApplicationCompanies(documents, parties, today, search) {
         const { row } = group;
         group.branches.add(party.customer_id);
         if (document.currency === 'USD')
-            row.pending_usd = (0, customer_debt_ledger_util_1.roundDebtMoney)(row.pending_usd + document.balance);
+            row.pending_usd = (0, customer_debt_ledger_util_1.roundDebtMoney)(row.pending_usd + amount);
         else {
-            row.pending = (0, customer_debt_ledger_util_1.roundDebtMoney)(row.pending + document.balance);
+            row.pending = (0, customer_debt_ledger_util_1.roundDebtMoney)(row.pending + amount);
             if ((0, receivables_util_1.daysBetween)(document.due_date, today) > 0)
                 row.overdue = (0, customer_debt_ledger_util_1.roundDebtMoney)(row.overdue + document.balance);
         }

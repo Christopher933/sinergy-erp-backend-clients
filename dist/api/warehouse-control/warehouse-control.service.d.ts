@@ -1266,6 +1266,7 @@ export declare class WarehouseControlService {
             quantity_base_missing: number;
         }[];
     }>;
+    private assertCredit;
     startTask(jobId: string, taskId: string, tenantId: string, actor: Actor): Promise<{
         id: string;
         sales_order_id: string;

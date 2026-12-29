@@ -1,4 +1,5 @@
 import { ControlDeskSettingsService } from '../../realtime/control-desk-settings.service';
+import { CreditHoldService } from '../../credit-approvals/services/credit-hold.service';
 import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { SalesOrder } from '../../../entities/sales-orders/sales-order.entity';
 import { SalesOrderSaleScope } from '../../../entities/sales-orders/sales-order-sale-scope.enum';
@@ -76,11 +77,12 @@ export declare class SalesOrderService {
     private readonly customerCreditService;
     private readonly realtime;
     private readonly processRules;
+    private readonly creditHolds;
     private readonly logger;
     private static readonly DOC_TYPE_DOCUMENTO_ORIGINAL;
     private static readonly DOC_TYPE_NAME_ENTREGA;
     private static readonly DOC_TYPE_NAMES_ENTREGA;
-    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService, realtime: RealtimeGateway, processRules: ControlDeskSettingsService);
+    constructor(soRepo: Repository<SalesOrder>, detailRepo: Repository<SalesOrderDetail>, allocationRepo: Repository<SalesOrderBatchAllocation>, folioService: SalesOrderFolioService, fulfillmentService: SalesOrderFulfillmentService, dataSource: DataSource, posShiftsService: PosShiftsService, productDiscountService: ProductDiscountService, globalDiscountService: GlobalDiscountService, pdfService: SalesOrderPdfService, documentsService: SalesOrderDocumentsService, posReceiptService: SalesOrderPosReceiptService, s3Service: S3Service, posCollectionRepo: Repository<PosSaleCollection>, paymentRepo: Repository<SalesOrderPayment>, paymentDocumentRepo: Repository<SalesOrderPaymentDocument>, userRepo: Repository<User>, customerRepo: Repository<Customer>, billingBranchRepo: Repository<BillingBranch>, warehouseRepo: Repository<Warehouse>, electronicInvoiceService: ElectronicInvoiceService, advanceCfdi: AdvanceCfdiService, controlDeskLifecycle: ControlDeskLifecycleService, warehouseControlService: WarehouseControlService, debtLedger: CustomerDebtLedgerService, exchangeRateService: ExchangeRateService, customerCreditService: CustomerCreditService, realtime: RealtimeGateway, processRules: ControlDeskSettingsService, creditHolds: CreditHoldService);
     private resolveDocumentCurrency;
     private resolveWalkInTicketFields;
     private deleteDocumentsByType;
@@ -131,6 +133,7 @@ export declare class SalesOrderService {
         includeStats?: boolean;
     }): Promise<{
         data: ({
+            credit_hold?: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | undefined;
             document_folios?: string[] | undefined;
             downloads: OrderDownloads | {
                 invoice: OrderDownloads["invoice"];
@@ -247,6 +250,7 @@ export declare class SalesOrderService {
             created_with_ai: boolean;
             line_items: SalesOrderDetail[];
         } | {
+            credit_hold?: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | undefined;
             document_folios?: string[] | undefined;
             invoice: import("../utils/sales-order-downloads.util").OrderInvoiceShortcut | null;
             customer_display_name: string | null;
@@ -377,6 +381,7 @@ export declare class SalesOrderService {
     findOne(id: string, tenantId: string): Promise<SalesOrder>;
     findOneDetail(id: string, tenantId: string): Promise<{
         header: {
+            credit_hold: import("../../credit-approvals/utils/credit-hold.util").OrderCreditHold | null;
             public_invoice_code: string | null;
             self_invoice_url: string | null;
             customer_display_name: string | null;
