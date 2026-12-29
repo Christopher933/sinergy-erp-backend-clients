@@ -34,7 +34,10 @@ export class RemissionService {
   /** Nota de remisión de una orden, con su folio RE si la empresa los usa. */
   async pdf(tenantId: string, orderId: string): Promise<{ buffer: Buffer; fileName: string }> {
     await this.assertEnabled(tenantId);
-    const documents = (await loadOrderDocuments(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+    let documents = (await loadOrderDocuments(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+    if (!documents.length && (await this.documents.numberRemissions(tenantId, [orderId]))) {
+      documents = (await loadOrderDocuments(this.dataSource, tenantId, [orderId])).get(orderId) ?? [];
+    }
     return this.documentPdf(tenantId, orderId, documents.find((document) => document.kind === 'RE')?.folio ?? null);
   }
 
@@ -47,7 +50,7 @@ export class RemissionService {
     const buffer = await this.orderPdf.generatePdf(
       order,
       DocumentLanguage.ES,
-      folio ? { ...labels, title: `${labels.title} ${folio}` } : labels,
+      folio ? { ...labels, documentFolio: folio } : labels,
     );
     return { buffer, fileName: `${notice ? 'Notificacion' : 'Remision'}-${folio ?? order.folio}.pdf` };
   }

@@ -6,7 +6,9 @@ Cada solicitud terminada entra en **Pendientes**. `npm run deploy:both` publica 
 
 ## Pendientes
 
-No hay solicitudes pendientes de deploy.
+### Diciembre 2026
+
+- **28 dic** · Cobranza y pagos · Facturar remisiones: toda remisión entregada lleva su folio RE consecutivo, en la lista y en el PDF. Las que siguen preparándose dicen «Aún no sale».
 
 ## Enviados
 

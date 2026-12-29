@@ -41,6 +41,8 @@ interface SalesOrderPdfOptions {
   title?: string;
   subtitle?: string;
   hidePayment?: boolean;
+  /** Folio propio del documento (RE o N). El de la orden queda como referencia. */
+  documentFolio?: string;
   notesPrefix?: string;
   notesEmpty?: string;
   selfInvoice?: SalesOrderPdfSelfInvoice;
@@ -98,7 +100,7 @@ export class SalesOrderPdfService {
       pageSize: 'A4',
       pageMargins: [28, 28, 28, 40],
       content: [
-        this.buildHeader(salesOrder, labels, logoImage, subtitle, title),
+        this.buildHeader(salesOrder, labels, logoImage, subtitle, title, options?.documentFolio),
         this.buildAccentLine(),
         this.buildMetaCards(salesOrder, labels, options?.hidePayment === true),
         this.buildPartyCards(salesOrder, labels),
@@ -162,6 +164,7 @@ export class SalesOrderPdfService {
     logoImage: string | null,
     subtitle: string,
     title: string,
+    documentFolio?: string,
   ): any {
     return {
       columns: [
@@ -182,9 +185,12 @@ export class SalesOrderPdfService {
               color: COLORS.primary,
               margin: [0, 3, 0, 0],
             },
+            ...(documentFolio
+              ? [{ text: `${labels.folioPrefix}  ${documentFolio}`, fontSize: 16, bold: true, color: COLORS.text, margin: [0, 4, 0, 0] }]
+              : []),
             {
-              text: `${labels.folioPrefix}  ${salesOrder.folio}`,
-              fontSize: 10,
+              text: `${documentFolio ? 'Orden de venta' : labels.folioPrefix}  ${salesOrder.folio}`,
+              fontSize: documentFolio ? 9 : 10,
               bold: true,
               color: COLORS.label,
               margin: [0, 4, 0, 0],

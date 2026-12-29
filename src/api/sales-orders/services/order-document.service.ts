@@ -31,6 +31,16 @@ export interface StampNumbered {
   folio: string;
 }
 
+const REMISSIONS_WITHOUT_FOLIO_SQL = `
+  SELECT so.id FROM inv_s_sales_orders so
+   WHERE so.tenant_id = ? AND so.id IN (?)
+     AND (so.general_status IN ('Surtida', 'Entregada') OR EXISTS (
+       SELECT 1 FROM shipping_stops st JOIN shippings sh ON sh.id = st.shipping_id
+        WHERE st.sales_order_id = so.id AND sh.status IN ('En Ruta', 'Completado')))
+     AND so.general_status <> 'Cancelada'
+     AND NOT EXISTS (SELECT 1 FROM order_documents d WHERE d.sales_order_id = so.id AND d.cancelled_at IS NULL)
+   ORDER BY so.created_at, so.folio`;
+
 /** Folios RE, CN, CR y N. Cada serie lleva su consecutivo por empresa; solo avanza si el documento se generó. */
 @Injectable()
 export class OrderDocumentService {
@@ -82,6 +92,31 @@ export class OrderDocumentService {
       rows: [{ orderId, invoiceId: null, collectsCash }],
       userId,
     }));
+  }
+
+  async usesFolios(tenantId: string): Promise<boolean> {
+    return (await this.settings.get(tenantId)).billing_before_departure;
+  }
+
+  /**
+   * Da folio RE, del más viejo al más nuevo, a las ventas sin documento que ya se entregaron o van en ruta.
+   * Las que siguen preparándose no: Facturación todavía elige factura o remisión. Quien llama descarta las facturadas.
+   */
+  async numberRemissions(tenantId: string, orderIds: string[]): Promise<number> {
+    if (!orderIds.length || !(await this.usesFolios(tenantId))) return 0;
+    const pending = (query: Pick<DataSource, 'query'>): Promise<Array<{ id: string }>> =>
+      query.query(REMISSIONS_WITHOUT_FOLIO_SQL, [tenantId, orderIds]);
+    if (!(await pending(this.dataSource)).length) return 0;
+    return this.exclusive(tenantId, 'RE', async (query) => {
+      const orders = await pending(query);
+      if (!orders.length) return 0;
+      const first = await this.next(query, tenantId, 'RE');
+      await query.query(`INSERT INTO order_documents (id, tenant_id, sales_order_id, kind, number, collects_cash) VALUES ?`, [
+        orders.map((order, index) => [uuidv4(), tenantId, order.id, 'RE', first + index, 0]),
+      ]);
+      await this.saveNext(query, tenantId, 'RE', first + orders.length);
+      return orders.length;
+    });
   }
 
   /** Siguiente número de cada serie. */

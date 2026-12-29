@@ -7,6 +7,7 @@ import { QueryPaymentApplicationDto } from '../dto/receivables.dto';
 import { loadOrderDocuments, OrderDocumentView } from '../../delivery-billing/utils/order-documents.util';
 import { ReceivableDocument } from '../utils/receivables.util';
 import { buildApplicationCompanies, isApplicationDocument, previousMonthStart } from '../utils/payment-application.util';
+import { OrderDocumentService } from '../../sales-orders/services/order-document.service';
 import { ReceivablesService } from './receivables.service';
 
 /**
@@ -19,6 +20,7 @@ export class PaymentApplicationService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly receivables: ReceivablesService,
+    private readonly orderDocuments: OrderDocumentService,
   ) {}
 
   async companies(tenantId: string, query: QueryPaymentApplicationDto) {
@@ -28,6 +30,7 @@ export class PaymentApplicationService {
       cutDate: today,
       uninvoicedSince: query.kind === 'remission' ? previousMonthStart(today) : undefined,
     });
+    if (query.kind === 'remission') await this.numberRemissions(tenantId, documents);
     return { companies: buildApplicationCompanies(documents, parties, today, query.search, query.kind) };
   }
 
@@ -45,9 +48,11 @@ export class PaymentApplicationService {
     ]);
     const open = documents.filter((document) => isApplicationDocument(document, query.kind ?? 'invoice'));
     const ids = open.map((document) => document.sales_order_id);
-    const [toWeigh, folios] = await Promise.all([
+    if (query.kind === 'remission') await this.numberRemissions(tenantId, open);
+    const [toWeigh, folios, usesFolios] = await Promise.all([
       query.kind === 'remission' ? this.toWeigh(tenantId, ids) : new Set<string>(),
       loadOrderDocuments(this.dataSource, tenantId, ids),
+      this.orderDocuments.usesFolios(tenantId),
     ]);
     return {
       customer: {
@@ -62,9 +67,18 @@ export class PaymentApplicationService {
         ...document,
         ...documentTag(document, folios.get(document.sales_order_id)),
         branch: parties.get(document.customer_id)!.code,
+        awaits_folio: usesFolios && !document.invoice_id && !folios.get(document.sales_order_id)?.length,
         to_weigh: toWeigh.has(document.sales_order_id),
       })),
     };
+  }
+
+  /** Toda remisión entregada lleva su RE, aunque nadie la haya pasado por Facturación. */
+  private numberRemissions(tenantId: string, documents: ReceivableDocument[]): Promise<number> {
+    return this.orderDocuments.numberRemissions(
+      tenantId,
+      documents.filter((document) => !document.invoice).map((document) => document.sales_order_id),
+    );
   }
 
   /** Órdenes con productos sin kilos capturados: todavía no se pueden facturar. */

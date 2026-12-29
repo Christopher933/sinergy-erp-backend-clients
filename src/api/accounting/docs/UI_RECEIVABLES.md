@@ -2,6 +2,12 @@
 
 Antigüedad de saldos, estado de cuenta, pagos de clientes, agentes de cobranza y cuentas de depósito. API: `/api/tenant/receivables`.
 
+## 2026-12-28 — Toda remisión lleva folio RE
+- Por qué: las remisiones que nadie pasó por Facturación solo mostraban el folio de la orden.
+- Al consultar remisiones o abrir su PDF, las ventas sin factura ya entregadas o en ruta reciben su RE, de la más vieja a la más nueva (`OrderDocumentService.numberRemissions`). Solo con la regla `billing_before_departure`.
+- Las que siguen preparándose no lo toman: Facturación todavía elige. Van con `awaits_folio: true`.
+- El PDF lleva el RE como folio y la orden como referencia.
+
 ## 2026-12-28 — Solo facturas en Aplicar pagos y programación por cliente
 - `GET tenant/receivables/application` y `/:customerId` reciben `kind=invoice|remission` (por defecto `invoice`). Las remisiones ya no se mezclan con lo que se cobra.
 - Cada documento trae `document_kind` (CN, CR, RE) y `document_folio`.

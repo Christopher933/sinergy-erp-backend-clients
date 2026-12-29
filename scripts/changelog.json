@@ -9048,6 +9048,16 @@
       "version": "0.0.489",
       "shippedAt": "2026-12-28T17:21:04-08:00",
       "module": "accounting"
+    },
+    {
+      "id": "20261228-172522",
+      "at": "2026-12-28T17:25:22-08:00",
+      "scope": "both",
+      "message": "Facturar remisiones: toda remisión entregada lleva su folio RE consecutivo, en la lista y en el PDF. Las que siguen preparándose dicen «Aún no sale».",
+      "status": "pending",
+      "version": null,
+      "shippedAt": null,
+      "module": "accounting"
     }
   ]
 }
